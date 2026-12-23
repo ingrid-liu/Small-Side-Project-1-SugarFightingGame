@@ -1,0 +1,111 @@
+# Sugar Fighting | Development log
+
+[Game vision](00-game-vision.md) · [Platform roadmap](platform-roadmap.md) · [Original plan](project-plan.md)
+
+## Current progress
+
+Updated 2026-12-22 · Phase 0, game vision and scope
+
+| Work | Status | Evidence or next checkpoint |
+| --- | --- | --- |
+| Preserve the prototype | Done locally | [Original snapshot](../legacy/SugarFighting_prototype.py) and assets retained in the checkout. |
+| Define the game | In progress | Audience, core moment and platforms recorded. Test simple controls and optional challenge. |
+| Runtime and tooling | Partially built | [Title scene](../src/sugar_fighting/scenes/title.py) exists. Verify launch and run [settings tests](../tests/test_settings.py). |
+| Platform feasibility | Planned | Run the [export experiment](platform-roadmap.md) before choosing an engine. |
+| Gameplay and audiovisual tests | Planned | Test the 60-second encounter and 10-second audiovisual sample in parallel. |
+| Playable slice and release | Planned | Combine validated mechanics and assets, then test with new players. |
+
+## 2026-12-22 | Version control checkpoints
+
+Adopted [task-branch checkpoints](git-workflow.md). The owner authorized
+focused commits and pushes to development branches. Merging into main requires
+explicit approval. The first checkpoint groups the prototype snapshot, Python
+scaffold, settings tests and design records on `chore/rebuild-foundation`.
+
+## 2026-12-22 | Taro first, companions later
+
+Start new players as Taro to keep the first run simple. Use shared character
+data and equipment anchors to support future unlocks. Compare the deer-inspired
+girl with a taro spirit before producing animation sets. The [design brief](character-design.md)
+records the decision. Character art, roster size and balance remain untested.
+
+## 2026-12-22 | Hybrid progression and visible equipment
+
+Confirmed hybrid progression to reward returning players while keeping skill
+choices fresh each run. Skins, weapon unlocks, stage progress and achievements
+persist. Temporary skills and upgrades reset on a new run.
+
+Reviewed Deer Taro's four original frames. The raised and lowered arm poses
+make weapon placement a useful early test. The [appearance experiment](difficulty-and-progression.md#appearance-experiment)
+proposes interchangeable accessories and visible equipment. Mockups, save
+behavior and gameplay readability still need testing.
+
+## 2026-12-22 | Audience and progression
+
+Target adults who enjoy cute games during short breaks. Keep the opening simple
+and leave room for more demanding stages. The [difficulty draft](difficulty-and-progression.md)
+proposes two routes through the same wave, boss patterns and upgrade trade-offs.
+Only the audience and design direction are agreed. No mechanics have been
+implemented or tested in the rebuild. First check that cautious players can
+finish and that ambitious players choose to take a risk on a replay.
+
+## 2026-12-22 | Game language priorities
+
+English is required for the first release. Defer English/Chinese switching
+to a later update so translation and bilingual QA do not delay launch.
+Keep translation resources separate from English source code and documentation.
+The [language roadmap](platform-roadmap.md#game-language) records the checks.
+This is a scope decision. The text catalog and language selector are unimplemented.
+
+## 2026-12-22 | Phase 0 direction
+
+**Project language.** Keep source code, identifiers, comments, tests, commit
+messages and documentation in English. Development discussions can be in Chinese.
+
+**Decisions.** The signature moment is narrowly dodging a candy shower and
+triggering a beautiful chain reaction. Refresh the original characters,
+environments, animation, UI and sound. Release for free on macOS, Windows
+and desktop Web. Keep mobile open for a later evaluation.
+
+**Why.** A link makes the game easy to share with friends and strangers.
+Desktop downloads give players a standalone option. Testing both targets early
+will expose packaging and input constraints while the game is still small.
+
+**Progress and evidence.** Reviewed the prototype, visual references and package
+configuration. Recorded the vision and platform roadmap. The current wheel
+configuration does not include the root image and sound folders. No playtest
+or export results yet.
+
+**Open questions.** Does charging by near misses feel intentional? Can players
+read the chain with sound off? Which visual style keeps Deer Taro recognizable
+at gameplay size? These experiments do not lock in an engine or final art.
+
+**Next.** Choose the first playtest audience and input scheme. Record a Git
+checkpoint for the local rebuild files. Test the smallest export with real assets.
+
+## 2026-05-29 to 2026-05-30 | Prototype and project setup
+
+Retrospective based on the project conversation and local checkout.
+
+- Reviewed the original game at commit `834e95d` and saved the [rebuild plan](project-plan.md).
+- Copied the original script to preserve a reference while exploring a new
+  Python package. Added settings, app loop, temporary title scene and two tests.
+- Source compilation and direct settings assertions passed on Python 3.9.6.
+  The project targets Python 3.13+. Pygame and pytest were missing in that
+  environment. Unittest discovered zero tests. Launch and pytest remain unverified.
+- Copied the repository into the Development folder as the working checkout.
+  At the December review, the new files were still untracked locally.
+
+## How to maintain this log
+
+Update the progress table after each milestone. Add dated entries above the
+previous one, keeping earlier decisions and linking any change of direction.
+For tests, include the build, device and observed outcome. Mark unrun checks explicitly.
+
+### Entry template
+
+- **Date and milestone**, YYYY-MM-DD, short title
+- **Progress**, what changed and where to find it
+- **Decision and rationale**, choice, trade-off and when to revisit
+- **Verification**, results, evidence and remaining gaps
+- **Next**, blocker or next test and its success criterion
