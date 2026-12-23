@@ -13,7 +13,22 @@ Updated 2026-12-23 · Phase 0, game vision and scope
 | Runtime and tooling | Partially built | [Title scene](../src/sugar_fighting/scenes/title.py) exists. Verify launch and run [settings tests](../tests/test_settings.py). |
 | Platform feasibility | Planned | Run the [export experiment](platform-roadmap.md) before choosing an engine. |
 | Gameplay and audiovisual tests | In progress | First 60-second browser encounter ready for player feedback. |
-| Playable slice and release | Planned | Combine validated mechanics and assets, then test with new players. |
+| Playable slice and release | In progress | Kitchen to Strawberry Lake and back playable. Validate difficulty with players. |
+
+## 2026-12-23 | Living Doll, Pixel Adventure
+
+Only Taro is handmade in the kitchen. The real-world food and setting use
+photographic styling. Two AI-generated [story frames](art/strawberry-lake/kitchen.png)
+bookend a skippable pixel transition, candy rain and a timed Shortcake fight.
+Victory returns to the kitchen and unlocks the existing gift and Candy Waltz.
+Full character animation and a matching collection environment remain open.
+
+Integrated the isolated boss branch into the kitchen slice. Four Node rule
+tests and three headless Chromium flows passed locally, including a simulated
+full win, retry, persistence, reduced motion and chain scoring. Reviewed the
+boss framing at 800 px and moved the warning above Taro. See the
+[test layers](../experiments/strawberry-lake/README.md#test-layers).
+Next: observe whether new players follow the boss and understand the timer.
 
 ## 2026-12-23 | First playable Strawberry Lake experiment
 

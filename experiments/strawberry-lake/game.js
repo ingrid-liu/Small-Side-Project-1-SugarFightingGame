@@ -8,7 +8,7 @@ const load=async src=>{const im=new Image();im.src=src;await im.decode();return 
 const surface=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d')}
 let plate,poses,items,state='ready',s,audio,muted=false,drag=null,last=0
 const held=new Set()
-let stage=1,unlocked=false,musicBox=false
+let stage=1,unlocked=false,musicBox=false,kitchen,sceneTime=0
 const records=[0,0,0]
 try{
  unlocked=localStorage.getItem('taro.stage2')==='yes'
@@ -66,8 +66,11 @@ get('room').onclick=openRoom
 get('close').onclick=()=>room.close()
 get('go').onclick=()=>{room.close();toggle(state==='ready'&&unlocked)}
 function status(next){
+ sceneTime=0
  state=next;held.clear();drag=null
- get('room').hidden=state==='play'
+ get('room').hidden=state==='play'||state==='enter'
+ for(const id of ['left','right','chain'])get(id).hidden=!['play','pause'].includes(state)
+ canvas.style.imageRendering=state==='ready'||(state==='won'&&stage===1)?'auto':'pixelated'
  get('room').disabled=false
  get('room').textContent='Toy Room'
  if(next==='won'||next==='lost'){
@@ -83,14 +86,18 @@ function status(next){
    if(musicBox)localStorage.setItem('taro.musicBox','yes')
   }catch{}
  }
- get('other').hidden=!unlocked||state==='play'||state==='pause'
+ get('other').hidden=!unlocked||['play','pause','enter'].includes(state)
  get('other').textContent=state==='won'&&stage===1?'Replay':'Lv '+(3-stage)
- get('start').textContent=({ready:'Start',play:'Pause',pause:'Resume',won:stage===1?'Next':'Replay',lost:'Retry'})[state]
+ get('start').textContent=({ready:'Strawberry Lake',enter:'Skip',play:'Pause',pause:'Resume',won:stage===1?'Next':'Replay',lost:'Retry'})[state]
 }
 function toggle(alternate=false){
  if(!plate)return
  if(!audio&&window.AudioContext)audio=new AudioContext()
  audio?.resume()
+ if(state==='ready'&&!alternate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  tone(660,.35)
+  return status('enter')
+ }
  const advanceStage=state==='won'&&stage===1
  if(unlocked&&advanceStage!==alternate)stage=3-stage
  if(alternate||state==='lost'||state==='won')reset()
@@ -116,12 +123,15 @@ function advance(dt){
  const prev=s.x;s.x=max(62,min(738,s.x+dx))
  s.moving=abs(s.x-prev)>.01
  if(s.moving){s.face=Math.sign(dx);s.dist+=abs(s.x-prev)}
- // A single telegraphed drop discourages camping at either edge.
- if(s.t>=s.rain){
+ if(stage===1&&s.t>=40){
+  if(!s.boss){s.boss=Shortcake.create();tone(220,.35)}
+  Shortcake.step(s.boss,dt,spawn)
+ }
+ if(!s.boss&&s.t>=s.rain){
   spawn(s.x,-33,0)
   s.rain+=s.t<30?6:4
  }
- if(s.t>=s.next){
+ if(!s.boss&&s.t>=s.next){
   // Fixed, staggered clusters alternate with open lanes.
   const i=s.wave++,late=s.t>=45
   const base=[290,510,205,605,410,170,535,345][i%8]
@@ -145,7 +155,15 @@ function advance(dt){
  for(const b of s.shots){
   b.y-=dt*b.v
   const m=s.sweets.find(m=>!m.dead&&hypot(m.x-b.x,m.y-b.y)<(b.chain?42:30))
-  if(!m)continue
+  if(!m){
+   if(s.boss&&Shortcake.hit(s.boss,b)){
+    b.dead=true
+    s.score+=b.chain?300:100
+    tone(b.chain?990:530)
+    burst(b.x,b.y,b.chain?'Triple!':'+100',gold)
+   }
+   continue
+  }
   b.dead=true;hit(m,1)
   if(b.chain){
    let from=m
@@ -178,7 +196,11 @@ function advance(dt){
  s.shots=s.shots.filter(b=>!b.dead&&b.y>-30)
  s.fx=s.fx.filter(o=>(o.age+=dt)<.52)
  s.links=s.links.filter(l=>l.age<l.delay+.25)
- if(s.life<=0||s.t>=60)status(s.life<=0?'lost':'won')
+ const result=outcome(stage,s)
+ if(result){
+  if(result==='won')tone(1047,.6)
+  status(result)
+ }
 }
 function box(x,y,w,h,col=ink){g.fillStyle=col;g.fillRect(x,y,w,h)}
 function label(str,x,y,z,col='white',outline=false){
@@ -191,7 +213,10 @@ function sweet(m){
  g.drawImage(items[m.kind],round(m.x-w/2),round(m.y-h/2),w,h)
 }
 function draw(){
+ if(state==='ready')return kitchenFrame(false)
+ if(state==='won'&&stage===1)return kitchenFrame(true)
  g.drawImage(plate,0,0,800,450)
+ if(s.boss)Shortcake.draw(g,s.boss)
  const x=round(s.x)
  g.fillStyle='#561b4350';g.beginPath();g.ellipse(x,376,54,7,0,0,PI*2);g.fill()
  // 42 native rows at integer 3x scale. Anchor the soles at y=376.
@@ -229,21 +254,24 @@ function draw(){
  }
  if(['pause','lost','won'].includes(state)){
   box(0,0,800,450,'#24132788');box(160,115,480,220)
-  label(state==='pause'?'Paused':state==='won'?'Stage Clear!':'Game Over',400,157,34,gold)
+  label(state==='pause'?'Paused':state==='won'?'Stage Clear!':s.life>0?"Time's up!":'Game Over',400,157,34,gold)
   label('Score '+s.score+'   Best chain '+s.best,400,200,19)
   label((s.record?'New record!  ':'Personal best  ')+records[stage],400,231,18,gold)
-  const next=state==='won'&&stage===1
-  if(next)label('Unlocked: Candy Waltz',400,268,21,pink)
-  else if(state==='won')label('Candy Music Box',400,268,21,pink)
-  label(next?'Next  /  Swaying candy waves':state==='pause'?'Resume':state==='won'?'Replay':'Try again',400,304,18)
+  if(state==='won')label('Candy Music Box',400,268,21,pink)
+  if(state==='lost'&&s.boss)label('Shortcake: '+s.boss.hp+' HP left',400,268,21,pink)
+  label(state==='pause'?'Resume':state==='won'?'Replay':'Try again',400,304,18)
  }
  get('chain').textContent=s.power===2?'Chain!':'Chain '+s.power+'/2'
  get('chain').classList.toggle('ready',s.power===2)
 }
 function loop(now){
  let dt=min(.1,(now-last)/1000);last=now
+ sceneTime+=dt
+ if(state==='enter'&&sceneTime>=1.2){status('play');tone(880,.3);dt=0}
  while(state==='play'&&dt>0){advance(min(dt,1/120));dt-=1/120}
- draw();requestAnimationFrame(loop)
+ draw()
+ if(state==='enter')pixelDissolve(sceneTime/1.2)
+ requestAnimationFrame(loop)
 }
 get('start').onclick=()=>toggle()
 get('other').onclick=()=>toggle(true)
@@ -262,7 +290,7 @@ window.onkeydown=e=>{
  else if(e.code!=='Escape'||['pause','play'].includes(state))toggle()
 }
 window.onkeyup=e=>held.delete(keys[e.code])
-window.onblur=()=>{if(state==='play')status('pause')}
+window.onblur=()=>{if(state==='play'||state==='enter')status('pause')}
 for(const id of ['left','right']){
  const btn=get(id)
  btn.onpointerdown=e=>{btn.setPointerCapture(e.pointerId);if(state==='ready')toggle();held.add(id)}
@@ -275,7 +303,8 @@ canvas.onpointerdown=e=>{
 }
 canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId))drag=point(e)}
 canvas.onlostpointercapture=()=>drag=null
-Promise.all(['ASSET:village.png','ASSET:items.png'].map(load)).then(([bg,atlas])=>{
+Promise.all(['ASSET:village.png','ASSET:items.png','ASSET:kitchen.png'].map(load)).then(([bg,atlas,film])=>{
+ kitchen=film
  const bgCtx=surface(267,150)
  bgCtx.drawImage(bg,2,2,832,466,0,0,267,150)
  plate=bgCtx.canvas;poses=classicTaro()

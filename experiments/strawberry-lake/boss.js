@@ -32,9 +32,10 @@ const Shortcake = (() => {
   }
   for(const x of b.lanes){
    rect(x-18,159,36,208,'#ff255326')
+   rect(x-14,194,28,28,dark)
+   rect(x-3,198,6,12,'#ffe777')
+   rect(x-3,213,6,5,'#ffe777')
    rect(x-14,357,28,6,red)
-   rect(x-3,330,6,14,dark)
-   rect(x-3,347,6,6,dark)
   }
   rect(300,20,200,16,dark)
   rect(304,24,Math.ceil(192*b.hp/health),8,red)
