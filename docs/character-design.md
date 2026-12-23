@@ -15,6 +15,10 @@ release target is one to three characters, depending on art and balance tests.
 
 ## Taro
 
+For gameplay, target a standing height of about 28% of the stage including
+antlers, with soles at 84% of stage height. Reserve large framing for motion
+reviews. See the [first playable scene](../experiments/strawberry-lake/README.md).
+
 Use **Taro** in the English UI and **Deer Taro** as the full name. Preserve
 the original Chinese name (Lu Xiaoyu) and nickname (Xiaoyu) for localization.
 Keep the internal ID `taro` stable across display-name changes. Check name

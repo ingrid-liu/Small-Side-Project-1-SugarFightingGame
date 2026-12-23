@@ -12,8 +12,17 @@ Updated 2026-12-23 · Phase 0, game vision and scope
 | Define the game | In progress | Audience, core moment and platforms recorded. Test simple controls and optional challenge. |
 | Runtime and tooling | Partially built | [Title scene](../src/sugar_fighting/scenes/title.py) exists. Verify launch and run [settings tests](../tests/test_settings.py). |
 | Platform feasibility | Planned | Run the [export experiment](platform-roadmap.md) before choosing an engine. |
-| Gameplay and audiovisual tests | Planned | Test the 60-second encounter and 10-second audiovisual sample in parallel. |
+| Gameplay and audiovisual tests | In progress | First 60-second browser encounter ready for player feedback. |
 | Playable slice and release | Planned | Combine validated mechanics and assets, then test with new players. |
+
+## 2026-12-23 | First playable Strawberry Lake experiment
+
+Accepted the pixel movement direction for now. Restored gameplay framing from
+the owner's reference, with 125 px character height and soles at y=376 on an
+800 x 450 stage. [Build and controls](../experiments/strawberry-lake/README.md).
+Checked desktop and narrow layouts in Chromium. Exercised movement, pause,
+two near misses, a four-target chain, defeat and retry. A scripted movement
+test survived the full minute. Human playtesting and difficulty tuning remain.
 
 ## 2026-12-23 | Pixel gameplay and yarn framing story
 

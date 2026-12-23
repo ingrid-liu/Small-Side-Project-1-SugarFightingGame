@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sugar Fighting · Strawberry Lake</title>
+<style>
+*{box-sizing:border-box}body{background:#241529;color:#fff5e2;margin:0;min-height:100svh;display:grid;place-items:center;font:600 15px ui-monospace,monospace}
+main{width:min(100vw,1240px,calc((100svh - 75px)*16/9))}canvas{display:block;width:100%;aspect-ratio:16/9;image-rendering:pixelated;touch-action:none;cursor:pointer}
+footer{display:flex;align-items:center;gap:10px;padding:10px 6px}button{border:0;background:#4d3052;color:inherit;font:inherit;min-height:42px;min-width:44px;padding:0 12px;cursor:pointer;touch-action:none;user-select:none}
+button:hover,button:focus-visible,button[aria-pressed=true]{background:#853c61}#start{background:#ffd868;color:#371b31}#chain{margin-left:auto}#chain.ready{color:#331833;background:#baf47a}svg{width:20px;height:20px;vertical-align:middle}
+@media(max-width:600px){footer{gap:4px;padding:6px 1px}button{font-size:12px;min-width:32px;padding:0 7px}}
+@media(max-height:360px){main{width:min(100vw,calc((100svh - 56px)*16/9))}footer{padding:4px}}
+</style>
+<main>
+<canvas width="800" height="450" aria-label="Strawberry Lake. Move with arrows, fire a charged shot with Space, pause with Escape."></canvas>
+<footer>
+<button id="start">Start</button>
+<button id="left" title="Move left" aria-label="Move left">&#9664;</button>
+<button id="right" title="Move right" aria-label="Move right">&#9654;</button>
+<button id="chain" title="Chain shot">Chain 0/2</button>
+<button id="sound" title="Mute" aria-label="Mute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H3v6h3l5 4z"/><path id="waves" d="M15 9q3 3 0 6M18 5q7 7 0 14"/></svg></button>
+</footer>
+</main>
+<script>/* GAME */</script>
+</html>
