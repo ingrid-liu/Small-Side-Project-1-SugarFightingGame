@@ -25,7 +25,7 @@ function gearIcon(card){
  return img
 }
 function refreshKit(){
- poses=classicTaro(s.ids)
+ poses=classicTaro(s.ids,wearing)
  if(!s.pet&&(stage>1||s.ids.includes('mochi')))s.pet=Mochi.create(s.x)
  const visible=s.pet&&!s.ids.includes('mochi')?[...s.ids,'mochi']:s.ids
  get('kit').replaceChildren(...visible.map(id=>{

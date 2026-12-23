@@ -15,6 +15,14 @@ Updated 2026-12-23 · Phase 0, game vision and scope
 | Gameplay and audiovisual tests | In progress | First 60-second browser encounter ready for player feedback. |
 | Playable slice and release | In progress | Kitchen to Strawberry Lake and back playable. Validate difficulty with players. |
 
+## 2026-12-23 | Wearable rewards
+
+Replaced the Macaron Trio with a Wildflower Crown. A photographic flower
+garland in the room maps to a pixel layer in combat. It grants no stats.
+Preserved prior unlocks and saved the equipped preference independently.
+Verified wear, removal, refresh and old saves in Chromium. Deferred music,
+effects, optional dialogue and mix controls to the [audio backlog](todo.md).
+
 ## 2026-12-23 | Mochi and Macaron Tower
 
 Integrated two independent worktrees for the companion and third stage.

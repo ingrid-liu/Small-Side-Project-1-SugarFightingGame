@@ -45,7 +45,7 @@ const portrait = [
   '.......bbbbbbbb.....bbbbbbbb.......',
 ]
 
-function classicTaro(ids=[]) {
+function classicTaro(ids=[],wearing=false) {
  const frames=[]
  // Offsets for the two boots, raised hand, trailing hair and torso.
  const stride=[
@@ -102,6 +102,12 @@ function classicTaro(ids=[]) {
   }
   if(ids.includes('freeze')){
    layer(5,2,['b.b.b','.bwb.','bbwbb','.bwb.','b.b.b'],{b:'#66edff',w:'#ffffff'})
+  }
+  if(wearing){
+   for(let i=0;i<5;i++){
+    layer(8+i*4,3+Math.min(i,4-i),['..p..','gpppg','.pyp.','..p..'],
+      {p:i%2?'#ff8dc6':'#fffeed',g:'#8bc757',y:'#ffb425'})
+   }
   }
   frames.push(c.canvas)
  }

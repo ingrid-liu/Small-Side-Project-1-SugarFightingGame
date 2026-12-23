@@ -1,0 +1,23 @@
+# Sugar Fighting backlog
+
+## Audio polish | Deferred for a joint listening session
+
+- [ ] Audition playful transition music and sound effects for entering the
+  pixel world and returning home. Compare versions with and without short
+  character dialogue. Provide captions and respect skipped scenes.
+- [ ] Test gentle background music across repeated runs. Check loop seams,
+  fatigue, and whether players can hear attack warnings over the music.
+- [ ] Tune distinct effects for grazes, charge, chains, card reveals,
+  companion attacks, boss warnings and victories.
+- [ ] Add independent Music and Effects volume sliders with zero-volume
+  support, persistent settings and a master mute. If voices ship, give
+  dialogue a separate control.
+- [ ] Test mixing, pause, resume, mute and settings persistence on desktop
+  and touch devices. Confirm rights for every chosen recording.
+
+## Collection ideas
+
+- [ ] Explore a lakeside swim set, hiking shoes, a sun hat and matching
+  scarves for Taro and Mochi. Keep cosmetics separate from combat stats.
+- [ ] Revisit the first shelf's shortcake with a lakeside keepsake, while
+  preserving the strawberry in the kitchen story.

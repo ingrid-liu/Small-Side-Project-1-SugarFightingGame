@@ -11,11 +11,12 @@ const held=new Set()
 let stage=1,unlocked=false,musicBox=false,kitchen,sceneTime=0
 const levels=['','Strawberry Lake','Candy Waltz','Macaron Tower']
 const records=levels.map(()=>0)
-let trio=false
+let crown=false,wearing=false
 try{
  unlocked=localStorage.getItem('taro.stage2')==='yes'
  musicBox=unlocked&&localStorage.getItem('taro.musicBox')==='yes'
- trio=musicBox&&localStorage.getItem('taro.trio')==='yes'
+ crown=musicBox&&['taro.crown','taro.trio'].some(key=>localStorage.getItem(key)==='yes')
+ wearing=crown&&localStorage.getItem('taro.wearing')==='yes'
  for(const n of [1,2,3])records[n]=Number(localStorage.getItem('taro.best.'+n))||0
 }catch{}
 function cut(im,x,y,w,h){
@@ -57,10 +58,11 @@ function spawn(x,y,kind){
 }
 const room=get('home')
 function showToy(n,play=false){
- const owned=[false,unlocked,musicBox,trio][n]
- const name=['','Strawberry Shortcake','Candy Music Box','Macaron Trio'][n]
+ const owned=[false,unlocked,musicBox,crown][n]
+ const name=['','Strawberry Shortcake','Candy Music Box','Wildflower Crown'][n]
  const level=levels[n]
  get('note').textContent=owned?name+'  /  '+level:'Clear '+level+' to collect the '+name+'.'
+ if(n===3&&owned)get('note').textContent=name+(wearing?'  /  Equipped':'  /  Collected')
  if(owned&&play&&n<3){
   if(!audio&&window.AudioContext)audio=new AudioContext()
   audio?.resume()
@@ -68,18 +70,32 @@ function showToy(n,play=false){
   notes.forEach((hz,i)=>setTimeout(()=>{if(room.open)tone(hz,.24)},i*145))
  }
 }
+function dress(){
+ get('crown').classList.toggle('locked',!crown)
+ get('crown').setAttribute('aria-pressed',String(wearing))
+ get('wear').hidden=!crown
+ get('wear').textContent=wearing?'Remove crown':'Wear crown'
+}
 function openRoom(){
  get('cake').classList.toggle('locked',!unlocked)
  get('carousel').classList.toggle('locked',!musicBox)
- get('macarons').classList.toggle('locked',!trio)
- get('count').textContent=[unlocked,musicBox,trio].filter(Boolean).length+' / 3'
+ dress()
+ get('count').textContent=[unlocked,musicBox,crown].filter(Boolean).length+' / 3'
  get('go').textContent=state==='ready'&&unlocked?levels[musicBox?3:2]:get('start').textContent
  room.showModal()
  showToy(state==='won'?stage:musicBox?3:unlocked?2:1,state==='won')
 }
 get('cake').onclick=()=>showToy(1,true)
 get('carousel').onclick=()=>showToy(2,true)
-get('macarons').onclick=()=>showToy(3)
+get('wear').onclick=get('crown').onclick=()=>{
+ if(crown){
+  wearing=!wearing
+  try{localStorage.setItem('taro.wearing',wearing?'yes':'no')}catch{}
+  dress()
+  refreshKit()
+ }
+ showToy(3)
+}
 get('room').onclick=openRoom
 get('close').onclick=()=>room.close()
 get('go').onclick=()=>{room.close();toggle(state==='ready'&&unlocked?(musicBox?3:2):0)}
@@ -92,8 +108,8 @@ function status(next){
  get('room').disabled=false
  get('room').textContent='Toy Room'
  if(next==='won'||next==='lost'){
-  const first=next==='won'&&![false,unlocked,musicBox,trio][stage]
-  if(next==='won'&&stage===3)trio=true
+  const first=next==='won'&&![false,unlocked,musicBox,crown][stage]
+  if(next==='won'&&stage===3)crown=true
   if(next==='won'&&stage===1)unlocked=true
   if(next==='won'&&stage===2)musicBox=true
   if(next==='won'&&stage<3){
@@ -107,7 +123,7 @@ function status(next){
    localStorage.setItem('taro.best.'+stage,records[stage])
    if(unlocked)localStorage.setItem('taro.stage2','yes')
    if(musicBox)localStorage.setItem('taro.musicBox','yes')
-   if(trio)localStorage.setItem('taro.trio','yes')
+   if(crown)localStorage.setItem('taro.crown','yes')
   }catch{}
  }
  get('other').hidden=!unlocked||['play','pause','enter','draft'].includes(state)
@@ -327,7 +343,7 @@ function draw(){
   label(state==='pause'?'Paused':state==='won'?'Stage Clear!':s.life>0?"Time's up!":'Game Over',400,157,34,gold)
   label('Score '+s.score+'   Best chain '+s.best,400,200,19)
   label((s.record?'New record!  ':'Personal best  ')+records[stage],400,231,18,gold)
-  if(state==='won')label(stage===2?'Next: Macaron Tower':'Tower conquered!',400,268,21,pink)
+  if(state==='won')label(stage===2?'Next: Macaron Tower':'Wildflower Crown',400,268,21,pink)
   if(state==='lost'&&s.boss)label('Shortcake: '+s.boss.hp+' HP left',400,268,21,pink)
   label(get('start').textContent,400,304,18)
  }
