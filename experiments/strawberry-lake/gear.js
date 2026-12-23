@@ -2,14 +2,14 @@
 const Gear = (() => {
  const weights = {Common:60, Silver:25, Gold:12, Purple:3}
  const cards = [
-  {id:'dash', name:'Dash', rarity:'Common', effect:'+50% move speed'},
-  {id:'shield', name:'Shield', rarity:'Common', effect:'Block one hit'},
-  {id:'rush', name:'Rush', rarity:'Silver', effect:'Chains grant +50% speed for 3s'},
-  {id:'shake', name:'Shake', rarity:'Silver', effect:'+30% fire rate'},
-  {id:'revive', name:'Revive', rarity:'Gold', effect:'Get one second chance'},
-  {id:'double', name:'Double', rarity:'Gold', effect:'Fire twin shots'},
-  {id:'storm', name:'Storm', rarity:'Purple', effect:'Fire a five-way fan'},
-  {id:'freeze', name:'Freeze', rarity:'Purple', effect:'Freeze for 2s every 10s'}
+  {id:'dash', name:'Dinner Dash', rarity:'Common', effect:'+50% speed'},
+  {id:'shield', name:'Fiber Shield', rarity:'Common', effect:'Block 1 hit per stage'},
+  {id:'rush', name:'Espresso Rush', rarity:'Silver', effect:'Chain: +50% speed for 3s'},
+  {id:'shake', name:'Protein Shake', rarity:'Silver', effect:'+30% fire rate'},
+  {id:'revive', name:'Second Chance', rarity:'Gold', effect:'Survive 1 fatal hit per stage'},
+  {id:'double', name:'Double Greens', rarity:'Gold', effect:'Twin shots'},
+  {id:'storm', name:'Veggie Storm', rarity:'Purple', effect:'Five-way shots'},
+  {id:'freeze', name:'Deep Freeze', rarity:'Purple', effect:'Freeze foes 2s every 10s'}
  ]
 
  function offer(ownedIds, rng = Math.random) {

@@ -44,10 +44,18 @@ test('normal shots can beat Shortcake, unlock the gift and start stage two',asyn
  await p.reload()
  await p.waitForSelector('#room:enabled')
  const result=await p.evaluate(()=>{
+  // Fix only the draft rolls so this movement replay stays reproducible.
+  const offer=Gear.offer
+  Gear.offer=ids=>offer(ids,()=>0)
   toggle()
   if(state==='enter')toggle()
   // Run the real simulation at 120 Hz. Dodge close threats and lead the boss.
-  for(let i=0;i<7300&&state==='play';i++){
+  for(let i=0;i<7300&&['play','draft'].includes(state);i++){
+   if(state==='draft'){
+    const buttons=[...get('choices').children]
+    const pick=buttons.find(b=>b.textContent.includes('Fiber Shield'))||buttons[0]
+    pick.click()
+   }
    if(i%12===0){
     const target=s.boss?400+236*Math.sin((s.boss.time+.45)*.8)+34:400
     const threats=s.sweets.filter(m=>!m.passed&&m.y>180&&m.y<332)
@@ -66,7 +74,10 @@ test('normal shots can beat Shortcake, unlock the gift and start stage two',asyn
  assert.equal(result.state,'won',JSON.stringify(result))
  await p.click('#room')
  assert.equal(await p.textContent('#count'),'1 / 2')
+ const equipment=await p.evaluate(()=>s.ids)
+ assert.equal(equipment.length,1)
  await p.click('#go')
+ assert.deepEqual(await p.evaluate(()=>s.ids),equipment)
  assert.deepEqual(await p.evaluate(()=>[stage,state,!!s.boss]),[2,'play',false])
  await p.reload()
  await p.setViewportSize({width:390,height:844})
@@ -90,8 +101,72 @@ test('skip, reduced motion, two grazes and a four-target chain',async()=>{
   const charge=s.power
   for(const offset of [0,70,140,210])spawn(s.x+offset,240,1)
   special()
-  for(let i=0;i<40;i++)advance(1/120)
+  for(let i=0;i<40&&state==='play';i++)advance(1/120)
   return [state,charge,s.power,s.best,s.score]
  })
- assert.deepEqual(result,['play',2,0,4,1000])
+ assert.deepEqual(result,['draft',2,0,4,1000])
+})
+
+test('selection stops time, ignores Escape and restores the entry kit on retry',async()=>{
+ await p.reload()
+ await p.waitForSelector('#room:enabled')
+ const clock=await p.evaluate(()=>{
+  toggle()
+  if(state==='enter')toggle()
+  s.xp=8
+  advance(.005)
+  return s.t
+ })
+ await p.keyboard.press('Escape')
+ await p.waitForTimeout(120)
+ assert.equal(await p.evaluate(()=>s.t),clock)
+ assert.equal(await p.locator('.card').count(),3)
+ await p.keyboard.press('2')
+ assert.deepEqual(await p.evaluate(()=>[state,s.ids.length]),['play',1])
+ assert.deepEqual(await p.evaluate(()=>{
+  status('won')
+  toggle()
+  const saved=s.ids.slice()
+  s.xp=8
+  advance(.005)
+  get('choices').firstChild.click()
+  const count=s.ids.length
+  status('lost')
+  toggle()
+  return [count,s.ids.join()===saved.join(),s.picked]
+ }),[2,true,false])
+})
+
+test('shield precedes revive; spent defenses do not trigger again',async()=>{
+ await p.reload()
+ await p.waitForSelector('#room:enabled')
+ assert.deepEqual(await p.evaluate(()=>{
+  s.ids=['shield','revive']
+  s.life=1
+  takeHit()
+  const first=s.used[0]
+  takeHit()
+  const second=s.life
+  takeHit()
+  return [first,second,s.life]
+ }),['shield',1,0])
+})
+
+test('both purple cards change combat without stopping the stage timer',async()=>{
+ await p.reload()
+ await p.waitForSelector('#room:enabled')
+ const result=await p.evaluate(()=>{
+  toggle()
+  if(state==='enter')toggle()
+  s.ids=['freeze','storm']
+  s.ice=10
+  s.shot=0
+  const y=s.sweets[0].y
+  advance(.01)
+  const frozen=s.sweets[0].y===y
+  s.ice=12
+  advance(.01)
+  return [frozen,s.sweets[0].y>y,s.t,s.shots.length]
+ })
+ assert.deepEqual(result,[true,true,.02,5])
 })

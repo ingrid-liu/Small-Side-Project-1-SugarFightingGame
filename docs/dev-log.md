@@ -15,6 +15,15 @@ Updated 2026-12-23 · Phase 0, game vision and scope
 | Gameplay and audiovisual tests | In progress | First 60-second browser encounter ready for player feedback. |
 | Playable slice and release | In progress | Kitchen to Strawberry Lake and back playable. Validate difficulty with players. |
 
+## 2026-12-23 | First gear draft
+
+Integrated a separate gear rules worktree. Eight cards span Common, Silver,
+Gold and Purple. A choice pauses combat at 8 XP once per stage. Next carries
+the kit; retry restores the entry kit. See [draft rules](../experiments/strawberry-lake/README.md#gear-draft).
+Passed 13 Node unit tests and 6 Chromium flows. Inspected the draft at
+960 and 360 px with forced sample offers. Test actual pick rates, readability
+and boss balance with players before adding companions or more stages.
+
 ## 2026-12-23 | Living Doll, Pixel Adventure
 
 Only Taro is handmade in the kitchen. The real-world food and setting use

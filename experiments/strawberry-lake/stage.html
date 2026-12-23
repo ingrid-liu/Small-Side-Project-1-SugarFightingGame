@@ -25,6 +25,31 @@ dialog strong,dialog output{flex:1}
 dialog output{font-size:14px;line-height:1.45}
 #go{background:#ffdc89;color:#432234}
 @media(max-width:540px){dialog output{font-size:12px}dialog section{flex-wrap:wrap}#room{font-size:11px}}
+#draft{width:min(720px,96vw);background:transparent;overflow:visible;text-align:center}
+#draft::backdrop{background:#241229cd}
+#draft h2{margin:0 0 18px;color:#fff2bc;text-shadow:0 3px #752f56;font-size:26px}
+#choices{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{--rim:#e8c497;--paper:#ffefd5;position:relative;display:grid;justify-items:center;align-items:center;grid-template-rows:24px 1fr 48px 46px;min-width:0;height:min(300px,69svh);padding:12px 4px;border:5px solid var(--rim);background:var(--paper);color:#402339;box-shadow:0 6px #44223f;overflow:hidden}
+.card:hover,.card:focus-visible{background:var(--paper);outline:3px solid white;outline-offset:3px;transform:translateY(-4px)}
+.Silver{--rim:#a8d6ff;--paper:#edf8ff}
+.Gold{--rim:#ffc331;--paper:#fff2ad}
+.Purple{--rim:#da8aff;--paper:#522882;color:#fff}
+.card:not(.Common){box-shadow:0 0 17px var(--rim),inset 0 0 16px var(--rim)}
+.card.Purple::before{content:'\2726';position:absolute;top:22%;left:18%;color:#fff6a6;text-shadow:74px 14px #ffbeff,8px 69px #ffbeff;font-size:18px}
+@media(max-width:600px){.card.Purple::before{left:7%;font-size:12px;text-shadow:0 42px #ffbeff}}
+.card:not(.Common)::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 39%,#fff9 48%,transparent 57%);animation:shine 3s infinite;pointer-events:none}
+@keyframes shine{from{transform:translateX(-115%)}55%,to{transform:translateX(115%)}}
+@media(prefers-reduced-motion:reduce){.card:not(.Common)::after{display:none}}
+.card strong{font-size:18px}
+.card small{font-size:14px}
+.card img{width:min(94px,24svh,19vw);image-rendering:pixelated}
+#kit{display:flex;gap:6px;align-items:center}
+#kit img{width:30px;height:30px;image-rendering:pixelated;background:#fff4da;border:2px solid var(--rim,#ebbb91)}
+@media(max-width:600px),(max-height:390px){
+ #choices{gap:6px}.card{border-width:3px;padding:4px 2px;grid-template-rows:20px 1fr 40px 44px;height:min(220px,68svh)}
+ .card strong{font-size:13px}.card small,.card span{font-size:11px;overflow-wrap:anywhere}
+ #draft h2{font-size:18px;margin-bottom:10px}#kit img{width:22px;height:22px}
+}
 </style>
 <main>
 <canvas width="800" height="450" aria-label="Strawberry Lake. Move with arrows, fire a charged shot with Space, pause with Escape."></canvas>
@@ -32,6 +57,7 @@ dialog output{font-size:14px;line-height:1.45}
 <button id="start">Start</button>
 <button id="other" hidden></button>
 <button id="room" disabled>Toy Room</button>
+<div id="kit" aria-label="Equipment"></div>
 <button id="left" title="Move left" aria-label="Move left">&#9664;</button>
 <button id="right" title="Move right" aria-label="Move right">&#9654;</button>
 <button id="chain" title="Chain shot">Chain 0/2</button>
@@ -46,5 +72,6 @@ dialog output{font-size:14px;line-height:1.45}
 </div>
 <section><output id="note"></output><button id="go">Play</button></section>
 </dialog>
+<dialog id="draft" aria-labelledby="choose"><h2 id="choose">Level up! Pick one</h2><div id="choices"></div></dialog>
 <script>/* GAME */</script>
 </html>

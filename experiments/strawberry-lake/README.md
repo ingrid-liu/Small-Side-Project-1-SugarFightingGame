@@ -21,6 +21,19 @@ feet at y=376. Keep this ratio when scaling the whole stage. The earlier
 This browser experiment uses simplified hitboxes and generated tones. Ask
 players whether they can spot the safe route and trigger a chain deliberately.
 
+## Gear draft
+
+Earn 8 XP to stop time and choose one of three cards with a click, tap
+or keys 1 through 3. A graze or kill earns one point; each extra chain
+target earns two instead. One pick per stage. Next carries gear forward.
+Retry restores the stage entry kit. Single-use defenses recharge each stage.
+Switching stages manually or reloading starts a fresh kit.
+
+Common, Silver, Gold and Purple start at 60/25/12/3 relative weights.
+Each draw filters owned and already offered cards, then renormalizes the
+remaining tiers. Only one Purple can appear in a normal three-card draft.
+Run `node --test tests/unit/gear.test.cjs` to check rules in isolation.
+
 ## Test layers
 
 Run from this directory. Keep fast rules independent of the DOM and group

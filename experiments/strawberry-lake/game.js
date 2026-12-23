@@ -31,13 +31,16 @@ function tone(freq,length=.09){
  gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+length)
  osc.start();osc.stop(audio.currentTime+length)
 }
+let checkpoint=[]
 function reset(){
- s={x:458,t:0,life:3,score:0,power:0,best:0,dist:0,face:1,moving:false,
+ s={ids:[...checkpoint],used:[],xp:0,picked:false,rush:0,world:0,ice:0,
+    x:458,t:0,life:3,score:0,power:0,best:0,dist:0,face:1,moving:false,
     shot:.42,flash:0,safe:0,wave:0,next:1.45,rain:6,shots:[],fx:[],links:[],sweets:[]}
+ refreshKit()
  ;[[426,117,0],[627,205,1],[267,296,2],[585,26,2],[202,-34,0]].forEach(([x,y,k])=>spawn(x,y,k))
 }
 function spawn(x,y,kind){
- s.sweets.push({x,y,kind,v:87+s.t*1.35,passed:false,origin:x,born:s.t})
+ s.sweets.push({x,y,kind,v:87+s.t*1.35,passed:false,origin:x,born:s.world})
 }
 const room=get('home')
 function showToy(n,play=false){
@@ -68,8 +71,8 @@ get('go').onclick=()=>{room.close();toggle(state==='ready'&&unlocked)}
 function status(next){
  sceneTime=0
  state=next;held.clear();drag=null
- get('room').hidden=state==='play'||state==='enter'
- for(const id of ['left','right','chain'])get(id).hidden=!['play','pause'].includes(state)
+ get('room').hidden=['play','enter','draft'].includes(state)
+ for(const id of ['left','right','chain'])get(id).hidden=!['play','pause','draft'].includes(state)
  canvas.style.imageRendering=state==='ready'||(state==='won'&&stage===1)?'auto':'pixelated'
  get('room').disabled=false
  get('room').textContent='Toy Room'
@@ -86,9 +89,9 @@ function status(next){
    if(musicBox)localStorage.setItem('taro.musicBox','yes')
   }catch{}
  }
- get('other').hidden=!unlocked||['play','pause','enter'].includes(state)
+ get('other').hidden=!unlocked||['play','pause','enter','draft'].includes(state)
  get('other').textContent=state==='won'&&stage===1?'Replay':'Lv '+(3-stage)
- get('start').textContent=({ready:'Strawberry Lake',enter:'Skip',play:'Pause',pause:'Resume',won:stage===1?'Next':'Replay',lost:'Retry'})[state]
+ get('start').textContent=({ready:'Strawberry Lake',enter:'Skip',play:'Pause',draft:'Pause',pause:'Resume',won:stage===1?'Next':'Replay',lost:'Retry'})[state]
 }
 function toggle(alternate=false){
  if(!plate)return
@@ -99,6 +102,8 @@ function toggle(alternate=false){
   return status('enter')
  }
  const advanceStage=state==='won'&&stage===1
+ if(advanceStage&&!alternate)checkpoint=[...s.ids]
+ else if(alternate)checkpoint=[]
  if(unlocked&&advanceStage!==alternate)stage=3-stage
  if(alternate||state==='lost'||state==='won')reset()
  status(state==='play'?'pause':'play')
@@ -112,26 +117,32 @@ function special(){
  s.shots.push({x:s.x,y:261,v:460,chain:true})
 }
 function hit(m,n){
+ s.xp+=n>1?2:1
+ if(n>1)s.rush=3
  m.dead=true;s.score+=100*n;tone(430*1.26**n)
  burst(m.x,m.y,n===1?'+100':n+'x CHAIN',n===1?'white':gold)
  if(n>1)s.best=max(s.best,n)
 }
 function advance(dt){
- s.t+=dt;s.safe-=dt;s.flash-=dt
+ s.t+=dt;s.safe-=dt;s.flash-=dt;s.rush-=dt
+ s.ice+=dt
+ const enemyDt=Gear.frozen(s.ids,s.ice)?0:dt
+ s.world+=enemyDt
+ const speed=Gear.speed(s.ids,s.rush)
  const walk=Number(held.has('right'))-Number(held.has('left'))
- const dx=drag===null?walk*335*dt:max(-335*dt,min(335*dt,drag-s.x))
+ const dx=drag===null?walk*speed*dt:max(-speed*dt,min(speed*dt,drag-s.x))
  const prev=s.x;s.x=max(62,min(738,s.x+dx))
  s.moving=abs(s.x-prev)>.01
  if(s.moving){s.face=Math.sign(dx);s.dist+=abs(s.x-prev)}
  if(stage===1&&s.t>=40){
   if(!s.boss){s.boss=Shortcake.create();tone(220,.35)}
-  Shortcake.step(s.boss,dt,spawn)
+  if(enemyDt)Shortcake.step(s.boss,enemyDt,spawn)
  }
- if(!s.boss&&s.t>=s.rain){
+ if(!s.boss&&s.world>=s.rain){
   spawn(s.x,-33,0)
   s.rain+=s.t<30?6:4
  }
- if(!s.boss&&s.t>=s.next){
+ if(!s.boss&&s.world>=s.next){
   // Fixed, staggered clusters alternate with open lanes.
   const i=s.wave++,late=s.t>=45
   const base=[290,510,205,605,410,170,535,345][i%8]
@@ -144,16 +155,19 @@ function advance(dt){
  }
  s.shot-=dt
  if(s.shot<=0){
-  s.shot=.73;s.flash=.1
-  s.shots.push({x:s.x+(s.moving?s.face: -1)*34,y:282,v:328,chain:false})
+  s.shot=Gear.cooldown(s.ids);s.flash=.1
+  for(const vx of Gear.volley(s.ids)){
+   s.shots.push({x:s.x+(s.moving?s.face: -1)*34,y:282,v:328,vx,chain:false})
+  }
  }
  for(const m of s.sweets){
-  m.y+=dt*m.v
+  m.y+=enemyDt*m.v
   // Settle into a predictable lane before reaching the character.
-  if(stage===2)m.x=max(30,min(770,m.origin+54*sin(2.4*(s.t-m.born))*min(1,max(0,(269-m.y)/90))))
+  if(stage===2)m.x=max(30,min(770,m.origin+54*sin(2.4*(s.world-m.born))*min(1,max(0,(269-m.y)/90))))
  }
  for(const b of s.shots){
   b.y-=dt*b.v
+  b.x+=dt*(b.vx||0)
   const m=s.sweets.find(m=>!m.dead&&hypot(m.x-b.x,m.y-b.y)<(b.chain?42:30))
   if(!m){
    if(s.boss&&Shortcake.hit(s.boss,b)){
@@ -186,9 +200,10 @@ function advance(dt){
   const gap=abs(m.x-s.x)
   if(gap<45&&m.y<370){
    m.dead=true
-   if(s.safe<=0){s.life--;s.safe=1.3;tone(125,.28);burst(s.x,290,'-1',pink)}
+   if(s.safe<=0)takeHit()
   }else if(m.y>=331){
    m.passed=true
+   if(gap<87)s.xp++
    if(gap<87&&s.power<2){s.power++;tone(720+s.power*130);burst(s.x,242,s.power===2?'READY!':'GRAZE',gold)}
   }
  }
@@ -200,7 +215,7 @@ function advance(dt){
  if(result){
   if(result==='won')tone(1047,.6)
   status(result)
- }
+ }else if(!s.picked&&s.xp>=8)draft()
 }
 function box(x,y,w,h,col=ink){g.fillStyle=col;g.fillRect(x,y,w,h)}
 function label(str,x,y,z,col='white',outline=false){
@@ -227,6 +242,10 @@ function draw(){
  g.restore()
  if(s.power===2)g.drawImage(items[3],x-12,219+round(sin(s.t*6)*4),24,24)
  s.sweets.forEach(sweet)
+ if(Gear.frozen(s.ids,s.ice)){
+  box(0,0,800,376,'#6bdfff44')
+  label('FREEZE',400,56,17,'white',true)
+ }
  for(const b of s.shots){
   const r=b.chain?20:10
   g.drawImage(items[3],round(b.x-r),round(b.y-r),2*r,2*r)
@@ -248,6 +267,11 @@ function draw(){
  for(let i=0;i<s.power;i++)box(111+i*33,29,32,10,'#cafa69')
  box(608,14,176,39);label('SCORE',650,34,15,pink);label(String(s.score).padStart(6,'0'),730,34,20)
  box(285,402,230,34);label(stage===1?'01  Strawberry Lake':'02  Candy Waltz',400,420,17)
+ if(!s.picked){
+  box(630,402,154,34)
+  label('XP',657,420,16,gold)
+  for(let i=0;i<8;i++)box(680+12*i,413,10,12,s.xp>i?'#cafa69':'#805669')
+ }
  if(state!=='ready'){
   const remaining=max(0,Math.ceil(60-s.t))
   box(15,402,72,34);label(remaining===60?'1:00':'0:'+String(remaining).padStart(2,'0'),51,420,18)
@@ -282,7 +306,7 @@ get('sound').onclick=()=>{
 }
 const keys={ArrowLeft:'left',ArrowRight:'right',KeyA:'left',KeyD:'right'}
 window.onkeydown=e=>{
- if(room.open)return
+ if(room.open||state==='draft')return
  if(!keys[e.code]&&!['Enter','Escape','Space'].includes(e.code))return
  e.preventDefault();if(e.repeat)return
  if(keys[e.code]){if(state==='ready')toggle();held.add(keys[e.code])}
