@@ -46,7 +46,8 @@ test('opening, pixel transition, pause, timeout and clean retry',async()=>{
  assert.deepEqual(await p.evaluate(()=>[s.life,!!s.boss,state]),[3,false,'play'])
 })
 
-test('complete all three stages, carry gear, recruit Mochi and reopen the tower',async()=>{
+for(const mode of ['manual','auto'])test('complete all three stages with '+mode+' fire, carry gear and reopen the tower',async()=>{
+ if(mode==='auto')await p.click('#auto')
  const result=await p.evaluate(()=>{
   // Fix only the draft rolls so this movement replay stays reproducible.
   const offer=Gear.offer
@@ -61,6 +62,7 @@ test('complete all three stages, carry gear, recruit Mochi and reopen the tower'
     const pick=buttons.find(b=>b.textContent.includes('Fiber Shield'))||buttons[0]
     pick.click()
    }
+   if(!autoFire&&!triggers.size)pressFire('key')
    if(i%12===0){
     const target=s.boss?400+236*Math.sin((s.boss.time+.45)*.8)+34:400
     const threats=s.sweets.filter(m=>!m.passed&&m.y>180&&m.y<332)
@@ -177,6 +179,7 @@ test('Freeze and Storm change combat without stopping the stage timer',async()=>
   s.ids=['freeze','storm']
   s.ice=10
   s.shot=0
+  pressFire('key')
   const y=s.sweets[0].y
   advance(.01)
   const frozen=s.sweets[0].y===y
@@ -258,4 +261,44 @@ test('legacy rewards auto-equip gold and swapping back to felt persists',async()
  assert.equal(await p.textContent('#wear'),'Wear gold star')
  await p.click('#badge')
  assert.ok(await p.isVisible('#chest'))
+})
+
+test('manual tap, held fire, cooldown, pause and chain use independent inputs',async()=>{
+ await p.evaluate(()=>{toggle(1);s.sweets=[];s.power=2})
+ await p.keyboard.press('Space')
+ assert.deepEqual(await p.evaluate(()=>[s.shots.length,s.power,triggers.size]),[1,2,0])
+ await p.keyboard.down('Space')
+ await p.evaluate(()=>{for(let i=0;i<41;i++)advance(1/120)})
+ assert.equal(await p.evaluate(()=>s.shots.length),2)
+ await p.keyboard.press('KeyX')
+ assert.deepEqual(await p.evaluate(()=>[s.shots.some(b=>b.chain),s.power]),[true,0])
+ await p.keyboard.press('Escape')
+ assert.equal(await p.evaluate(()=>triggers.size),0)
+ await p.keyboard.up('Space')
+})
+
+test('pointer fire releases and automatic choice survives reload',async()=>{
+ await p.evaluate(()=>{toggle(1);s.sweets=[]})
+ await p.click('#fire')
+ assert.deepEqual(await p.evaluate(()=>[s.shots.length,triggers.size]),[1,0])
+ await p.click('#auto')
+ await p.reload()
+ await p.waitForSelector('#room:enabled')
+ assert.equal(await p.getAttribute('#auto','aria-pressed'),'true')
+ assert.equal(await p.evaluate(()=>{toggle(1);advance(.01);return s.shots.length}),1)
+})
+
+test('Juicer pierces exactly two distinct enemies without double hitting armor',async()=>{
+ assert.deepEqual(await p.evaluate(()=>{
+  toggle(1)
+  s.sweets=[]
+  s.ids=['pierce']
+  for(const y of [215,145,75])spawn(s.x-34,y,0)
+  const first=s.sweets[0]
+  first.hp=2
+  pressFire('key')
+  releaseFire('key')
+  for(let i=0;i<60;i++)advance(1/120)
+  return [first.hp,s.sweets.length,s.score,s.shots.length,s.life]
+ }),[1,2,100,0,3])
 })

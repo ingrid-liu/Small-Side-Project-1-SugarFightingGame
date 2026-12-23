@@ -1,5 +1,6 @@
 'use strict'
 const icons={
+ pierce:['   g','  ggg',' ggggg','   g','   g','  ggg',' ggggg','   g'],
  mochi:['w     w','ww   ww','wwwwwww','wkwwwkw','wwwwwww','  wkw','   w'],
  dash:['  rr','  rrr','  rwwr','  rrrrrr','  wwwwwww','  ppppppp'],
  shield:['   ggg',' gggwggg',' gwgwggg',' ggwwwgg','  ggwgg','   ggg','    g'],

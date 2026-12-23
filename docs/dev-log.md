@@ -15,6 +15,15 @@ Updated 2026-12-23 · Phase 0, game vision and scope
 | Gameplay and audiovisual tests | In progress | First 60-second browser encounter ready for player feedback. |
 | Playable slice and release | In progress | Kitchen to Strawberry Lake and back playable. Validate difficulty with players. |
 
+## 2026-12-23 | Manual fire playtest
+
+The owner found the original 730 ms interval too slow. Regular fire now
+defaults to tap or hold (Space, Fire or playfield); X fires a charged chain.
+Auto is optional and remembered. Both modes use a 320 ms interval before
+upgrades. Juicer pierces one extra distinct target per normal projectile.
+Passed 24 rule tests and 15 Chromium tests, including both three-stage
+replays. Check boss pacing and graze opportunities with human players.
+
 ## 2026-12-23 | Starlight Badge and study
 
 Replaced the textile room with an AI-assisted photographic study and

@@ -6,6 +6,7 @@ const Gear = (() => {
   {id:'shield', name:'Fiber Shield', rarity:'Common', effect:'Block 1 hit per stage'},
   {id:'rush', name:'Espresso Rush', rarity:'Silver', effect:'Chain: +50% speed for 3s'},
   {id:'shake', name:'Protein Shake', rarity:'Silver', effect:'+30% fire rate'},
+  {id:'pierce', name:'Juicer', rarity:'Silver', effect:'Hit 2 targets per shot'},
   {id:'revive', name:'Second Chance', rarity:'Gold', effect:'Survive 1 fatal hit per stage'},
   {id:'double', name:'Double Greens', rarity:'Gold', effect:'Twin shots'},
   {id:'storm', name:'Veggie Storm', rarity:'Purple', effect:'Five-way shots'},
@@ -39,7 +40,7 @@ const Gear = (() => {
  }
 
  function cooldown(ids) {
-  return ids.includes('shake') ? .73 / 1.3 : .73
+  return ids.includes('shake') ? .32 / 1.3 : .32
  }
 
  function volley(ids) {

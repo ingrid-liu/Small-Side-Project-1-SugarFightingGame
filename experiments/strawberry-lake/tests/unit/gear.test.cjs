@@ -3,9 +3,9 @@ const assert = require('node:assert/strict')
 const Gear = require('../../gear.js')
 
 test('each tier has its expected cards with English labels', () => {
- const tiers = {Common:['dash','shield'], Silver:['rush','shake'],
+ const tiers = {Common:['dash','shield'], Silver:['pierce','rush','shake'],
   Gold:['double','revive'], Purple:['freeze','mochi','storm']}
- assert.equal(Gear.cards.length, 9)
+ assert.equal(Gear.cards.length, 10)
  for (const [tier, ids] of Object.entries(tiers)) {
   const cards = Gear.cards.filter(card => card.rarity === tier)
   assert.deepEqual(cards.map(card => card.id).sort(), ids)
@@ -33,12 +33,12 @@ test('first draw uses 60/25/12/3 tier weights', () => {
 test('repeated rolls yield distinct unowned cards and skip exhausted tiers', () => {
  const owned = Object.freeze(['dash','shield','rush'])
  const picks = Gear.offer(owned, () => 0)
- assert.deepEqual(picks.map(card => card.id), ['shake','revive','double'])
+ assert.deepEqual(picks.map(card => card.id), ['shake','pierce','revive'])
  assert.ok(picks.every(card => Gear.cards.includes(card)))
 })
 
 test('only one Purple when two non-Purple cards remain', () => {
- const picks = Gear.offer(['dash','shield','rush','shake'], () => .999)
+ const picks = Gear.offer(['dash','shield','rush','shake','pierce'], () => .999)
  assert.deepEqual(picks.map(card => card.rarity), ['Purple','Gold','Gold'])
  assert.equal(new Set(picks).size, 3)
 })
@@ -61,8 +61,8 @@ test('Rush adds to Dash only while its timer is positive', () => {
 })
 
 test('Shake increases shots per second by 30%', () => {
- assert.equal(Gear.cooldown([]), .73)
- assert.equal(Gear.cooldown(['shake']), .73 / 1.3)
+ assert.equal(Gear.cooldown([]), .32)
+ assert.equal(Gear.cooldown(['shake']), .32 / 1.3)
 })
 
 test('Double splits every shot in the Storm fan', () => {

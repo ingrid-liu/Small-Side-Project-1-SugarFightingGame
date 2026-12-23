@@ -3,8 +3,13 @@
 Run `node build.cjs` here and open Strawberry-Lake.html offline. The builder
 inlines the sprite sheet, village and sweets. No external dependencies.
 
-Move with arrows, A/D, on-screen buttons or dragging. Shots fire automatically.
-Pass close to two sweets, then press Space or Chain to launch a chain shot.
+Move with arrows, A/D, on-screen buttons or dragging. Tap Space, Fire or
+the playfield for one shot; hold to repeat. Dragging also fires. Auto toggles
+hands-free fire and remembers the choice when browser storage is available.
+Pass close to two sweets, then press X or Chain to launch a chain shot.
+Regular shots have a 320 ms cooldown. Protein Shake increases the rate by
+30% in either mode. Juicer lets each normal shot strike two different targets,
+including shots from Double Greens and Veggie Storm.
 Escape pauses or resumes. Start in the kitchen; skip the dissolve with Enter.
 After 40 seconds, track Shortcake and avoid the marked lanes. Defeat it
 before the minute ends. A direct charged shot deals three damage.

@@ -8,6 +8,10 @@ const load=async src=>{const im=new Image();im.src=src;await im.decode();return 
 const surface=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d')}
 let plate,poses,items,state='ready',s,audio,muted=false,drag=null,last=0
 const held=new Set()
+const triggers=new Set()
+let autoFire=false
+try{autoFire=localStorage.getItem('taro.auto')==='yes'}catch{}
+get('auto').setAttribute('aria-pressed',String(autoFire))
 let stage=1,unlocked=false,musicBox=false,kitchen,sceneTime=0
 const levels=['','Strawberry Lake','Candy Waltz','Macaron Tower']
 const records=levels.map(()=>0)
@@ -47,7 +51,7 @@ for(const n of [2,3]){
 function reset(){
  s={ids:[...checkpoint],used:[],xp:0,picked:false,rush:0,world:0,ice:0,spawned:0,
     x:458,t:0,life:3,score:0,power:0,best:0,dist:0,face:1,moving:false,
-    shot:.42,flash:0,safe:0,wave:0,next:1.45,rain:6,shots:[],fx:[],links:[],sweets:[]}
+    shot:0,queued:false,flash:0,safe:0,wave:0,next:1.45,rain:6,shots:[],fx:[],links:[],sweets:[]}
  refreshKit()
  ;[[426,117,0],[627,205,1],[267,296,2],[585,26,2],[202,-34,0]].forEach(([x,y,k])=>spawn(x,y,k))
 }
@@ -104,8 +108,10 @@ get('go').onclick=()=>{room.close();toggle(state==='ready'&&unlocked?(musicBox?3
 function status(next){
  sceneTime=0
  state=next;held.clear();drag=null
+ triggers.clear();s.queued=false
+ get('fire').classList.remove('firing')
  get('room').hidden=['play','enter','draft'].includes(state)
- for(const id of ['left','right','chain'])get(id).hidden=!['play','pause','draft'].includes(state)
+ for(const id of ['left','right','chain','fire'])get(id).hidden=!['play','pause','draft'].includes(state)
  canvas.style.imageRendering=state==='ready'||(state==='won'&&stage===1)?'auto':'pixelated'
  get('room').disabled=false
  get('room').textContent='Backpack'
@@ -158,6 +164,25 @@ function toggle(destination=0){
 function burst(x,y,label,col){
  s.fx.push({x,y,label,col,age:0})
 }
+function shoot(){
+ s.queued=false
+ s.shot=Gear.cooldown(s.ids)
+ s.flash=.1
+ for(const vx of Gear.volley(s.ids)){
+  s.shots.push({x:s.x+(s.moving?s.face:-1)*34,y:282,v:328,vx,chain:false,pierce:s.ids.includes('pierce')})
+ }
+}
+function pressFire(source){
+ if(state!=='play')return
+ triggers.add(source)
+ get('fire').classList.add('firing')
+ if(s.shot<=0)shoot()
+ else if(s.shot<=.1)s.queued=true
+}
+function releaseFire(source){
+ triggers.delete(source)
+ if(!triggers.size)get('fire').classList.remove('firing')
+}
 function special(){
  if(state!=='play'||s.power<2)return
  s.power=0;s.flash=.18;tone(620)
@@ -204,13 +229,8 @@ function advance(dt){
   }
   s.next+=late?1.35:s.t>=15?2.05:2.85
  }
- s.shot-=dt
- if(s.shot<=0){
-  s.shot=Gear.cooldown(s.ids);s.flash=.1
-  for(const vx of Gear.volley(s.ids)){
-   s.shots.push({x:s.x+(s.moving?s.face: -1)*34,y:282,v:328,vx,chain:false})
-  }
- }
+ s.shot=max(0,s.shot-dt)
+ if(!s.shot&&(autoFire||triggers.size||s.queued))shoot()
  for(const m of s.sweets){
   m.y+=enemyDt*m.v
   // Settle into a predictable lane before reaching the character.
@@ -219,7 +239,7 @@ function advance(dt){
  for(const b of s.shots){
   b.y-=dt*b.v
   b.x+=dt*(b.vx||0)
-  const m=s.sweets.find(m=>!m.dead&&hypot(m.x-b.x,m.y-b.y)<((m.radius||30)+(b.chain?12:0)))
+  const m=s.sweets.find(m=>!m.dead&&m!==b.previous&&hypot(m.x-b.x,m.y-b.y)<((m.radius||30)+(b.chain?12:0)))
   if(!m){
    if(s.boss&&Shortcake.hit(s.boss,b)){
     b.dead=true
@@ -229,7 +249,8 @@ function advance(dt){
    }
    continue
   }
-  b.dead=true
+  if(b.pierce){b.pierce=false;b.previous=m}
+  else b.dead=true
   // Charged shots break both shells; ordinary shots only peel one layer.
   if(!b.chain&&!Tower.damage(m)){burst(m.x,m.y,'Crack!',gold);continue}
   hit(m,1)
@@ -372,6 +393,21 @@ function loop(now){
 get('start').onclick=()=>toggle()
 get('other').onchange=e=>{if(e.target.value)toggle(Number(e.target.value))}
 get('chain').onclick=special
+get('auto').onclick=()=>{
+ autoFire=!autoFire
+ get('auto').setAttribute('aria-pressed',String(autoFire))
+ try{localStorage.setItem('taro.auto',autoFire?'yes':'no')}catch{}
+}
+for(const target of [canvas,get('fire')]){
+ target.addEventListener('pointerdown',e=>{
+  if(state!=='play'||e.button!==0)return
+  target.setPointerCapture(e.pointerId)
+  pressFire(e.pointerId)
+ })
+ for(const event of ['pointerup','pointercancel','lostpointercapture']){
+  target.addEventListener(event,e=>releaseFire(e.pointerId))
+ }
+}
 get('sound').onclick=()=>{
  muted=!muted;get('waves').setAttribute('d',muted?'M16 9l6 6m0-6-6 6':'M15 9q3 3 0 6M18 5q7 7 0 14')
  get('sound').ariaLabel=get('sound').title=muted?'Unmute':'Mute'
@@ -379,13 +415,17 @@ get('sound').onclick=()=>{
 const keys={ArrowLeft:'left',ArrowRight:'right',KeyA:'left',KeyD:'right'}
 window.onkeydown=e=>{
  if(room.open||state==='draft'||e.target===get('other'))return
- if(!keys[e.code]&&!['Enter','Escape','Space'].includes(e.code))return
+ if(!keys[e.code]&&!['Enter','Escape','Space','KeyX'].includes(e.code))return
  e.preventDefault();if(e.repeat)return
  if(keys[e.code]){if(state==='ready')toggle();held.add(keys[e.code])}
- else if(e.code==='Space'&&state==='play')special()
+ else if(e.code==='Space'&&state==='play')pressFire('key')
+ else if(e.code==='KeyX')special()
  else if(e.code!=='Escape'||['pause','play'].includes(state))toggle()
 }
-window.onkeyup=e=>held.delete(keys[e.code])
+window.onkeyup=e=>{
+ if(e.code==='Space')releaseFire('key')
+ held.delete(keys[e.code])
+}
 window.onblur=()=>{if(state==='play'||state==='enter')status('pause')}
 for(const id of ['left','right']){
  const btn=get(id)
