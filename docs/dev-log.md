@@ -15,6 +15,17 @@ Updated 2026-12-23 · Phase 0, game vision and scope
 | Gameplay and audiovisual tests | Planned | Test the 60-second encounter and 10-second audiovisual sample in parallel. |
 | Playable slice and release | Planned | Combine validated mechanics and assets, then test with new players. |
 
+## 2026-12-23 | Pixel gameplay and yarn framing story
+
+Confirmed the [two-world direction](00-game-vision.md#one-taro-two-worlds).
+Built a [pixel motion test](art/strawberry-lake/Pixel-Taro.gif) with eight
+stride poses, a separate elbow and wrist, two shots, recoil and a low dodge.
+Rendered a [paired loop](art/strawberry-lake/Taro-duet.gif) and a
+[transition test](art/strawberry-lake/Taro-awakens.gif). Verified all three
+timelines and inspected the transition and dodge frames. The timed study
+does not test input, collisions, the dessert boss or readability at final
+gameplay scale. Test those next before accepting the production sprites.
+
 ## 2026-12-23 | Free-arm swing and knit study
 
 The free wrist used to follow the same-side foot and could swing behind the

@@ -29,7 +29,9 @@ same candy wave. The first unlock, its timing and the roster remain provisional.
 
 Keep the upbeat expression, oval eyes, twin buns, deer ears and antlers.
 Retire the first study's watercolor treatment. Choose rendering and palette
-independently from these AI-assisted studies. No final selection yet.
+independently from these AI-assisted studies. The selected pairing is C for
+gameplay and H for the framing story, collection, promotion and merchandise.
+See the [synchronized motion comparison](art/strawberry-lake/Taro-duet.gif).
 
 ![Flat, bold and pixel treatments A through D](art/taro-styles-a-d.png)
 

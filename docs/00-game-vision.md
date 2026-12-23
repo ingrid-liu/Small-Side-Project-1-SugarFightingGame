@@ -1,6 +1,6 @@
 # Sugar Fighting | Phase 0 game vision
 
-2026-12-22 · v0.7 · [Platform roadmap](platform-roadmap.md) · [Dev log](dev-log.md)
+2026-12-23 · v0.8 · [Platform roadmap](platform-roadmap.md) · [Dev log](dev-log.md)
 
 > The moment players should remember: "I barely dodged the candy shower, then set off a beautiful chain reaction with one shot."
 
@@ -23,6 +23,18 @@ tools or coaching, understand the goal and finish a challenge with a clear
 ending? After a loss, can they tell what to try next and restart immediately?
 Before release, verify asset rights, volume controls, reduced-flash options and
 performance on supported devices.
+
+## One Taro, two worlds
+
+Taro wakes up as a yarn doll and enters a pixel world to seek out giant dessert
+monsters. Use C (classic pixel art) for normal gameplay. Use H (yarn plush)
+for story sequences, the character collection, cover art, promotional imagery
+and physical merchandise concepts. Keep the same personality, silhouette,
+star clasp and cabbage launcher across the transition.
+
+The [awakening study](art/strawberry-lake/Taro-awakens.gif) tests a transition
+from the star clasp. The first monster encounter and the reason for Taro's
+quest remain open. The art direction does not require a real-time 3D engine.
 
 ## Audience and difficulty
 
@@ -100,7 +112,7 @@ the remaining content and asset work.
 - Target free desktop downloads and desktop Web at launch. Evaluate mobile later.
 - Recruit adult casual players for the first test. Confirm input bindings and
   the scope of the first gameplay and audiovisual tests. Distribution channels,
-  art style, story motivation, run length, engine and final title remain open.
+  story motivation, run length, engine and final title remain open.
 - The Python approach in the [original plan](project-plan.md) remains a candidate.
   The new build has a title scaffold. Launch and pytest remain unverified.
   The current wheel configuration excludes the root art and audio directories.
