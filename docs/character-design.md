@@ -27,6 +27,17 @@ same candy wave. The first unlock, its timing and the roster remain provisional.
 
 ## First art comparison
 
+![Taro with a cabbage launcher as a deer girl and a taro spirit](art/taro-concepts-v1.png)
+
+Study 01, December 23, 2026. AI-assisted concept art based on Ingrid's
+original poses and [cabbage sprite](../image/green1.png). Both small pixel
+figures reference the prototype. Neither is a production sprite.
+
+The small antlers frame the familiar buns in A. In B, heart-shaped leaves
+give the spirit a taller silhouette. Test both at the same body height in a
+candy wave. Check whether players mistake the leaves for a damage area or
+lose the charge marker among the antlers.
+
 Use the [original raised pose](../image/deertaro1.png) and
 [lowered pose](../image/deertaro3.png) as references. Verify poses against
 the original animation before placing equipment.

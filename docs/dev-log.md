@@ -4,7 +4,7 @@
 
 ## Current progress
 
-Updated 2026-12-22 · Phase 0, game vision and scope
+Updated 2026-12-23 · Phase 0, game vision and scope
 
 | Work | Status | Evidence or next checkpoint |
 | --- | --- | --- |
@@ -14,6 +14,13 @@ Updated 2026-12-22 · Phase 0, game vision and scope
 | Platform feasibility | Planned | Run the [export experiment](platform-roadmap.md) before choosing an engine. |
 | Gameplay and audiovisual tests | Planned | Test the 60-second encounter and 10-second audiovisual sample in parallel. |
 | Playable slice and release | Planned | Combine validated mechanics and assets, then test with new players. |
+
+## 2026-12-23 | First Taro concept sheet
+
+Compared the deer girl and taro spirit in a [paired study](character-design.md#first-art-comparison)
+using the same outfit and cabbage launcher. Both retain the original twin buns.
+Art direction is pending review. The next check is readability at gameplay size
+against moving candy, including the charge marker and hitbox.
 
 ## 2026-12-22 | Version control checkpoints
 
