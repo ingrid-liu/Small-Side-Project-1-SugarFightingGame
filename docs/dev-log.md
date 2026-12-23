@@ -15,6 +15,15 @@ Updated 2026-12-23 · Phase 0, game vision and scope
 | Gameplay and audiovisual tests | Planned | Test the 60-second encounter and 10-second audiovisual sample in parallel. |
 | Playable slice and release | Planned | Combine validated mechanics and assets, then test with new players. |
 
+## 2026-12-23 | Articulated Taro motion spike
+
+[Source and build instructions](../experiments/taro-motion/README.md) and
+[12-second preview](art/strawberry-lake/Taro-motion.gif). Tested the standalone
+viewer in Chromium at desktop and mobile viewport sizes, checked canvas pixels,
+sampled idle, run, aim and crouch poses and verified 180 frames over 12 seconds.
+The knit and soft hair need further work to match H. Inspect foot slip and
+joint deformation in motion before selecting H or C. No engine decision yet.
+
 ## 2026-12-23 | Strawberry Lake motion study
 
 [Synchronized comparison](art/strawberry-lake/Taro-Compare.gif) and individual loops:
