@@ -25,6 +25,32 @@ a chain bonus. A first potential companion, Momo, could pair a carrot spear
 with faster movement. Test whether players can feel the difference on the
 same candy wave. The first unlock, its timing and the roster remain provisional.
 
+## Style study 02 | Deer girl
+
+Keep the upbeat expression, oval eyes, twin buns, deer ears and antlers.
+Retire the first study's watercolor treatment. Choose rendering and palette
+independently from these AI-assisted studies. No final selection yet.
+
+![Flat, bold and pixel treatments A through D](art/taro-styles-a-d.png)
+
+| ID | Rendering | Palette |
+| --- | --- | --- |
+| A | Minimal flat shapes | Cherry, cream, teal |
+| B | Heavy sticker outline | Lemon, cobalt, orange |
+| C | Chunky pixel art | Berry, plum, coral |
+| D | Detailed arcade pixel art | Copper, turquoise, midnight |
+
+![Cozy 3D, pastel, graphic and plush treatments E through H](art/taro-styles-e-h.png)
+
+| ID | Rendering | Palette |
+| --- | --- | --- |
+| E | Soft 3D toy | Apricot, pistachio, mustard |
+| F | Fine pastel illustration | Rose, mint, lavender |
+| G | Rounded graphic outlines | Seafoam, raspberry, aubergine |
+| H | Knit and felt | Buttercream, lilac, dusty rose |
+
+Test shortlisted looks against the same candy wave at gameplay scale.
+
 ## First art comparison
 
 ![Taro with a cabbage launcher as a deer girl and a taro spirit](art/taro-concepts-v1.png)

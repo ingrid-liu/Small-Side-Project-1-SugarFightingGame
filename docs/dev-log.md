@@ -15,6 +15,12 @@ Updated 2026-12-23 · Phase 0, game vision and scope
 | Gameplay and audiovisual tests | Planned | Test the 60-second encounter and 10-second audiovisual sample in parallel. |
 | Playable slice and release | Planned | Combine validated mechanics and assets, then test with new players. |
 
+## 2026-12-23 | Taro style exploration
+
+The first sheet captured Taro's personality but the painted finish was rejected.
+Created [eight alternatives](character-design.md#style-study-02--deer-girl).
+Awaiting separate choices for rendering and palette before testing readability.
+
 ## 2026-12-23 | First Taro concept sheet
 
 Compared the deer girl and taro spirit in a [paired study](character-design.md#first-art-comparison)
