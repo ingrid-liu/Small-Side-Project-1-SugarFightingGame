@@ -8,6 +8,12 @@ const load=async src=>{const im=new Image();im.src=src;await im.decode();return 
 const surface=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d')}
 let plate,poses,items,state='ready',s,audio,muted=false,drag=null,last=0
 const held=new Set()
+let stage=1,unlocked=false
+const records=[0,0,0]
+try{
+ unlocked=localStorage.getItem('taro.stage2')==='yes'
+ for(const n of [1,2])records[n]=Number(localStorage.getItem('taro.best.'+n))||0
+}catch{}
 function cut(im,x,y,w,h){
  const a=surface(w,h)
  a.drawImage(im,-x,-y)
@@ -30,17 +36,30 @@ function reset(){
  ;[[426,117,0],[627,205,1],[267,296,2],[585,26,2],[202,-34,0]].forEach(([x,y,k])=>spawn(x,y,k))
 }
 function spawn(x,y,kind){
- s.sweets.push({x,y,kind,v:87+s.t*1.35,passed:false})
+ s.sweets.push({x,y,kind,v:87+s.t*1.35,passed:false,origin:x,born:s.t})
 }
 function status(next){
  state=next;held.clear();drag=null
- get('start').textContent=({ready:'Start',play:'Pause',pause:'Resume',won:'Retry',lost:'Retry'})[state]
+ if(next==='won'||next==='lost'){
+  if(next==='won'&&stage===1)unlocked=true
+  s.record=s.score>records[stage]
+  records[stage]=max(records[stage],s.score)
+  try{
+   localStorage.setItem('taro.best.'+stage,records[stage])
+   if(unlocked)localStorage.setItem('taro.stage2','yes')
+  }catch{}
+ }
+ get('other').hidden=!unlocked||state==='play'||state==='pause'
+ get('other').textContent=state==='won'&&stage===1?'Replay':'Lv '+(3-stage)
+ get('start').textContent=({ready:'Start',play:'Pause',pause:'Resume',won:stage===1?'Next':'Replay',lost:'Retry'})[state]
 }
-function toggle(){
+function toggle(alternate=false){
  if(!plate)return
  if(!audio&&window.AudioContext)audio=new AudioContext()
  audio?.resume()
- if(state==='lost'||state==='won')reset()
+ const advanceStage=state==='won'&&stage===1
+ if(unlocked&&advanceStage!==alternate)stage=3-stage
+ if(alternate||state==='lost'||state==='won')reset()
  status(state==='play'?'pause':'play')
 }
 function burst(x,y,label,col){
@@ -84,7 +103,11 @@ function advance(dt){
   s.shot=.73;s.flash=.1
   s.shots.push({x:s.x+(s.moving?s.face: -1)*34,y:282,v:328,chain:false})
  }
- for(const m of s.sweets)m.y+=dt*m.v
+ for(const m of s.sweets){
+  m.y+=dt*m.v
+  // Settle into a predictable lane before reaching the character.
+  if(stage===2)m.x=max(30,min(770,m.origin+54*sin(2.4*(s.t-m.born))*min(1,max(0,(269-m.y)/90))))
+ }
  for(const b of s.shots){
   b.y-=dt*b.v
   const m=s.sweets.find(m=>!m.dead&&hypot(m.x-b.x,m.y-b.y)<(b.chain?42:30))
@@ -137,11 +160,11 @@ function draw(){
  g.drawImage(plate,0,0,800,450)
  const x=round(s.x)
  g.fillStyle='#561b4350';g.beginPath();g.ellipse(x,376,54,7,0,0,PI*2);g.fill()
- // 50 opaque sprite rows at 2.5x = 125 px, feet anchored at y=376.
- const frame=s.moving?24+Math.floor(s.dist/13)%8:Math.floor(s.t*15)%15
+ // 42 native rows at integer 3x scale. Anchor the soles at y=376.
+ const frame=s.moving?Math.floor(s.dist/16)%8:s.t%3.4>3.25?10:8+Math.floor(s.t*2)%2
  g.save();g.translate(x,376);g.scale(s.moving?-s.face:1,1)
  if(s.safe>0&&Math.floor(s.safe*10)%2)g.globalAlpha=.45
- g.drawImage(poses,frame%15*64,Math.floor(frame/15)*64,64,64,-80,-150+(s.flash>0?3:0),160,160)
+ g.drawImage(poses[frame],-72,-138+(s.flash>0?3:0),144,144)
  g.restore()
  if(s.power===2)g.drawImage(items[3],x-12,219+round(sin(s.t*6)*4),24,24)
  s.sweets.forEach(sweet)
@@ -165,16 +188,19 @@ function draw(){
  box(111,29,65,10,'#805669')
  for(let i=0;i<s.power;i++)box(111+i*33,29,32,10,'#cafa69')
  box(608,14,176,39);label('SCORE',650,34,15,pink);label(String(s.score).padStart(6,'0'),730,34,20)
- box(285,402,230,34);label('01  Strawberry Lake',400,420,17)
+ box(285,402,230,34);label(stage===1?'01  Strawberry Lake':'02  Candy Waltz',400,420,17)
  if(state!=='ready'){
   const remaining=max(0,Math.ceil(60-s.t))
   box(15,402,72,34);label(remaining===60?'1:00':'0:'+String(remaining).padStart(2,'0'),51,420,18)
  }
  if(['pause','lost','won'].includes(state)){
-  box(0,0,800,450,'#24132788');box(210,146,380,157)
-  label({pause:'Paused',lost:'Game Over',won:'Lake Cleared!'}[state],400,188,34,gold)
-  label('Score '+s.score+'   Best chain '+s.best,400,232,19)
-  label(state==='pause'?'Resume':'Play again',400,271,19,pink)
+  box(0,0,800,450,'#24132788');box(160,115,480,220)
+  label(state==='pause'?'Paused':state==='won'?'Stage Clear!':'Game Over',400,157,34,gold)
+  label('Score '+s.score+'   Best chain '+s.best,400,200,19)
+  label((s.record?'New record!  ':'Personal best  ')+records[stage],400,231,18,gold)
+  const next=state==='won'&&stage===1
+  if(next)label('Unlocked: Candy Waltz',400,268,21,pink)
+  label(next?'Next  /  Swaying candy waves':state==='pause'?'Resume':state==='won'?'Replay':'Try again',400,304,18)
  }
  get('chain').textContent=s.power===2?'Chain!':'Chain '+s.power+'/2'
  get('chain').classList.toggle('ready',s.power===2)
@@ -184,7 +210,8 @@ function loop(now){
  while(state==='play'&&dt>0){advance(min(dt,1/120));dt-=1/120}
  draw();requestAnimationFrame(loop)
 }
-get('start').onclick=toggle
+get('start').onclick=()=>toggle()
+get('other').onclick=()=>toggle(true)
 get('chain').onclick=special
 get('sound').onclick=()=>{
  muted=!muted;get('waves').setAttribute('d',muted?'M16 9l6 6m0-6-6 6':'M15 9q3 3 0 6M18 5q7 7 0 14')
@@ -212,10 +239,10 @@ canvas.onpointerdown=e=>{
 }
 canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId))drag=point(e)}
 canvas.onlostpointercapture=()=>drag=null
-Promise.all(['ASSET:village.png','ASSET:Taro-poses.png','ASSET:items.png'].map(load)).then(([bg,sheet,atlas])=>{
+Promise.all(['ASSET:village.png','ASSET:items.png'].map(load)).then(([bg,atlas])=>{
  const bgCtx=surface(267,150)
  bgCtx.drawImage(bg,2,2,832,466,0,0,267,150)
- plate=bgCtx.canvas;poses=sheet
+ plate=bgCtx.canvas;poses=classicTaro()
  items=[[34,59,258,257],[332,108,275,170],[653,86,261,220],[963,60,270,250]].map(r=>cut(atlas,...r))
- reset();requestAnimationFrame(loop)
+ reset();status('ready');requestAnimationFrame(loop)
 })

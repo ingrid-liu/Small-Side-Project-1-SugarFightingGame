@@ -15,6 +15,11 @@ release target is one to three characters, depending on art and balance tests.
 
 ## Taro
 
+Use the C study in [the original comparison](art/taro-styles-a-d.png) as
+the face reference. Keep the compact flat chin, thick stepped fringe,
+burgundy side locks down to the shorts and small high ears. The playable
+sprite uses a 42-row silhouette at 3x. Retain the raised hand in idle.
+
 For gameplay, target a standing height of about 28% of the stage including
 antlers, with soles at 84% of stage height. Reserve large framing for motion
 reviews. See the [first playable scene](../experiments/strawberry-lake/README.md).

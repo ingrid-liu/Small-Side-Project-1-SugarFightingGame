@@ -7,7 +7,11 @@ Move with arrows, A/D, on-screen buttons or dragging. Shots fire automatically.
 Pass close to two sweets, then press Space or Chain to launch a chain shot.
 Escape pauses or resumes. Survive 60 seconds with three hearts.
 
-Reference framing: 800 x 450, about 125 visible pixels from antlers to soles,
+Clear Strawberry Lake to unlock Candy Waltz. Both stages use the same lake.
+The second stage adds lateral movement. Scores and unlocks use browser storage
+when available. Local file storage may vary by browser and file path.
+
+Reference framing: 800 x 450, 126 visible pixels from antlers to soles,
 feet at y=376. Keep this ratio when scaling the whole stage. The earlier
 12-second motion sheet is a close-up for checking joint animation.
 

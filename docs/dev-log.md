@@ -176,3 +176,11 @@ For tests, include the build, device and observed outcome. Mark unrun checks exp
 - **Decision and rationale**, choice, trade-off and when to revisit
 - **Verification**, results, evidence and remaining gaps
 - **Next**, blocker or next test and its success criterion
+## 2026-12-23 | First playtest feedback
+
+The owner approved scale, speed and hit feedback and requested moderate
+difficulty. Restored the compact face, hair and raised hand from concept C.
+Added per-stage best scores and Candy Waltz as a second-stage experiment.
+Verified movement, graze, chain, retry, simulated first clear, persistence
+after reload, lateral movement and stage switching in Chromium. Ask players
+whether the new wave pattern makes them curious enough to continue.
