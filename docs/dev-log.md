@@ -15,6 +15,18 @@ Updated 2026-12-23 · Phase 0, game vision and scope
 | Gameplay and audiovisual tests | Planned | Test the 60-second encounter and 10-second audiovisual sample in parallel. |
 | Playable slice and release | Planned | Combine validated mechanics and assets, then test with new players. |
 
+## 2026-12-23 | Free-arm swing and knit study
+
+The free wrist used to follow the same-side foot and could swing behind the
+elbow. Drive the upper arm opposite the leg, bend the forearm forward and
+blend back to the weapon grip for aiming. Checked 361 stride angles at 101
+blend weights in the running pose. The wrist stayed ahead of the elbow in
+local space. Reviewed side frames and regenerated the 180-frame loop.
+
+Added raised sweater strands and short, seeded surface fibers. The reference
+still has softer yarn bundles and a felt face. Check close-up lighting and
+runtime cost at gameplay scale before committing to the H look.
+
 ## 2026-12-23 | Articulated Taro motion spike
 
 [Source and build instructions](../experiments/taro-motion/README.md) and

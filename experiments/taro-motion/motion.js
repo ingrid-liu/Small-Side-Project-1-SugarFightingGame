@@ -42,7 +42,7 @@ const stitches=knit(),mats=new Map()
 function mat(color){
  if(!mats.has(color)){
   const knitted=['#ffce70','#c29ae8','#e57a87','#8dad49','#bfdb61','#ad6241','#502630'].includes(color)
-  mats.set(color,new T.MeshStandardMaterial({color,roughness:.93,...(knitted?{map:stitches,bumpMap:stitches,bumpScale:.024}:{})}))
+  mats.set(color,new T.MeshStandardMaterial({color,roughness:.93,...(knitted?{map:stitches,bumpMap:stitches,bumpScale:.085}:{})}))
  }
  return mats.get(color)
 }
@@ -140,6 +140,71 @@ function joint(a,b,len,bend){
  bend.addScaledVector(dir,-bend.dot(dir)).normalize()
  return a.clone().lerp(b,.5).addScaledVector(bend,sqrt(max(0,len*len-a.distanceToSquared(b)/4)))
 }
+// Seeded short fibers follow each animated part without changing between frames.
+function addNap(parent) {
+ let seed=43
+ const random=()=> (seed=seed*16807%2147483647)/2147483647
+ const fibers=new T.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.22,depthWrite:false})
+ const surfaces=[]
+ parent.traverse(m=>{if(m.isMesh)surfaces.push(m)})
+ for(const m of surfaces){
+  const base=m.material.color, hex='#'+base.getHexString()
+  if(![hair,yarn,'#653329',gold,red,lilac,'#8dad49','#bfdb61'].includes(hex))continue
+  const tube=m.geometry.type==='TubeGeometry'
+  const {x,y,z}=m.scale
+  const count=tube?380:Math.round(4300*(x*y+y*z+z*x))
+  const points=[],colors=[]
+  for(let i=0;i<count;i++){
+   const u=random(),v=random()*tau
+   let normal,origin
+   if(tube){
+    const {path,radius}=m.geometry.parameters
+    const tangent=path.getTangent(u)
+    normal=V(cos(v),sin(v),random()-.5).cross(tangent).normalize()
+    origin=path.getPoint(u).addScaledVector(normal,radius)
+   }else{
+    const r=sqrt(4*u*(1-u))
+    origin=V(r*cos(v),2*u-1,r*sin(v))
+    normal=origin.clone().divide(m.scale).normalize()
+   }
+   const length=.026*(.35+random())
+   const offset=normal.add(V(random()-.5,random()-.5,random()-.5)).divide(m.scale)
+   const end=origin.clone().addScaledVector(offset,length)
+   const shade=base.clone().multiplyScalar(.45+random()*1.35)
+   points.push(...origin.toArray(),...end.toArray())
+   colors.push(...shade.toArray(),...shade.lerp(new T.Color(0xffe3c5),random()*.12).toArray())
+  }
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute(points,3))
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  m.add(new T.LineSegments(geo,fibers))
+ }
+}
+addNap(root)
+// Follow the sweater surface with paired strands along each knitted column.
+for(let column=0;column<30;column++){
+ for(let side of [-1,1]){
+  const path=[]
+  for(let n=0;n<=42;n++){
+   const y=-.56+n*.03
+   const angle=column*tau/30+side*(.053+.031*cos(n*tau/7))
+   const r=sqrt(1-y*y)+.012*sin(n*tau/7)
+   path.push([r*sin(angle),y,r*cos(angle)])
+  }
+  cord(sweater,'#fac774',.036,path)
+ }
+}
+function swingFreeArm(shoulder, elbow, hand, phase, weight) {
+ if (!weight) return
+ // Local +Z is forward. Lead with the opposite foot and keep the wrist ahead of the elbow.
+ const swing = cos(phase)
+ const upper = -.48 + .66 * swing
+ const lower = 1.06 + .53 * cos(phase - .19)
+ const bent = shoulder.clone().add(V(.218, -.329*cos(upper), .329*sin(upper)))
+ const wrist = bent.clone().add(V(.035, -.392*cos(lower), .392*sin(lower)))
+ elbow.lerp(bent, weight)
+ hand.lerp(wrist, weight)
+}
 function draw(t){
  const beat=t*tau/3
  const go=(a,b)=>pulse(t,a,a+.28,b-.28,b)
@@ -171,8 +236,9 @@ function draw(t){
   let a=V(.25*s,hip,0),b=boot.position,k=joint(a,b,.36,V(.25*s,0,1))
   segment(thigh,a,k);segment(shin,k,b)
   const shoulder=V(s*.418,.604,0),target=V(s*.23,-.16,.03).applyMatrix4(gun.matrix)
-  if(s===1)target.lerp(V(.66,.22+.12*run,.14+run*z*1.8-.43*duck),1-aim)
+  if(s===1)target.lerp(V(.66,.22,.14-.43*duck),1-aim)
   const elbow=joint(shoulder,target,.394,V(s,-1,-.1))
+  if(s===1)swingFreeArm(shoulder,elbow,target,phase,run*(1-aim))
   segment(arm,shoulder,elbow);segment(sleeve,elbow,target);hand.position.copy(target)
   ear.rotation.z=s*(.26+.065*sin(beat*2)+.16*run*sin(phase*2-.8)-.31*duck+.22*recoil)
   bun.position.y=.64+.049*run*cos(phase*2-1)+.018*sin(beat*2)+.036*recoil
