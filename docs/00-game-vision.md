@@ -1,6 +1,6 @@
 # Sugar Fighting | Phase 0 game vision
 
-2026-12-23 · v0.8 · [Platform roadmap](platform-roadmap.md) · [Dev log](dev-log.md)
+2026-12-23 · v0.9 · [Platform roadmap](platform-roadmap.md) · [Dev log](dev-log.md)
 
 > The moment players should remember: "I barely dodged the candy shower, then set off a beautiful chain reaction with one shot."
 
@@ -35,6 +35,9 @@ star clasp and cabbage launcher across the transition.
 The [awakening study](art/strawberry-lake/Taro-awakens.gif) tests a transition
 from the star clasp. The first monster encounter and the reason for Taro's
 quest remain open. The art direction does not require a real-time 3D engine.
+
+Bring keepsakes from cleared pixel stages back to [Taro's Toy Room](toy-room.md).
+The shelf records adventures in yarn and gives players a preview of what comes next.
 
 ## Audience and difficulty
 

@@ -10,17 +10,41 @@ footer{display:flex;align-items:center;gap:10px;padding:10px 6px}button{border:0
 button:hover,button:focus-visible,button[aria-pressed=true]{background:#853c61}#start{background:#ffd868;color:#371b31}#chain{margin-left:auto}#chain.ready{color:#331833;background:#baf47a}svg{width:20px;height:20px;vertical-align:middle}
 @media(max-width:600px){footer{gap:4px;padding:6px 1px}button{font-size:12px;min-width:32px;padding:0 7px}}
 @media(max-height:360px){main{width:min(100vw,calc((100svh - 56px)*16/9))}footer{padding:4px}}
+footer{flex-wrap:wrap}
+dialog{padding:0;border:0;color:#fff5e2;background:#402333;width:min(96vw,1250px,145svh);max-width:96vw}
+dialog::backdrop{background:#221426ec}
+#shelf{position:relative;aspect-ratio:16/9;background:center/cover url(ASSET:room.png)}
+.toy{position:absolute;top:39%;height:33%;width:18%;background:transparent;padding:0;min-width:0;min-height:0}
+#cake{left:47.6%;top:42.5%}#carousel{left:67.6%;top:41%}
+.toy::before{content:'';display:block;width:100%;height:100%;background:url(ASSET:trophies.png) left center/200% auto no-repeat;filter:drop-shadow(0 5px 3px #57271777)}
+#carousel::before{background-position:right center}
+.toy.locked::before{filter:brightness(.15) sepia(1);opacity:.18}
+.toy:hover,.toy:focus-visible{background:#fff2;outline:2px solid #fff3b9}
+dialog header,dialog section{display:flex;align-items:center;gap:10px;padding:8px 14px}
+dialog strong,dialog output{flex:1}
+dialog output{font-size:14px;line-height:1.45}
+#go{background:#ffdc89;color:#432234}
+@media(max-width:540px){dialog output{font-size:12px}dialog section{flex-wrap:wrap}#room{font-size:11px}}
 </style>
 <main>
 <canvas width="800" height="450" aria-label="Strawberry Lake. Move with arrows, fire a charged shot with Space, pause with Escape."></canvas>
 <footer>
 <button id="start">Start</button>
 <button id="other" hidden></button>
+<button id="room" disabled>Toy Room</button>
 <button id="left" title="Move left" aria-label="Move left">&#9664;</button>
 <button id="right" title="Move right" aria-label="Move right">&#9654;</button>
 <button id="chain" title="Chain shot">Chain 0/2</button>
 <button id="sound" title="Mute" aria-label="Mute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H3v6h3l5 4z"/><path id="waves" d="M15 9q3 3 0 6M18 5q7 7 0 14"/></svg></button>
 </footer>
 </main>
+<dialog id="home" aria-labelledby="title">
+<header><strong id="title">Taro's Toy Room</strong><span id="count"></span><button id="close" aria-label="Close">&times;</button></header>
+<div id="shelf">
+<button class="toy" id="cake" aria-label="Strawberry Shortcake"></button>
+<button class="toy" id="carousel" aria-label="Candy Music Box"></button>
+</div>
+<section><output id="note"></output><button id="go">Play</button></section>
+</dialog>
 <script>/* GAME */</script>
 </html>

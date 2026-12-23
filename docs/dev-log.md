@@ -176,6 +176,14 @@ For tests, include the build, device and observed outcome. Mark unrun checks exp
 - **Decision and rationale**, choice, trade-off and when to revisit
 - **Verification**, results, evidence and remaining gaps
 - **Next**, blocker or next test and its success criterion
+## 2026-12-23 | Taro's Toy Room
+
+Connected both playable stages to the [collection shelf](toy-room.md).
+The room and two yarn keepsakes use AI-assisted artwork. Checked locked and
+collected states, stage transitions, reload persistence and the mobile layout
+in Chromium using simulated stage clears. The room is a layered illustration.
+An interactive world map and free placement remain outside this test.
+
 ## 2026-12-23 | First playtest feedback
 
 The owner approved scale, speed and hit feedback and requested moderate

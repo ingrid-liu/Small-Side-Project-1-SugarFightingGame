@@ -8,10 +8,11 @@ const load=async src=>{const im=new Image();im.src=src;await im.decode();return 
 const surface=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d')}
 let plate,poses,items,state='ready',s,audio,muted=false,drag=null,last=0
 const held=new Set()
-let stage=1,unlocked=false
+let stage=1,unlocked=false,musicBox=false
 const records=[0,0,0]
 try{
  unlocked=localStorage.getItem('taro.stage2')==='yes'
+ musicBox=unlocked&&localStorage.getItem('taro.musicBox')==='yes'
  for(const n of [1,2])records[n]=Number(localStorage.getItem('taro.best.'+n))||0
 }catch{}
 function cut(im,x,y,w,h){
@@ -38,15 +39,48 @@ function reset(){
 function spawn(x,y,kind){
  s.sweets.push({x,y,kind,v:87+s.t*1.35,passed:false,origin:x,born:s.t})
 }
+const room=get('home')
+function showToy(n,play=false){
+ const owned=n===1?unlocked:musicBox
+ const name=n===1?'Strawberry Shortcake':'Candy Music Box'
+ const level=n===1?'Strawberry Lake':'Candy Waltz'
+ get('note').textContent=owned?name+'  /  '+level:'Clear '+level+' to collect the '+name+'.'
+ if(owned&&play){
+  if(!audio&&window.AudioContext)audio=new AudioContext()
+  audio?.resume()
+  const notes=n===1?[659,988]:[523,659,784,1047,988,784]
+  notes.forEach((hz,i)=>setTimeout(()=>{if(room.open)tone(hz,.24)},i*145))
+ }
+}
+function openRoom(){
+ get('cake').classList.toggle('locked',!unlocked)
+ get('carousel').classList.toggle('locked',!musicBox)
+ get('count').textContent=Number(unlocked)+Number(musicBox)+' / 2'
+ get('go').textContent=state==='won'&&stage===1?'Next stage':state==='ready'&&unlocked?'Candy Waltz':get('start').textContent
+ room.showModal()
+ showToy(state==='won'?stage:unlocked?2:1,state==='won')
+}
+get('cake').onclick=()=>showToy(1,true)
+get('carousel').onclick=()=>showToy(2,true)
+get('room').onclick=openRoom
+get('close').onclick=()=>room.close()
+get('go').onclick=()=>{room.close();toggle(state==='ready'&&unlocked)}
 function status(next){
  state=next;held.clear();drag=null
+ get('room').hidden=state==='play'
+ get('room').disabled=false
+ get('room').textContent='Toy Room'
  if(next==='won'||next==='lost'){
+  const first=next==='won'&&!(stage===1?unlocked:musicBox)
   if(next==='won'&&stage===1)unlocked=true
+  if(next==='won'&&stage===2)musicBox=true
+  if(first)get('room').textContent='New gift!'
   s.record=s.score>records[stage]
   records[stage]=max(records[stage],s.score)
   try{
    localStorage.setItem('taro.best.'+stage,records[stage])
    if(unlocked)localStorage.setItem('taro.stage2','yes')
+   if(musicBox)localStorage.setItem('taro.musicBox','yes')
   }catch{}
  }
  get('other').hidden=!unlocked||state==='play'||state==='pause'
@@ -200,6 +234,7 @@ function draw(){
   label((s.record?'New record!  ':'Personal best  ')+records[stage],400,231,18,gold)
   const next=state==='won'&&stage===1
   if(next)label('Unlocked: Candy Waltz',400,268,21,pink)
+  else if(state==='won')label('Candy Music Box',400,268,21,pink)
   label(next?'Next  /  Swaying candy waves':state==='pause'?'Resume':state==='won'?'Replay':'Try again',400,304,18)
  }
  get('chain').textContent=s.power===2?'Chain!':'Chain '+s.power+'/2'
@@ -219,6 +254,7 @@ get('sound').onclick=()=>{
 }
 const keys={ArrowLeft:'left',ArrowRight:'right',KeyA:'left',KeyD:'right'}
 window.onkeydown=e=>{
+ if(room.open)return
  if(!keys[e.code]&&!['Enter','Escape','Space'].includes(e.code))return
  e.preventDefault();if(e.repeat)return
  if(keys[e.code]){if(state==='ready')toggle();held.add(keys[e.code])}
