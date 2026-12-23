@@ -11,13 +11,15 @@ button:hover,button:focus-visible,button[aria-pressed=true]{background:#853c61}#
 @media(max-width:600px){footer{gap:4px;padding:6px 1px}button{font-size:12px;min-width:32px;padding:0 7px}}
 @media(max-height:360px){main{width:min(100vw,calc((100svh - 56px)*16/9))}footer{padding:4px}}
 footer{flex-wrap:wrap}
-dialog{padding:0;border:0;color:#fff5e2;background:#402333;width:min(96vw,1250px,145svh);max-width:96vw}
+dialog{padding:0;border:0;color:#fff5e2;background:#402333;width:min(96vw,1250px,calc((100svh - 168px)*16/9));max-width:96vw}
 dialog::backdrop{background:#221426ec}
 #shelf{position:relative;aspect-ratio:16/9;background:center/cover url(ASSET:room.png)}
 .toy{position:absolute;top:39%;height:33%;width:18%;background:transparent;padding:0;min-width:0;min-height:0}
 #cake{left:47.6%;top:42.5%}#carousel{left:67.6%;top:41%}
 .toy::before{content:'';display:block;width:100%;height:100%;background:url(ASSET:trophies.png) left center/200% auto no-repeat;filter:drop-shadow(0 5px 3px #57271777)}
 #carousel::before{background-position:right center}
+#macarons{left:56%;top:76%;width:19%;height:23%}
+#macarons::before{background:center bottom/contain no-repeat url(ASSET:macarons.png)}
 .toy.locked::before{filter:brightness(.15) sepia(1);opacity:.18}
 .toy:hover,.toy:focus-visible{background:#fff2;outline:2px solid #fff3b9}
 dialog header,dialog section{display:flex;align-items:center;gap:10px;padding:8px 14px}
@@ -25,6 +27,7 @@ dialog strong,dialog output{flex:1}
 dialog output{font-size:14px;line-height:1.45}
 #go{background:#ffdc89;color:#432234}
 @media(max-width:540px){dialog output{font-size:12px}dialog section{flex-wrap:wrap}#room{font-size:11px}}
+@media(max-height:480px){dialog header,dialog section{padding:3px 6px}dialog output{font-size:11px}dialog button{min-height:32px}}
 #draft{width:min(720px,96vw);background:transparent;overflow:visible;text-align:center}
 #draft::backdrop{background:#241229cd}
 #draft h2{margin:0 0 18px;color:#fff2bc;text-shadow:0 3px #752f56;font-size:26px}
@@ -55,7 +58,7 @@ dialog output{font-size:14px;line-height:1.45}
 <canvas width="800" height="450" aria-label="Strawberry Lake. Move with arrows, fire a charged shot with Space, pause with Escape."></canvas>
 <footer>
 <button id="start">Start</button>
-<button id="other" hidden></button>
+<select id="other" aria-label="Jump to stage" hidden></select>
 <button id="room" disabled>Toy Room</button>
 <div id="kit" aria-label="Equipment"></div>
 <button id="left" title="Move left" aria-label="Move left">&#9664;</button>
@@ -69,9 +72,14 @@ dialog output{font-size:14px;line-height:1.45}
 <div id="shelf">
 <button class="toy" id="cake" aria-label="Strawberry Shortcake"></button>
 <button class="toy" id="carousel" aria-label="Candy Music Box"></button>
+<button class="toy" id="macarons" aria-label="Macaron Trio"></button>
 </div>
 <section><output id="note"></output><button id="go">Play</button></section>
 </dialog>
 <dialog id="draft" aria-labelledby="choose"><h2 id="choose">Level up! Pick one</h2><div id="choices"></div></dialog>
+<style>
+#other{background:#4d3052;color:#fff5e2;font:inherit;height:42px;border:0;padding:0 6px;max-width:160px}
+@media(max-width:600px){#other{font-size:12px;max-width:112px}}
+</style>
 <script>/* GAME */</script>
 </html>

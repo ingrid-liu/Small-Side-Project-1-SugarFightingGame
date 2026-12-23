@@ -1,4 +1,4 @@
-const {test,before,after}=require('node:test')
+const {test,before,after,beforeEach}=require('node:test')
 const assert=require('node:assert/strict')
 const {chromium}=require('playwright')
 const fs=require('node:fs')
@@ -15,6 +15,12 @@ before(async()=>{
  p=await browser.newPage({viewport:{width:1200,height:800},reducedMotion:'no-preference'})
  p.on('pageerror',e=>errors.push(e.message))
  await p.goto(pathToFileURL(file).href)
+})
+beforeEach(async()=>{
+ await p.evaluate(()=>localStorage.clear())
+ await p.setViewportSize({width:1200,height:800})
+ await p.emulateMedia({reducedMotion:'no-preference'})
+ await p.reload()
  await p.waitForSelector('#room:enabled')
 })
 after(async()=>{
@@ -40,16 +46,15 @@ test('opening, pixel transition, pause, timeout and clean retry',async()=>{
  assert.deepEqual(await p.evaluate(()=>[s.life,!!s.boss,state]),[3,false,'play'])
 })
 
-test('normal shots can beat Shortcake, unlock the gift and start stage two',async()=>{
- await p.reload()
- await p.waitForSelector('#room:enabled')
+test('complete all three stages, carry gear, recruit Mochi and reopen the tower',async()=>{
  const result=await p.evaluate(()=>{
   // Fix only the draft rolls so this movement replay stays reproducible.
   const offer=Gear.offer
-  Gear.offer=ids=>offer(ids,()=>0)
+  Gear.offer=ids=>offer(ids,()=>0,stage)
   toggle()
   if(state==='enter')toggle()
   // Run the real simulation at 120 Hz. Dodge close threats and lead the boss.
+  window.playStage=()=>{
   for(let i=0;i<7300&&['play','draft'].includes(state);i++){
    if(state==='draft'){
     const buttons=[...get('choices').children]
@@ -70,25 +75,38 @@ test('normal shots can beat Shortcake, unlock the gift and start stage two',asyn
   }
   draw()
   return {state,hp:s.boss?.hp,life:s.life,time:s.t}
+  }
+  return window.playStage()
  })
  assert.equal(result.state,'won',JSON.stringify(result))
  await p.click('#room')
- assert.equal(await p.textContent('#count'),'1 / 2')
+ assert.equal(await p.textContent('#count'),'1 / 3')
  const equipment=await p.evaluate(()=>s.ids)
  assert.equal(equipment.length,1)
  await p.click('#go')
  assert.deepEqual(await p.evaluate(()=>s.ids),equipment)
  assert.deepEqual(await p.evaluate(()=>[stage,state,!!s.boss]),[2,'play',false])
+ let towerKit
+ for(const n of [2,3]){
+  const run=await p.evaluate(()=>({...window.playStage(),pet:!!s.pet,gear:s.ids}))
+  assert.equal(run.state,'won',JSON.stringify(run))
+  assert.ok(run.pet)
+  assert.equal(run.gear.length,n)
+  if(n===2){towerKit=run.gear;await p.click('#start')}
+ }
  await p.reload()
  await p.setViewportSize({width:390,height:844})
  await p.click('#room')
- assert.equal(await p.textContent('#count'),'1 / 2')
+ assert.equal(await p.textContent('#count'),'3 / 3')
+ await p.click('#macarons')
+ assert.match(await p.textContent('#note'),/Macaron Trio/)
+ await p.click('#close')
+ await p.selectOption('#other','3')
+ assert.deepEqual(await p.evaluate(()=>[stage,!!s.pet,s.ids]),[3,true,towerKit])
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
 })
 
 test('skip, reduced motion, two grazes and a four-target chain',async()=>{
- await p.reload()
- await p.waitForSelector('#room:enabled')
  assert.equal(await p.evaluate(()=>{toggle();toggle();return state}),'play')
  await p.emulateMedia({reducedMotion:'reduce'})
  await p.reload()
@@ -108,8 +126,6 @@ test('skip, reduced motion, two grazes and a four-target chain',async()=>{
 })
 
 test('selection stops time, ignores Escape and restores the entry kit on retry',async()=>{
- await p.reload()
- await p.waitForSelector('#room:enabled')
  const clock=await p.evaluate(()=>{
   toggle()
   if(state==='enter')toggle()
@@ -138,8 +154,6 @@ test('selection stops time, ignores Escape and restores the entry kit on retry',
 })
 
 test('shield precedes revive; spent defenses do not trigger again',async()=>{
- await p.reload()
- await p.waitForSelector('#room:enabled')
  assert.deepEqual(await p.evaluate(()=>{
   s.ids=['shield','revive']
   s.life=1
@@ -152,9 +166,7 @@ test('shield precedes revive; spent defenses do not trigger again',async()=>{
  }),['shield',1,0])
 })
 
-test('both purple cards change combat without stopping the stage timer',async()=>{
- await p.reload()
- await p.waitForSelector('#room:enabled')
+test('Freeze and Storm change combat without stopping the stage timer',async()=>{
  const result=await p.evaluate(()=>{
   toggle()
   if(state==='enter')toggle()
@@ -169,4 +181,58 @@ test('both purple cards change combat without stopping the stage timer',async()=
   return [frozen,s.sweets[0].y>y,s.t,s.shots.length]
  })
  assert.deepEqual(result,[true,true,.02,5])
+})
+
+test('equipment changes all animation frames and Puppy Patrol joins immediately',async()=>{
+ const result=await p.evaluate(()=>{
+  toggle()
+  if(state==='enter')toggle()
+  const bare=classicTaro().map(frame=>frame.toDataURL())
+  const changed=['dash','shake','rush','double','storm','freeze'].every(id=>
+   classicTaro([id]).every((frame,i)=>frame.toDataURL()!==bare[i]))
+  Gear.offer=()=>Gear.cards.slice(-3)
+  draft()
+  get('choices').lastChild.click()
+  draw()
+  return [changed,!!s.pet,state,get('kit').children.length]
+ })
+ assert.deepEqual(result,[true,true,'play',1])
+})
+
+test('two ordinary hits or one charged shot clear a stacked macaron',async()=>{
+ const values=await p.evaluate(()=>{
+  toggle(3)
+  s.sweets=[]
+  const hits=[]
+  for(const charged of [false,true]){
+   s.spawned=1
+   spawn(400,130,0)
+   while(s.sweets.length&&hits.length<4){
+    s.shots.push({x:400,y:130,v:328,chain:charged})
+    advance(1/120)
+    hits.push([s.sweets.length,s.score])
+   }
+  }
+  return hits
+ })
+ assert.deepEqual(values,[[1,0],[0,100],[0,200]])
+})
+
+test('old unlocks with invalid or stale saved cards still launch',async()=>{
+ await p.evaluate(()=>{
+  localStorage.setItem('taro.stage2','yes')
+  localStorage.setItem('taro.musicBox','yes')
+  localStorage.setItem('taro.entry.2','{')
+  localStorage.setItem('taro.entry.3','["unknown","shield"]')
+ })
+ await p.reload()
+ await p.waitForSelector('#room:enabled')
+ await p.selectOption('#other','3')
+ assert.deepEqual(await p.evaluate(()=>[stage,s.ids,!!s.pet]),[3,[],true])
+})
+
+test('the collection keeps its action visible on a short screen',async()=>{
+ await p.setViewportSize({width:960,height:620})
+ await p.click('#room')
+ assert.ok(await p.evaluate(()=>get('go').getBoundingClientRect().bottom<=room.getBoundingClientRect().bottom))
 })

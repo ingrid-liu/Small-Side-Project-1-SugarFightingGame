@@ -45,7 +45,7 @@ const portrait = [
   '.......bbbbbbbb.....bbbbbbbb.......',
 ]
 
-function classicTaro() {
+function classicTaro(ids=[]) {
  const frames=[]
  // Offsets for the two boots, raised hand, trailing hair and torso.
  const stride=[
@@ -58,7 +58,7 @@ function classicTaro() {
   const c=surface(48,48)
   const [lx,ly,rx,ry,wave,tail,bob]=stride[frame]||[0,0,0,0,0,0,frame===9?1:0]
   function dot(x,y,key){
-   c.fillStyle='#'+colors[key]
+   c.fillStyle=key.startsWith('#')?key:'#'+colors[key]
    c.fillRect(6+x,4+y,1,1)
   }
   // Boots move behind the shorts. Mirror the entire pose on a rightward run.
@@ -66,7 +66,9 @@ function classicTaro() {
    for(let y=33;y<=41;y++)for(let x=0;x<4;x++)dot(x0+x+dx,y+dy,'f')
    for(let y=37;y<=41;y++)for(let x=0;x<4+y-35&&x<8;x++){
     const col=x0+dx+(flip?x:3-x)
-    dot(col,y+dy,y===37||y===41||x===0||x===y-32?'b':'r')
+    const edge=y===37||y===41||x===0||x===y-32
+    const shoe=ids.includes('dash')?(edge?'#126466':x===2?'#ffffff':'#6cfbec'):(edge?'b':'r')
+    dot(col,y+dy,shoe)
    }
   }
   for(let y=0;y<35;y++)for(let x=0;x<35;x++){
@@ -80,6 +82,26 @@ function classicTaro() {
    const shift=hair?Math.round((y-20)*tail/9):0
    if(shift)for(let i=0;i<shift;i++)dot(x+i,y+bob,key)
    dot(x+shift,y+bob+(hand?Math.round(wave*(20-y)/9):0),key)
+  }
+  function layer(x,y,rows,palette){
+   rows.forEach((row,j)=>[...row].forEach((k,i)=>{
+    if(k!=='.')dot(x+i,y+j+bob,palette[k])
+   }))
+  }
+  if(ids.includes('shake')){
+   layer(7,6,['.aaaaaaaaaaaaaaaaaaa.','awwwwwwwwwwwwwwwwwwwa'],{a:'#047986',w:'#6cffff'})
+  }
+  if(ids.includes('rush')){
+   layer(24,4,['.ppp..','pwwwpp','pggg.p','.pppp.'],{p:'#ee98bf',w:'#fff9ef',g:'#8c4822'})
+  }
+  if(ids.includes('double')){
+   layer(-2,20,['.ddd..','dyygd.','dygggd','.ddggg','...ddd'],colors)
+  }
+  if(ids.includes('storm')){
+   layer(3,17,['..y..','yywyy','.ywy.','y...y'],{y:'#ffc2ff',w:'#9b36fb'})
+  }
+  if(ids.includes('freeze')){
+   layer(5,2,['b.b.b','.bwb.','bbwbb','.bwb.','b.b.b'],{b:'#66edff',w:'#ffffff'})
   }
   frames.push(c.canvas)
  }

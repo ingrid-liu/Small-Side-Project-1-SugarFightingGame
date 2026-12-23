@@ -2,10 +2,10 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const Gear = require('../../gear.js')
 
-test('each tier has exactly its two cards with English labels', () => {
+test('each tier has its expected cards with English labels', () => {
  const tiers = {Common:['dash','shield'], Silver:['rush','shake'],
-  Gold:['double','revive'], Purple:['freeze','storm']}
- assert.equal(Gear.cards.length, 8)
+  Gold:['double','revive'], Purple:['freeze','mochi','storm']}
+ assert.equal(Gear.cards.length, 9)
  for (const [tier, ids] of Object.entries(tiers)) {
   const cards = Gear.cards.filter(card => card.rarity === tier)
   assert.deepEqual(cards.map(card => card.id).sort(), ids)
@@ -14,6 +14,11 @@ test('each tier has exactly its two cards with English labels', () => {
    assert.match(card.effect, /[a-z]/i)
   }
  }
+})
+
+test('Mochi is draftable only before joining for free',()=>{
+ assert.equal(Gear.offer([],()=>.999,1)[0].id,'mochi')
+ for(const stage of [2,3])assert.ok(!Gear.offer([],()=>.999,stage).some(c=>c.id==='mochi'))
 })
 
 test('first draw uses 60/25/12/3 tier weights', () => {

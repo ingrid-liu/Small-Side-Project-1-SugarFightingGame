@@ -9,11 +9,14 @@ const surface=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.heigh
 let plate,poses,items,state='ready',s,audio,muted=false,drag=null,last=0
 const held=new Set()
 let stage=1,unlocked=false,musicBox=false,kitchen,sceneTime=0
-const records=[0,0,0]
+const levels=['','Strawberry Lake','Candy Waltz','Macaron Tower']
+const records=levels.map(()=>0)
+let trio=false
 try{
  unlocked=localStorage.getItem('taro.stage2')==='yes'
  musicBox=unlocked&&localStorage.getItem('taro.musicBox')==='yes'
- for(const n of [1,2])records[n]=Number(localStorage.getItem('taro.best.'+n))||0
+ trio=musicBox&&localStorage.getItem('taro.trio')==='yes'
+ for(const n of [1,2,3])records[n]=Number(localStorage.getItem('taro.best.'+n))||0
 }catch{}
 function cut(im,x,y,w,h){
  const a=surface(w,h)
@@ -32,23 +35,33 @@ function tone(freq,length=.09){
  osc.start();osc.stop(audio.currentTime+length)
 }
 let checkpoint=[]
+const entries=[[],[],[],[]]
+for(const n of [2,3]){
+ try{
+  const saved=JSON.parse(localStorage.getItem('taro.entry.'+n))
+  if(Array.isArray(saved)&&saved.length<n&&new Set(saved).size===saved.length&&
+    saved.every(id=>Gear.cards.some(card=>card.id===id)))entries[n]=saved
+ }catch{}
+}
 function reset(){
- s={ids:[...checkpoint],used:[],xp:0,picked:false,rush:0,world:0,ice:0,
+ s={ids:[...checkpoint],used:[],xp:0,picked:false,rush:0,world:0,ice:0,spawned:0,
     x:458,t:0,life:3,score:0,power:0,best:0,dist:0,face:1,moving:false,
     shot:.42,flash:0,safe:0,wave:0,next:1.45,rain:6,shots:[],fx:[],links:[],sweets:[]}
  refreshKit()
  ;[[426,117,0],[627,205,1],[267,296,2],[585,26,2],[202,-34,0]].forEach(([x,y,k])=>spawn(x,y,k))
 }
 function spawn(x,y,kind){
- s.sweets.push({x,y,kind,v:87+s.t*1.35,passed:false,origin:x,born:s.world})
+ const candy={x,y,kind,v:87+s.t*1.35,passed:false,origin:x,born:s.world,hp:1}
+ if(stage===3)Tower.spawn(candy,s.spawned++)
+ s.sweets.push(candy)
 }
 const room=get('home')
 function showToy(n,play=false){
- const owned=n===1?unlocked:musicBox
- const name=n===1?'Strawberry Shortcake':'Candy Music Box'
- const level=n===1?'Strawberry Lake':'Candy Waltz'
+ const owned=[false,unlocked,musicBox,trio][n]
+ const name=['','Strawberry Shortcake','Candy Music Box','Macaron Trio'][n]
+ const level=levels[n]
  get('note').textContent=owned?name+'  /  '+level:'Clear '+level+' to collect the '+name+'.'
- if(owned&&play){
+ if(owned&&play&&n<3){
   if(!audio&&window.AudioContext)audio=new AudioContext()
   audio?.resume()
   const notes=n===1?[659,988]:[523,659,784,1047,988,784]
@@ -58,16 +71,18 @@ function showToy(n,play=false){
 function openRoom(){
  get('cake').classList.toggle('locked',!unlocked)
  get('carousel').classList.toggle('locked',!musicBox)
- get('count').textContent=Number(unlocked)+Number(musicBox)+' / 2'
- get('go').textContent=state==='won'&&stage===1?'Next stage':state==='ready'&&unlocked?'Candy Waltz':get('start').textContent
+ get('macarons').classList.toggle('locked',!trio)
+ get('count').textContent=[unlocked,musicBox,trio].filter(Boolean).length+' / 3'
+ get('go').textContent=state==='ready'&&unlocked?levels[musicBox?3:2]:get('start').textContent
  room.showModal()
- showToy(state==='won'?stage:unlocked?2:1,state==='won')
+ showToy(state==='won'?stage:musicBox?3:unlocked?2:1,state==='won')
 }
 get('cake').onclick=()=>showToy(1,true)
 get('carousel').onclick=()=>showToy(2,true)
+get('macarons').onclick=()=>showToy(3)
 get('room').onclick=openRoom
 get('close').onclick=()=>room.close()
-get('go').onclick=()=>{room.close();toggle(state==='ready'&&unlocked)}
+get('go').onclick=()=>{room.close();toggle(state==='ready'&&unlocked?(musicBox?3:2):0)}
 function status(next){
  sceneTime=0
  state=next;held.clear();drag=null
@@ -77,9 +92,14 @@ function status(next){
  get('room').disabled=false
  get('room').textContent='Toy Room'
  if(next==='won'||next==='lost'){
-  const first=next==='won'&&!(stage===1?unlocked:musicBox)
+  const first=next==='won'&&![false,unlocked,musicBox,trio][stage]
+  if(next==='won'&&stage===3)trio=true
   if(next==='won'&&stage===1)unlocked=true
   if(next==='won'&&stage===2)musicBox=true
+  if(next==='won'&&stage<3){
+   entries[stage+1]=[...s.ids]
+   try{localStorage.setItem('taro.entry.'+(stage+1),JSON.stringify(s.ids))}catch{}
+  }
   if(first)get('room').textContent='New gift!'
   s.record=s.score>records[stage]
   records[stage]=max(records[stage],s.score)
@@ -87,25 +107,31 @@ function status(next){
    localStorage.setItem('taro.best.'+stage,records[stage])
    if(unlocked)localStorage.setItem('taro.stage2','yes')
    if(musicBox)localStorage.setItem('taro.musicBox','yes')
+   if(trio)localStorage.setItem('taro.trio','yes')
   }catch{}
  }
  get('other').hidden=!unlocked||['play','pause','enter','draft'].includes(state)
- get('other').textContent=state==='won'&&stage===1?'Replay':'Lv '+(3-stage)
- get('start').textContent=({ready:'Strawberry Lake',enter:'Skip',play:'Pause',draft:'Pause',pause:'Resume',won:stage===1?'Next':'Replay',lost:'Retry'})[state]
+ const menu=get('other')
+ menu.replaceChildren(new Option('Stages',''))
+ for(let i=1;i<=(musicBox?3:unlocked?2:1);i++)menu.add(new Option(i+'  '+levels[i],String(i)))
+ get('start').textContent=({ready:'Strawberry Lake',enter:'Skip',play:'Pause',draft:'Pause',pause:'Resume',won:stage<3?'Next':'Replay',lost:'Retry'})[state]
 }
-function toggle(alternate=false){
+function toggle(destination=0){
  if(!plate)return
  if(!audio&&window.AudioContext)audio=new AudioContext()
  audio?.resume()
- if(state==='ready'&&!alternate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ if(state==='ready'&&!destination&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   tone(660,.35)
   return status('enter')
  }
- const advanceStage=state==='won'&&stage===1
- if(advanceStage&&!alternate)checkpoint=[...s.ids]
- else if(alternate)checkpoint=[]
- if(unlocked&&advanceStage!==alternate)stage=3-stage
- if(alternate||state==='lost'||state==='won')reset()
+ if(destination){
+  stage=destination
+  checkpoint=[...entries[stage]]
+ }else if(state==='won'&&stage<3){
+  stage++
+  checkpoint=[...entries[stage]]
+ }
+ if(destination||state==='lost'||state==='won')reset()
  status(state==='play'?'pause':'play')
 }
 function burst(x,y,label,col){
@@ -134,6 +160,10 @@ function advance(dt){
  const prev=s.x;s.x=max(62,min(738,s.x+dx))
  s.moving=abs(s.x-prev)>.01
  if(s.moving){s.face=Math.sign(dx);s.dist+=abs(s.x-prev)}
+ if(s.pet){
+  const shot=Mochi.step(s.pet,dt,s.x,s.sweets,s.boss)
+  if(shot)s.shots.push(shot)
+ }
  if(stage===1&&s.t>=40){
   if(!s.boss){s.boss=Shortcake.create();tone(220,.35)}
   if(enemyDt)Shortcake.step(s.boss,enemyDt,spawn)
@@ -168,7 +198,7 @@ function advance(dt){
  for(const b of s.shots){
   b.y-=dt*b.v
   b.x+=dt*(b.vx||0)
-  const m=s.sweets.find(m=>!m.dead&&hypot(m.x-b.x,m.y-b.y)<(b.chain?42:30))
+  const m=s.sweets.find(m=>!m.dead&&hypot(m.x-b.x,m.y-b.y)<((m.radius||30)+(b.chain?12:0)))
   if(!m){
    if(s.boss&&Shortcake.hit(s.boss,b)){
     b.dead=true
@@ -178,7 +208,10 @@ function advance(dt){
    }
    continue
   }
-  b.dead=true;hit(m,1)
+  b.dead=true
+  // Charged shots break both shells; ordinary shots only peel one layer.
+  if(!b.chain&&!Tower.damage(m)){burst(m.x,m.y,'Crack!',gold);continue}
+  hit(m,1)
   if(b.chain){
    let from=m
    for(let n=2;n<=4;n++){
@@ -198,7 +231,7 @@ function advance(dt){
  for(const m of s.sweets){
   if(m.dead||m.passed||m.y<269)continue
   const gap=abs(m.x-s.x)
-  if(gap<45&&m.y<370){
+  if(gap<(m.gap||45)&&m.y<370){
    m.dead=true
    if(s.safe<=0)takeHit()
   }else if(m.y>=331){
@@ -208,7 +241,7 @@ function advance(dt){
   }
  }
  s.sweets=s.sweets.filter(m=>!m.dead&&m.y<490)
- s.shots=s.shots.filter(b=>!b.dead&&b.y>-30)
+ s.shots=s.shots.filter(b=>!b.dead&&b.y>-30&&b.y<450&&b.x>-30&&b.x<830)
  s.fx=s.fx.filter(o=>(o.age+=dt)<.52)
  s.links=s.links.filter(l=>l.age<l.delay+.25)
  const result=outcome(stage,s)
@@ -224,6 +257,7 @@ function label(str,x,y,z,col='white',outline=false){
  g.fillStyle=col;g.fillText(str,x,y)
 }
 function sweet(m){
+ if(stage===3&&Tower.draw(g,m))return
  const w=[52,62,50][m.kind],h=[52,36,42][m.kind]
  g.drawImage(items[m.kind],round(m.x-w/2),round(m.y-h/2),w,h)
 }
@@ -231,6 +265,7 @@ function draw(){
  if(state==='ready')return kitchenFrame(false)
  if(state==='won'&&stage===1)return kitchenFrame(true)
  g.drawImage(plate,0,0,800,450)
+ if(stage===3)Tower.background(g)
  if(s.boss)Shortcake.draw(g,s.boss)
  const x=round(s.x)
  g.fillStyle='#561b4350';g.beginPath();g.ellipse(x,376,54,7,0,0,PI*2);g.fill()
@@ -240,6 +275,16 @@ function draw(){
  if(s.safe>0&&Math.floor(s.safe*10)%2)g.globalAlpha=.45
  g.drawImage(poses[frame],-72,-138+(s.flash>0?3:0),144,144)
  g.restore()
+ if(s.pet)Mochi.draw(g,s.pet)
+ if(s.ids.includes('shield')&&!s.used.includes('shield')){
+  for(let i=0;i<12;i++){
+   const a=i*PI/6+s.t
+   const dx=x+round(64*cos(a)),dy=308+round(68*sin(a))
+   box(dx-4,dy-4,9,9,'#357552')
+   box(dx-2,dy-2,6,6,'#c4ff70')
+  }
+ }
+ if(s.ids.includes('revive')&&!s.used.includes('revive'))label('♥',x+49,255,20,pink,true)
  if(s.power===2)g.drawImage(items[3],x-12,219+round(sin(s.t*6)*4),24,24)
  s.sweets.forEach(sweet)
  if(Gear.frozen(s.ids,s.ice)){
@@ -247,6 +292,7 @@ function draw(){
   label('FREEZE',400,56,17,'white',true)
  }
  for(const b of s.shots){
+  if(b.pet){box(round(b.x)-6,round(b.y)-6,12,12,ink);box(round(b.x)-4,round(b.y)-4,8,8,gold);continue}
   const r=b.chain?20:10
   g.drawImage(items[3],round(b.x-r),round(b.y-r),2*r,2*r)
  }
@@ -266,7 +312,7 @@ function draw(){
  box(111,29,65,10,'#805669')
  for(let i=0;i<s.power;i++)box(111+i*33,29,32,10,'#cafa69')
  box(608,14,176,39);label('SCORE',650,34,15,pink);label(String(s.score).padStart(6,'0'),730,34,20)
- box(285,402,230,34);label(stage===1?'01  Strawberry Lake':'02  Candy Waltz',400,420,17)
+ box(285,402,230,34);label('0'+stage+'  '+levels[stage],400,420,17)
  if(!s.picked){
   box(630,402,154,34)
   label('XP',657,420,16,gold)
@@ -281,9 +327,9 @@ function draw(){
   label(state==='pause'?'Paused':state==='won'?'Stage Clear!':s.life>0?"Time's up!":'Game Over',400,157,34,gold)
   label('Score '+s.score+'   Best chain '+s.best,400,200,19)
   label((s.record?'New record!  ':'Personal best  ')+records[stage],400,231,18,gold)
-  if(state==='won')label('Candy Music Box',400,268,21,pink)
+  if(state==='won')label(stage===2?'Next: Macaron Tower':'Tower conquered!',400,268,21,pink)
   if(state==='lost'&&s.boss)label('Shortcake: '+s.boss.hp+' HP left',400,268,21,pink)
-  label(state==='pause'?'Resume':state==='won'?'Replay':'Try again',400,304,18)
+  label(get('start').textContent,400,304,18)
  }
  get('chain').textContent=s.power===2?'Chain!':'Chain '+s.power+'/2'
  get('chain').classList.toggle('ready',s.power===2)
@@ -298,7 +344,7 @@ function loop(now){
  requestAnimationFrame(loop)
 }
 get('start').onclick=()=>toggle()
-get('other').onclick=()=>toggle(true)
+get('other').onchange=e=>{if(e.target.value)toggle(Number(e.target.value))}
 get('chain').onclick=special
 get('sound').onclick=()=>{
  muted=!muted;get('waves').setAttribute('d',muted?'M16 9l6 6m0-6-6 6':'M15 9q3 3 0 6M18 5q7 7 0 14')
@@ -306,7 +352,7 @@ get('sound').onclick=()=>{
 }
 const keys={ArrowLeft:'left',ArrowRight:'right',KeyA:'left',KeyD:'right'}
 window.onkeydown=e=>{
- if(room.open||state==='draft')return
+ if(room.open||state==='draft'||e.target===get('other'))return
  if(!keys[e.code]&&!['Enter','Escape','Space'].includes(e.code))return
  e.preventDefault();if(e.repeat)return
  if(keys[e.code]){if(state==='ready')toggle();held.add(keys[e.code])}
@@ -331,7 +377,7 @@ Promise.all(['ASSET:village.png','ASSET:items.png','ASSET:kitchen.png'].map(load
  kitchen=film
  const bgCtx=surface(267,150)
  bgCtx.drawImage(bg,2,2,832,466,0,0,267,150)
- plate=bgCtx.canvas;poses=classicTaro()
+ plate=bgCtx.canvas
  items=[[34,59,258,257],[332,108,275,170],[653,86,261,220],[963,60,270,250]].map(r=>cut(atlas,...r))
  reset();status('ready');requestAnimationFrame(loop)
 })

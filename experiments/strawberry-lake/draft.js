@@ -1,5 +1,6 @@
 'use strict'
 const icons={
+ mochi:['o     o','oo   oo','ooowooo','okowoko','owwwwwo','  wkw','   r'],
  dash:['  rr','  rrr','  rwwr','  rrrrrr','  wwwwwww','  ppppppp'],
  shield:['   ggg',' gggwggg',' gwgwggg',' ggwwwgg','  ggwgg','   ggg','    g'],
  rush:['   p p','  p p',' wwwwww',' wppppwww',' wwwwww w','  wwww w',' ggggggg'],
@@ -13,7 +14,7 @@ function gearIcon(card){
  const ctx=surface(13,13),rows=icons[card.id]
  for(const outline of [true,false])rows.forEach((row,y)=>[...row].forEach((c,x)=>{
   if(c===' ')return
-  ctx.fillStyle=outline?ink:({g:'#74cf36',p:'#8a4e97',w:'#fff9ed',b:'#44d8ff',r:'#ff5260'})[c]
+  ctx.fillStyle=outline?ink:({g:'#74cf36',p:'#8a4e97',w:'#fff9ed',b:'#44d8ff',r:'#ff5260',o:'#ff9633',k:ink})[c]
   const pad=outline?1:0
   ctx.fillRect(x+2-pad,y+3-pad,1+2*pad,1+2*pad)
  }))
@@ -24,7 +25,10 @@ function gearIcon(card){
  return img
 }
 function refreshKit(){
- get('kit').replaceChildren(...s.ids.map(id=>{
+ poses=classicTaro(s.ids)
+ if(!s.pet&&(stage>1||s.ids.includes('mochi')))s.pet=Mochi.create(s.x)
+ const visible=s.pet&&!s.ids.includes('mochi')?[...s.ids,'mochi']:s.ids
+ get('kit').replaceChildren(...visible.map(id=>{
   const icon=gearIcon(Gear.cards.find(c=>c.id===id))
   if(s.used.includes(id)){icon.style.opacity=.45;icon.title+=' (spent)'}
   return icon
@@ -33,7 +37,7 @@ function refreshKit(){
 function draft(){
  const modal=get('draft')
  status('draft')
- const buttons=Gear.offer(s.ids).map((card,i)=>{
+ const buttons=Gear.offer(s.ids,Math.random,stage).map((card,i)=>{
   const btn=document.createElement('button')
   btn.className='card '+card.rarity
   const tier=document.createElement('small'),name=document.createElement('strong'),effect=document.createElement('span')

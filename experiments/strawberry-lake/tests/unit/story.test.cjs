@@ -18,3 +18,9 @@ test('Candy Waltz remains a survival stage',()=>{
  assert.equal(outcome(2,{life:1,t:60}),'won')
  assert.equal(outcome(2,{life:0,t:60}),'lost')
 })
+
+test('Macaron Tower rewards survival only when still alive at the deadline',()=>{
+ assert.equal(outcome(3,{life:1,t:59.99}),null)
+ assert.equal(outcome(3,{life:1,t:60}),'won')
+ assert.equal(outcome(3,{life:0,t:60}),'lost')
+})

@@ -15,6 +15,20 @@ Updated 2026-12-23 · Phase 0, game vision and scope
 | Gameplay and audiovisual tests | In progress | First 60-second browser encounter ready for player feedback. |
 | Playable slice and release | In progress | Kitchen to Strawberry Lake and back playable. Validate difficulty with players. |
 
+## 2026-12-23 | Mochi and Macaron Tower
+
+Integrated two independent worktrees for the companion and third stage.
+Puppy Patrol is an early Purple pick; Mochi joins automatically in stages
+two and three. Added equipment sprite layers, breakable double macarons,
+fast chocolates, a stage selector, entry kit snapshots and a third
+[collectible](toy-room.md) using an AI-generated pastry image.
+
+Passed 24 Node tests and 10 Chromium tests, including a three-stage movement
+replay, gear persistence and invalid save recovery. Reviewed desktop and
+narrow layouts and fixed the clipped collection action on a short screen.
+The tower still uses the village under a sunset overlay. Difficulty with
+human players and physical mobile devices remains unverified.
+
 ## 2026-12-23 | First gear draft
 
 Integrated a separate gear rules worktree. Eight cards span Common, Silver,

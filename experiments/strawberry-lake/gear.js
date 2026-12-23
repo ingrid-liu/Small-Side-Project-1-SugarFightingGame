@@ -9,11 +9,12 @@ const Gear = (() => {
   {id:'revive', name:'Second Chance', rarity:'Gold', effect:'Survive 1 fatal hit per stage'},
   {id:'double', name:'Double Greens', rarity:'Gold', effect:'Twin shots'},
   {id:'storm', name:'Veggie Storm', rarity:'Purple', effect:'Five-way shots'},
-  {id:'freeze', name:'Deep Freeze', rarity:'Purple', effect:'Freeze foes 2s every 10s'}
+  {id:'freeze', name:'Deep Freeze', rarity:'Purple', effect:'Freeze foes 2s every 10s'},
+  {id:'mochi', name:'Puppy Patrol', rarity:'Purple', effect:'Mochi attacks nearby foes'}
  ]
 
- function offer(ownedIds, rng = Math.random) {
-  const pool = cards.filter(card => !ownedIds.includes(card.id))
+ function offer(ownedIds, rng = Math.random, stage = 1) {
+  const pool = cards.filter(card => !ownedIds.includes(card.id) && (stage===1 || card.id!=='mochi'))
   const picks = []
   while (picks.length < 3 && pool.length) {
    let tiers = Object.keys(weights).filter(tier => pool.some(card => card.rarity === tier))

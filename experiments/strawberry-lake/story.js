@@ -2,7 +2,7 @@
 function outcome(stage,run){
  if(run.life<=0)return 'lost'
  if(stage===1&&run.boss?.hp===0)return 'won'
- if(run.t>=60)return stage===2?'won':'lost'
+ if(run.t>=60)return stage===1?'lost':'won'
  return null
 }
 
@@ -19,7 +19,7 @@ function kitchenFrame(won,zoom=1){
   label('Stage Clear!',614,329,27,gold)
   label('Score '+s.score+'   Chain '+s.best,614,359,17)
   label((s.record?'New record!  ':'Best  ')+records[1],614,383,16)
-  label('Next: Candy Waltz',614,410,18,pink)
+  label('Next: Candy Waltz + Mochi',614,410,17,pink)
  }
 }
 

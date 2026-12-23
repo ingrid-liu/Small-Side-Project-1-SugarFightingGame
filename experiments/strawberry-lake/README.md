@@ -11,6 +11,9 @@ before the minute ends. A direct charged shot deals three damage.
 
 Clear Strawberry Lake to unlock Candy Waltz. Both stages use the same lake.
 The second stage adds lateral movement and requires 60 seconds of survival.
+Clear Candy Waltz to open Macaron Tower. Survive another minute against
+smaller fast chocolates and macarons with two layers. A charged chain
+breaks both layers at once. Select an unlocked stage in the Stages menu.
 Scores and unlocks use browser storage
 when available. Local file storage may vary by browser and file path.
 
@@ -27,7 +30,16 @@ Earn 8 XP to stop time and choose one of three cards with a click, tap
 or keys 1 through 3. A graze or kill earns one point; each extra chain
 target earns two instead. One pick per stage. Next carries gear forward.
 Retry restores the stage entry kit. Single-use defenses recharge each stage.
-Switching stages manually or reloading starts a fresh kit.
+Clearing a stage saves the next stage's entry kit, replacing any previous
+snapshot for that destination. Use Stages to resume after reopening the
+same file in the same browser. Starting at the lake always resets gear.
+If browser storage is blocked, snapshots only survive in the open tab.
+
+Puppy Patrol can bring Mochi into the first stage as a Purple pick. Mochi
+automatically joins from stage two onward, even on a direct stage start.
+There is only one companion. The dog follows Taro and fires gold shots.
+Taro's gear layers follow each stride; the shield and extra heart vanish
+when consumed. These are visual cues, not changes to the hitbox.
 
 Common, Silver, Gold and Purple start at 60/25/12/3 relative weights.
 Each draw filters owned and already offered cards, then renormalizes the
@@ -41,6 +53,9 @@ tests by feature. Run the affected file during development, both layers
 before integration. The offline game itself needs no npm packages.
 
 - Boss only: `node --test tests/unit/boss.test.cjs`
+- Companion only: `node --test tests/unit/mochi.test.cjs`
+- Tower only: `node --test tests/unit/tower.test.cjs`
+- Journey only: `node --test --test-name-pattern='complete all three' tests/browser/slice.test.cjs`
 - All rules: `node --test tests/unit/*.test.cjs`
 - Packaged browser flows: `node --test tests/browser/*.test.cjs`
 
@@ -55,6 +70,6 @@ NODE_PATH="$deps/node_modules" node --test tests/browser/*.test.cjs
 ```
 
 The browser suite builds a temporary standalone HTML file. It accelerates
-the simulation with movement inputs for a complete first-stage win. Timeout
+the simulation with movement inputs and deterministic draft rolls. Timeout
 and chain checks use controlled fixtures. Human difficulty and pacing still
 need playtesting.
