@@ -15,6 +15,15 @@ Updated 2026-12-23 · Phase 0, game vision and scope
 | Gameplay and audiovisual tests | In progress | First 60-second browser encounter ready for player feedback. |
 | Playable slice and release | In progress | Kitchen to Strawberry Lake and back playable. Validate difficulty with players. |
 
+## 2026-12-23 | Starlight Badge and study
+
+Replaced the textile room with an AI-assisted photographic study and
+keepsakes. The kitchen story still uses its original photographic
+frames. The first tower clear equips gold and stores the purple star in
+the [backpack](toy-room.md). Old unlocks carry over. Updated Mochi's sprite
+and card to pure white with a black outline. Checked the study and battle
+in Chromium, including swap persistence and the full three-stage journey.
+
 ## 2026-12-23 | Wearable rewards
 
 Replaced the Macaron Trio with a Wildflower Crown. A photographic flower

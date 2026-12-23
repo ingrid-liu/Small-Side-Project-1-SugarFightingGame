@@ -48,8 +48,8 @@ const Mochi = (() => {
  }
 
  const colors={
-  k:'#482039',b:'#ac462b',o:'#ef7728',h:'#ffb446',p:'#ff8882',
-  c:'#fff6d9',s:'#edbc91',r:'#dc2347',f:'#ff5262',y:'#ffdf51',w:'#ffffff'
+  k:'#000000',b:'#ffffff',o:'#ffffff',h:'#ffffff',p:'#ffffff',
+  c:'#ffffff',s:'#ffffff',r:'#ffffff',f:'#ffffff',y:'#ffffff',w:'#ffffff'
  }
  const head=[
   '..kk...........kk..',

@@ -19,5 +19,5 @@
 
 - [ ] Explore a lakeside swim set, hiking shoes, a sun hat and matching
   scarves for Taro and Mochi. Keep cosmetics separate from combat stats.
-- [ ] Revisit the first shelf's shortcake with a lakeside keepsake, while
-  preserving the strawberry in the kitchen story.
+- [x] Replace the shortcake collectible with a strawberry enamel pin.
+- [ ] Try interchangeable felt boots in several colors and button hair clips.

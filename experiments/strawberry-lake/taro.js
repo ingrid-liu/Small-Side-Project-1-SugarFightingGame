@@ -103,12 +103,9 @@ function classicTaro(ids=[],wearing=false) {
   if(ids.includes('freeze')){
    layer(5,2,['b.b.b','.bwb.','bbwbb','.bwb.','b.b.b'],{b:'#66edff',w:'#ffffff'})
   }
-  if(wearing){
-   for(let i=0;i<5;i++){
-    layer(8+i*4,3+Math.min(i,4-i),['..p..','gpppg','.pyp.','..p..'],
-      {p:i%2?'#ff8dc6':'#fffeed',g:'#8bc757',y:'#ffb425'})
-   }
-  }
+  layer(16,21,['...a...','..aba..','aabbbaa','.abbba.','..aba..','.aa.aa.'],
+    wearing?{a:'#ffb322',b:'#fff593'}:{a:'#994ab2',b:'#edb5ff'})
+  if(wearing)dot(18,23+bob,'#ffffff')
   frames.push(c.canvas)
  }
  return frames

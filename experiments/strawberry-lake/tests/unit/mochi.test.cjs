@@ -68,7 +68,7 @@ test('idle sprite is pixel aligned and planted at the lake foot line',()=>{
   translate(a,b){x+=a*sx;y+=b*sy},
   scale(a,b){sx*=a;sy*=b},
   fillRect(a,b,w,h){
-   assert.match(this.fillStyle,/^#[0-9a-f]{6}$/)
+   assert.ok(['#000000','#ffffff'].includes(this.fillStyle))
    pixels.push([x+a*sx,y+b*sy,x+(a+w)*sx,y+(b+h)*sy])
   }
  },p)

@@ -11,12 +11,12 @@ const held=new Set()
 let stage=1,unlocked=false,musicBox=false,kitchen,sceneTime=0
 const levels=['','Strawberry Lake','Candy Waltz','Macaron Tower']
 const records=levels.map(()=>0)
-let crown=false,wearing=false
+let badge=false,wearing=false
 try{
  unlocked=localStorage.getItem('taro.stage2')==='yes'
  musicBox=unlocked&&localStorage.getItem('taro.musicBox')==='yes'
- crown=musicBox&&['taro.crown','taro.trio'].some(key=>localStorage.getItem(key)==='yes')
- wearing=crown&&localStorage.getItem('taro.wearing')==='yes'
+ badge=musicBox&&['taro.badge','taro.crown','taro.trio'].some(key=>localStorage.getItem(key)==='yes')
+ wearing=badge&&localStorage.getItem('taro.star')!=='felt'
  for(const n of [1,2,3])records[n]=Number(localStorage.getItem('taro.best.'+n))||0
 }catch{}
 function cut(im,x,y,w,h){
@@ -58,11 +58,11 @@ function spawn(x,y,kind){
 }
 const room=get('home')
 function showToy(n,play=false){
- const owned=[false,unlocked,musicBox,crown][n]
- const name=['','Strawberry Shortcake','Candy Music Box','Wildflower Crown'][n]
+ const owned=[false,unlocked,musicBox,badge][n]
+ const name=['','Strawberry Pin','Candy Music Box','Starlight Badge'][n]
  const level=levels[n]
  get('note').textContent=owned?name+'  /  '+level:'Clear '+level+' to collect the '+name+'.'
- if(n===3&&owned)get('note').textContent=name+(wearing?'  /  Equipped':'  /  Collected')
+ if(n===3&&owned)get('note').textContent=(wearing?name:'Felt Star')+'  /  Equipped'
  if(owned&&play&&n<3){
   if(!audio&&window.AudioContext)audio=new AudioContext()
   audio?.resume()
@@ -71,26 +71,28 @@ function showToy(n,play=false){
  }
 }
 function dress(){
- get('crown').classList.toggle('locked',!crown)
- get('crown').setAttribute('aria-pressed',String(wearing))
- get('wear').hidden=!crown
- get('wear').textContent=wearing?'Remove crown':'Wear crown'
+ get('badge').classList.toggle('locked',!badge)
+ get('badge').classList.toggle('felt',wearing)
+ get('badge').ariaLabel=wearing?'Felt Star':'Starlight Badge'
+ get('chest').hidden=!wearing
+ get('wear').hidden=!badge
+ get('wear').textContent=wearing?'Wear felt star':'Wear gold star'
 }
 function openRoom(){
- get('cake').classList.toggle('locked',!unlocked)
+ get('pin').classList.toggle('locked',!unlocked)
  get('carousel').classList.toggle('locked',!musicBox)
  dress()
- get('count').textContent=[unlocked,musicBox,crown].filter(Boolean).length+' / 3'
+ get('count').textContent=[unlocked,musicBox,badge].filter(Boolean).length+' / 3'
  get('go').textContent=state==='ready'&&unlocked?levels[musicBox?3:2]:get('start').textContent
  room.showModal()
  showToy(state==='won'?stage:musicBox?3:unlocked?2:1,state==='won')
 }
-get('cake').onclick=()=>showToy(1,true)
+get('pin').onclick=()=>showToy(1,true)
 get('carousel').onclick=()=>showToy(2,true)
-get('wear').onclick=get('crown').onclick=()=>{
- if(crown){
+get('wear').onclick=get('badge').onclick=()=>{
+ if(badge){
   wearing=!wearing
-  try{localStorage.setItem('taro.wearing',wearing?'yes':'no')}catch{}
+  try{localStorage.setItem('taro.star',wearing?'gold':'felt')}catch{}
   dress()
   refreshKit()
  }
@@ -106,10 +108,13 @@ function status(next){
  for(const id of ['left','right','chain'])get(id).hidden=!['play','pause','draft'].includes(state)
  canvas.style.imageRendering=state==='ready'||(state==='won'&&stage===1)?'auto':'pixelated'
  get('room').disabled=false
- get('room').textContent='Toy Room'
+ get('room').textContent='Backpack'
  if(next==='won'||next==='lost'){
-  const first=next==='won'&&![false,unlocked,musicBox,crown][stage]
-  if(next==='won'&&stage===3)crown=true
+  const first=next==='won'&&![false,unlocked,musicBox,badge][stage]
+  if(first&&stage===3){
+   badge=wearing=true
+   refreshKit()
+  }
   if(next==='won'&&stage===1)unlocked=true
   if(next==='won'&&stage===2)musicBox=true
   if(next==='won'&&stage<3){
@@ -123,7 +128,7 @@ function status(next){
    localStorage.setItem('taro.best.'+stage,records[stage])
    if(unlocked)localStorage.setItem('taro.stage2','yes')
    if(musicBox)localStorage.setItem('taro.musicBox','yes')
-   if(crown)localStorage.setItem('taro.crown','yes')
+   if(badge)localStorage.setItem('taro.badge','yes')
   }catch{}
  }
  get('other').hidden=!unlocked||['play','pause','enter','draft'].includes(state)
@@ -290,6 +295,11 @@ function draw(){
  g.save();g.translate(x,376);g.scale(s.moving?-s.face:1,1)
  if(s.safe>0&&Math.floor(s.safe*10)%2)g.globalAlpha=.45
  g.drawImage(poses[frame],-72,-138+(s.flash>0?3:0),144,144)
+ if(wearing&&s.t%1.7<.28){
+  const y=-57+(s.flash>0?3:0)
+  box(8,y-5,2,12,'white')
+  box(4,y,10,2,'white')
+ }
  g.restore()
  if(s.pet)Mochi.draw(g,s.pet)
  if(s.ids.includes('shield')&&!s.used.includes('shield')){
@@ -343,7 +353,7 @@ function draw(){
   label(state==='pause'?'Paused':state==='won'?'Stage Clear!':s.life>0?"Time's up!":'Game Over',400,157,34,gold)
   label('Score '+s.score+'   Best chain '+s.best,400,200,19)
   label((s.record?'New record!  ':'Personal best  ')+records[stage],400,231,18,gold)
-  if(state==='won')label(stage===2?'Next: Macaron Tower':'Wildflower Crown',400,268,21,pink)
+  if(state==='won')label(stage===2?'Next: Macaron Tower':'Starlight Badge',400,268,21,pink)
   if(state==='lost'&&s.boss)label('Shortcake: '+s.boss.hp+' HP left',400,268,21,pink)
   label(get('start').textContent,400,304,18)
  }
