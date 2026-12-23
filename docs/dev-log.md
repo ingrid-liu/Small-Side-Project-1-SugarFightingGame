@@ -15,6 +15,19 @@ Updated 2026-12-23 · Phase 0, game vision and scope
 | Gameplay and audiovisual tests | Planned | Test the 60-second encounter and 10-second audiovisual sample in parallel. |
 | Playable slice and release | Planned | Combine validated mechanics and assets, then test with new players. |
 
+## 2026-12-23 | Strawberry Lake motion study
+
+[Synchronized comparison](art/strawberry-lake/Taro-Compare.gif) and individual loops:
+[C](art/strawberry-lake/C-Taro.gif), [D](art/strawberry-lake/D-Taro.gif),
+[F](art/strawberry-lake/F-Taro.gif), [H](art/strawberry-lake/H-Taro.gif).
+
+All four six-second studies use the same movement, two near misses and four-hit
+chain. The H study uses a rendered kitchen backdrop and a 2D cutout. Keep the
+[plush reference](art/strawberry-lake/H-Taro.png) for future merchandise
+exploration regardless of the final style. These are animated mockups, not
+engine captures or manufacturing models. Verified all five GIFs have 90 frames
+and loop indefinitely. Review readability in motion before selecting a style.
+
 ## 2026-12-23 | Taro style exploration
 
 The first sheet captured Taro's personality but the painted finish was rejected.
