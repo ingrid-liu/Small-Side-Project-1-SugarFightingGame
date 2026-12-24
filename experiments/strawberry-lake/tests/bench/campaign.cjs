@@ -18,6 +18,13 @@ function replay({seed,priority,hz}){
   return ()=>((value=(Math.imul(1664525,value)+1013904223)>>>0)/2**32)
  }
  const formation=Waves.formation,offer=Gear.offer
+ const opening=Waves.opening,sprinkle=Waves.sprinkle
+ Waves.opening=()=>opening(stream(101+stage))
+ const drops=new Map()
+ Waves.sprinkle=time=>{
+  if(!drops.has(stage))drops.set(stage,stream(201+stage))
+  return sprinkle(time,drops.get(stage))
+ }
  const interval=120/hz
  const fights=[]
  toggle(1)

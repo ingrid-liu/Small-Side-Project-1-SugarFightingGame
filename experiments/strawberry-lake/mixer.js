@@ -16,6 +16,8 @@ const cues={
  arrival:['arrival',.49,0,.36],
  warning:['warning',.59,0,.28],
  zap:['zap',.52,0,.35,1.16],
+ inferno:['transition',.77,0,.52,.46],
+ hatch:['pop',.56,0,.45,.56],
  vent:['transition',.60,0,.52,.63],
  press:['press',.68,0,.35,.68],
  transition:['transition',.58,0,.52],
@@ -30,6 +32,7 @@ const cueTier={
  shot:0,hit:1,charm:1,graze:1,
  chain:2,zap:2,press:2,vent:2,transition:2,
  charge:3,launch:3,arrival:3,
+ inferno:4,hatch:2,
  warning:4,damage:4,deal:5,coin:5,loss:5
 }
 

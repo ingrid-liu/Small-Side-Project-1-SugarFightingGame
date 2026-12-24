@@ -1,6 +1,6 @@
 # Sugar Journey | Private playtest review
 
-Build `cd90b3a61c9e` | 2026-12-24 | [Player guide](../experiments/strawberry-lake/PLAYER.md)
+Build `0d3598fc6eb3` | 2026-12-24 | [Player guide](../experiments/strawberry-lake/PLAYER.md)
 
 ## What to verify
 
@@ -11,6 +11,13 @@ Build `cd90b3a61c9e` | 2026-12-24 | [Player guide](../experiments/strawberry-lak
 | Are saves portable? | [Transfer checks](../experiments/strawberry-lake/tests/browser/transfer.test.cjs) cover manual copy, replacement and recovery. | Move a real save between Windows and Mac. Never share the code as feedback. |
 | Does the game sound right? | [Sound Lab](../experiments/strawberry-lake/README.md) and mixer tests cover cue selection and controls. | Listen for fatigue, loop seams and warning audibility with the owner. |
 | Is distribution ready? | [Platform roadmap](platform-roadmap.md) separates local preview tests from shipping. | Verify the current build on clean machines, review [asset permissions](../experiments/strawberry-lake/ASSETS.md), sign and notarize native packages, and obtain release approval before hosting. |
+
+## Sugar Evil
+
+Ask returning players to find the eleventh stop. Record the loadout, time
+left on arrival at the cell, last damage source and whether the second
+fire lane is readable. Compare unassisted play before changing the shared
+180-second limit. Check the temporary retimed mix separately.
 
 ## First survival clear
 

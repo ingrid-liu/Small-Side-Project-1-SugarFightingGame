@@ -85,6 +85,7 @@ function validate(catalog){
   best:['seconds'],record:['seconds'],
   round:['number'],progress:['count'],result:['score','seconds'],prepare:['boss'],label:['boss','number']
  })
+ section('evil','title boss fire retry win lost ending goal rank intro',{phase:['round'],round:['name','round']})
  section('practice','again title chain ready paused clear points boss borrow win timeout same only dodged',{
   round:['count'],
   graze:['count'],progress:['count'],damage:['dealt','total'],time:['seconds'],change:['amount']

@@ -177,6 +177,20 @@
     "graze": "Three close dodges fill the chain meter.",
     "move": "Move left or right to slip past sweets."
   },
+  "evil": {
+    "title": "11  Sugar Evil",
+    "boss": "Sugar Evil",
+    "goal": "Six bosses in three minutes",
+    "rank": "HELL",
+    "intro": "A black seed stirs beneath the sugar crown.",
+    "fire": "Fire breath! Leave the marked lanes.",
+    "retry": "Retry Sugar Evil",
+    "win": "Sugar Evil defeated!",
+    "lost": "The hive survives",
+    "ending": "The last ember fades. Taro is free.",
+    "phase": "HELL  {round} / 6",
+    "round": "Sugar Evil {round} / 6: {name}"
+  },
   "rush": {
     "title": "Boss Rush",
     "exit": "Exit rush",

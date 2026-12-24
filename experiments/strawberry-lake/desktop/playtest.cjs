@@ -80,6 +80,7 @@ async function main(){
    assert.ok(runs.every(run=>run[1]==='won'),JSON.stringify(runs))
    await p.click('#sound')
    await p.click('#room')
+   await p.click('#closet')
    await p.click('#gift4')
    await p.click('#gift5')
    await p.click('#close')

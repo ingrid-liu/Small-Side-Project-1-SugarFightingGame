@@ -4,7 +4,8 @@ function initAlbum(){
  const tabStory=get('storyTab'),book=get('storybook'),chapter=get('chapter')
  const frame=get('storyPhoto').getContext('2d'),play=get('storyPlay')
  let scene=0,elapsed=0,playing=false
- const lastScene=()=>clearedStages()*2-1
+ const photoCount=()=>evilRecord.cleared?11:clearedStages()
+ const lastScene=()=>photoCount()*2-1
  function paint(){
   const n=Math.floor(scene/2)+1
   const ending=n===finalStage&&scene%2
@@ -25,7 +26,7 @@ function initAlbum(){
   const n=Math.floor(scene/2)+1
   chapter.value=String(n)
   get('storyPup').hidden=scene!==1
-  const entry=campaign.stages[n]
+  const entry=n===11?{intro:English.evil.intro,return:English.evil.ending}:campaign.stages[n]
   get('storyLine').textContent=scene%2?(entry.return??campaign.ending.line):entry.intro
   get('storyPrev').disabled=scene===0
   get('storyNext').disabled=scene===lastScene()
@@ -63,7 +64,7 @@ function initAlbum(){
   book.hidden=!story
   tabStory.setAttribute('aria-pressed',String(story))
   if(story){
-   chapter.replaceChildren(...levels.slice(1,clearedStages()+1).map((name,i)=>new Option((i+1)+'  '+name,String(i+1))))
+   chapter.replaceChildren(...levels.slice(1,photoCount()+1).map((name,i)=>new Option((i+1)+'  '+name,String(i+1))))
    showScene(0,!reduced())
   }else setPlaying(false)
   if(album.open)syncAudio()
@@ -89,14 +90,18 @@ function initAlbum(){
   }
   const photo=surface(384,216)
   const w=journey.naturalWidth/2,h=journey.naturalHeight/5
-  photo.drawImage(journey,(n-1)%2*w,Math.floor((n-1)/2)*h,w,h,0,0,384,216)
-  const marks=Mastery.marks(true,mastery[n-1])
+  if(n===11){
+   photo.scale(.48,.48)
+   journeyPhoto(photo,11,0,'intro',true,true)
+  }else photo.drawImage(journey,(n-1)%2*w,Math.floor((n-1)/2)*h,w,h,0,0,384,216)
+  const marks=Mastery.marks(true,stopRecords()[n-1])
   const stars=surface(54,18)
   Mastery.row(stars,26,8,marks)
-  const score=textNode('small',records[n].toLocaleString('en-US'))
+  const points=n===11?evilRecord.score:records[n]
+  const score=textNode('small',points.toLocaleString('en-US'))
   score.prepend(stars.canvas)
   card.setAttribute('aria-label',msg('collection',marks.filter(Boolean).length===1?'single':'summary',{
-   title:levels[n],stars:marks.filter(Boolean).length,score:records[n]
+   title:levels[n],stars:marks.filter(Boolean).length,score:points
   }))
   card.title=msg('collection','photo',{title:levels[n]})
   card.append(photo.canvas,textNode('span',levels[n]),score)
@@ -108,7 +113,7 @@ function initAlbum(){
   return card
  }
  function open(showCredits){
-  const cleared=clearedStages()
+  const cleared=photoCount()
   const postcard=get('postcard')
   const half=kitchen.height/2
   postcard.getContext('2d').drawImage(kitchen,0,completed?half:0,kitchen.width,half,0,0,640,360)
@@ -122,7 +127,8 @@ function initAlbum(){
     textNode('span',msg('collection',completed?'complete':'photos',{count:cleared,total:finalStage})),
     textNode('span',msg('collection','stars',{count:total,total:finalStage*3})),
     textNode('span',msg('collection','best',{chain:best?best+'x':collection.none})))
-   get('prints').replaceChildren(...levels.slice(1).map((_,i)=>print(i+1,cleared)))
+   if(completed)get('albumSummary').append(textNode('span',English.evil.title+'  '+Mastery.count(Mastery.marks(evilRecord.cleared,evilRecord))+' / 3'))
+   get('prints').replaceChildren(...levels.slice(1,completed?12:11).map((_,i)=>print(i+1,cleared)))
   }
   tab(showCredits?'credits':'photos')
   album.showModal()

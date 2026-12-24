@@ -3,6 +3,34 @@ const assert=require('node:assert/strict')
 const Waves=require('../../waves.js')
 const Gear=require('../../gear.js')
 
+test('opening lanes shuffle and supplemental rain is not aimed at the starting position',()=>{
+ let seed=19
+ const rng=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32)
+ const columns=new Set(),types=new Set(),delays=new Set(),sides=new Set()
+ let overhead=0,openingOverhead=0
+ for(let i=0;i<1000;i++){
+  const {group,next,rain}=Waves.opening(rng)
+  assert.ok(next>1&&next<2&&rain>3&&rain<8)
+  assert.equal(group.length,5)
+  if(group.some(m=>Math.abs(m.x-458)<45))openingOverhead++
+  for(const m of group){
+   assert.ok(m.x>=50&&m.x<=750)
+   assert.ok(m.y<190||Math.abs(m.x-458)>140)
+   assert.ok(group.every(o=>m===o||Math.abs(o.x-m.x)>=72))
+  }
+  columns.add(group[0].x)
+  sides.add(group.filter(m=>m.x<400).length)
+  const {x,kind,delay}=Waves.sprinkle(i%60,rng)
+  if(Math.abs(x-458)<45)overhead++
+  types.add(kind)
+  delays.add(Math.floor(delay*10))
+  assert.ok(x>=50&&x<=750&&delay>2&&delay<9)
+ }
+ assert.ok(columns.size>300&&types.size===3&&delays.size>35&&sides.size>=4)
+ assert.ok(overhead>80&&overhead<180)
+ assert.ok(openingOverhead>140&&openingOverhead<310)
+})
+
 test('red threads pair two bears in alternating forest waves, never in swarms',()=>{
  for(const stage of [1,3,4,5,9])for(let i=0;i<16;i++){
   const {group}=Waves.formation(stage,i,30,()=>.5)

@@ -70,9 +70,47 @@ const Scenes = (() => {
     }
   }
 
-  // Warp narrow strips of the original photograph. The outer edges are
-  // pinned, so a moving prop never exposes a duplicate or a blank cutout.
+  // Trace each dessert inside its silhouette. The photograph underneath
+  // remains stationary; never sample the window, plate or Taro's hands.
+  const desserts = {
+    3: [
+      [4,506,531],[10,496,551],[19,489,572],[29,486,588],[43,487,601],
+      [54,496,605],[61,519,603],[71,550,599],[82,579,591]
+    ],
+    7: [
+      [205,489,602],[211,444,649],[220,425,668],[235,417,674],
+      [280,403,688],[330,389,701],[363,380,711],[379,404,682]
+    ]
+  };
+  function dessertLayer(g,sheet,stage,t,left,top,sx,sy) {
+    const outline=desserts[stage];
+    const beat=t%3.2;
+    const sway=stage===3?3*Math.sin(t*3.6):10*Math.sin(beat*13)*Math.exp(-beat*2.1);
+    g.save();
+    g.beginPath();
+    g.moveTo(outline[0][1],outline[0][0]);
+    for(const [y,x] of outline)g.lineTo(x,y);
+    for(let i=outline.length-1;i>=0;i--)g.lineTo(outline[i][2],outline[i][0]);
+    g.clip();
+    const base=outline[0][0],height=outline.at(-1)[0]-base;
+    for(let i=1;i<outline.length;i++){
+      const [a,l,r]=outline[i-1], [b,u,v]=outline[i];
+      for(let y=a;y<b;y++){
+        const f=(y+.5-a)/(b-a),x=l+(u-l)*f,end=r+(v-r)*f;
+        const dx=sway*Math.sin(Math.PI*(y-base)/height);
+        const edge=(end-x)*.24;
+        const strip=(from,to,start,stop)=>g.drawImage(sheet,left+from*sx,top+y*sy,
+          (to-from)*sx,sy,start,y,stop-start,1);
+        strip(x,x+edge,x,x+edge+dx);
+        strip(x+edge,end-edge,x+edge+dx,end-edge+dx);
+        strip(end-edge,end,end-edge+dx,end);
+      }
+    }
+    g.restore();
+  }
+
   function props(g, sheet, stage, t, left, top, sx, sy) {
+    if(desserts[stage])return dessertLayer(g,sheet,stage,t,left,top,sx,sy);
     function bend(y0, y1, row) {
       for (let y = y0; y < y1; y += 2) {
         const [x, end, dx, margin] = row((y - y0 + 1) / (y1 - y0));
@@ -117,16 +155,8 @@ const Scenes = (() => {
       g.restore();
     } else if (stage === 2) {
       bend(164, 320, p => [611, 695, 8 * Math.sin(p * 10 + t * 3) * Math.sin(Math.PI * p), 18]);
-    } else if (stage === 3) {
-      const tilt = 6 * Math.sin(t * 3.6) + 2 * Math.sin(t * 7.2);
-      bend(0, 194, p => [474 - 22 * p, 616 - 42 * p, tilt * (1 - p) ** 2, 10]);
     } else if (stage === 5) {
       bend(282, 422, p => [584, 598, 3 * Math.sin(p * 6 - t * 5) * Math.sin(Math.PI * p), 10]);
-    } else if (stage === 7) {
-      const beat = t % 3.2;
-      const wobble = 16 * Math.sin(beat * 13) * Math.exp(-beat * 2.1);
-      bend(178, 382, p => [420 - 54 * p, 669 + 59 * p,
-        wobble * Math.min(1, p * 9) * (1 - p), 18]);
     }
   }
 
@@ -260,7 +290,7 @@ const Scenes = (() => {
       g.restore();
     }
     if (!ending && stage === 10) crownThread(g, t, reduceMotion);
-    windowLight(g, t, landmarks[0]);
+    windowLight(g, desserts[stage] ? 0 : t, landmarks[0]);
     if (photoOnly) {
       g.restore();
       return;

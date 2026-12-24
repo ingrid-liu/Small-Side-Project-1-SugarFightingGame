@@ -84,9 +84,12 @@ const Chain=(()=>{
      strike=null
     }
     if(boss){
-     const vent=encounter.step(boss,dt,(x,y,kind)=>{
-      sweets.push(waves.candy(x,y,kind,stage,t,world,true))
+     const vent=encounter.step(boss,dt,(x,y,kind,pattern)=>{
+      const m=waves.candy(x,y,kind,stage,s.evil?Math.min(60,30+boss.time):t,world,true)
+      if(pattern?.role==='hatch')Object.assign(m,pattern,{v:154,radius:18,gap:31})
+      sweets.push(m)
      },s.x)
+     if(boss.cell&&vent&&fragile&&safe<=0&&vent.some(x=>Math.abs(x-s.x)<waves.gap))lethalStrike=true
      if(stage===7&&fragile&&safe<=0&&Math.abs(vent-s.x)<waves.gap)lethalStrike=true
     }
     waves.tick(sweets,stage,world,dt,s.x,boss)
@@ -126,7 +129,7 @@ const Chain=(()=>{
     if(encounter.hit(boss,probe))return s.boss?{route:[],damage:hp-boss.hp}:miss
    }
    // Shots on the final tick still score, even on a losing trade.
-   if(lethalStrike||boss?.hp===0||t>=60)return miss
+   if(lethalStrike||boss?.hp===0||t>=(s.evil?.limit??60))return miss
    // Pending links resolve after shots but before body contact.
    heal-=dt
    if(heal<=0)fragile=false

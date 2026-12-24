@@ -24,6 +24,13 @@ Scene music mix optionally applies the lab EQ presets to each active
 track without changing the effects bus.
 After the final boss, the ending stays on screen. Click Replay or focus
 it and press Enter to fight again. Space does not advance win or loss screens.
+Sugar Evil is stop 11 after the main ending. It keeps a separate optional
+save field for the winning kit and three Hell goals, preserving the ten
+original checkpoints and 30-star reward. The six fights share 180 seconds.
+The nightmare mix retimes the existing Sugar Rush, portal and pop clips.
+Run `node --test tests/unit/evil.test.cjs tests/browser/evil.test.cjs` to
+check the encounter, input replay, unlock, carryover and restoration.
+
 The completed journey recap unlocks Boss Rush. Five back-to-back fights
 use campaign boss windows, a fresh kit at the start and four intervening
 drafts gated by the upcoming stage. Combat time and points accumulate

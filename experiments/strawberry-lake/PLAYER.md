@@ -106,7 +106,9 @@ lose no HP. The map keeps each goal across separate clears. Your score
 and stage progress are saved before the celebration.
 
 Keep at least one heart. Survive for 60 seconds on survival stages.
-On boss stages, defeat the boss by the end of the minute.
+On campaign boss stages, defeat the boss by the end of the minute.
+Opening positions and extra drops vary between attempts. Ordinary extra
+drops do not track Taro. Marked attacks can still lock onto your lane.
 Striped bars underfoot mark the incoming volley. Gold meters fill until
 launch. The mint arrow marks the widest opening, or the reachable gap
 between the Queen's aimed pairs. Watch for sweets still falling from
@@ -124,6 +126,7 @@ the previous wave.
 | 8. Cotton Candy Sky | Dodge lightning and survive |
 | 9. Chocolate Factory | Dodge twin presses and survive |
 | 10. The Sugar King | Defeat Sugar King |
+| 11. Sugar Evil | Defeat six bosses in 180 seconds |
 
 Molten Pudding alternates candy volleys with caramel vents. Vents, lightning,
 presses and falling crowns lock onto your position, then strike after 1.4 seconds.
@@ -153,6 +156,22 @@ On later visits, **Home Again** opens the recap. It highlights the first
 stage missing a star, or the final stage if you have all 30. Hover over a
 number or use the arrow keys to see its remaining goals. Click the number
 or press Enter to walk there on the map. **View map** uses that selection.
+
+## Sugar Evil
+
+Clear The Sugar King to unlock the red eleventh stop on the map, in
+Stages and in the journey recap. Carry the winning equipment into six
+consecutive fights with a shared three-minute clock. Older completed
+saves use their stage-ten starting equipment until the King falls again.
+Spent defenses stay spent. The last fight gives back one missing heart.
+
+The black cell hatches two young at first, then one more per brood up to
+eight. Chain through them. Fire locks onto your lane before the blast.
+Below half health, check for a second lane. Deep Freeze holds the attack,
+not the three-minute clock. Retry starts the entire gauntlet over.
+
+The three Hell stars, clear score and two album scenes are separate from
+the original 30 stars and Opal Star. They travel with a progress backup.
 
 ## Boss Rush
 

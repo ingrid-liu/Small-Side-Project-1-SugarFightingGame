@@ -3,14 +3,14 @@ const assert=require('node:assert/strict')
 const Route=require('../../route.js')
 
 const centers=[[84,362],[284,328],[470,362],[706,322],[572,224],
-               [354,218],[140,222],[76,102],[306,86],[622,106]]
+               [354,218],[140,222],[76,102],[306,86],[622,106],[730,202]]
 
 test('only unlocked stops are selectable in canvas coordinates',()=>{
  centers.forEach(([x,y],i)=>{
   assert.equal(Route.pick(x,y,i),null)
   assert.equal(Route.pick(x+18,y,i+1),i+1)
-  assert.equal(Route.pick(x,y,10),i+1)
-  assert.equal(Route.pick(x,y+32,10),i+1)
+  assert.equal(Route.pick(x,y,11),i+1)
+  assert.equal(Route.pick(x,y+32,11),i+1)
   assert.equal(Route.pick(x+24,y+32,i),null)
   assert.equal(Route.pick(x+24,y+32,i+1),i+1)
   assert.equal(Route.pick(x,y+37,10),null)
@@ -21,7 +21,7 @@ test('only unlocked stops are selectable in canvas coordinates',()=>{
 
 test('walking traverses every stop in either direction without overshooting',()=>{
  for(const direction of [1,-1]){
-  const start=direction===1?1:10,end=11-start
+  const start=direction===1?1:11,end=12-start
   const m=Route.create(start,end)
   let expected=start
   for(let i=0;i<1200;i++){

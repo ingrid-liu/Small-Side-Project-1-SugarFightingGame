@@ -2,6 +2,29 @@ const test=require('node:test')
 const assert=require('node:assert/strict')
 const page=require('./game-fixture.cjs').useGame()
 
+test('macaron and pudding layers never move the window, counter or plate, including ambient light',async()=>{
+ await page().evaluate(()=>{
+  const ctx=surface(800,450)
+  for(const n of [3,7])for(const phase of ['intro','return']){
+   const frame=t=>{
+    Scenes.draw(ctx,journey,n,t,phase,false,true)
+    return new Uint32Array(ctx.getImageData(0,0,800,450).data.buffer)
+   }
+   const base=frame(0)
+   for(const time of [.12,.48,1.2,2.4,3.34]){
+    const current=frame(time)
+    for(let i=0;i<base.length;i++){
+     const x=i%800,y=Math.floor(i/800)
+     const face=n===3?x>388&&x<456&&y>125&&y<206:x>210&&x<373&&y>135&&y<244
+     const prop=n===3?x>=485&&x<=606&&y<=82:x>=375&&x<=714&&y>=204&&y<380&&
+       x>413-(y-235)*.32&&x<678+(y-235)*.32
+     if(!face&&!prop&&base[i]!==current[i])throw Error('Background moved '+[n,time,x,y])
+    }
+   }
+  }
+ })
+})
+
 test('photo motion stays in the prop region, with no drift in still mode',async()=>{
  const rows=await page().evaluate(()=>{
   const ctx=surface(800,450)

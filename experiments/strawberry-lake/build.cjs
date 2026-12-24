@@ -6,6 +6,7 @@ const read = name => fs.readFileSync(path.join(__dirname, name), 'utf8')
 const scripts = ['taro.js', 'boss.js', 'foes.js', 'mastery.js', 'route.js', 'scenes.js', 'opening.js', 'worlds.js','cherry.js',
   'gummy.js',
   'report.js',
+  'evil.js',
   'story.js', 'gear.js', 'rush.js', 'wardrobe.js', 'saves.js', 'backpack.js', 'draft.js', 'mochi.js', 'tower.js', 'waves.js', 'chain.js', 'mixer.js', 'practice.js', 'boss-rush.js', 'game.js', 'album.js', 'transfer.js']
 const english = require('./locales/en.json')
 require('./locales/validate.cjs')(english)

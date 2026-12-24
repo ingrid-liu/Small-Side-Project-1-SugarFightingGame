@@ -17,6 +17,7 @@ autoStory.onchange=()=>{
  try{localStorage.setItem('taro.autoStory',autoStory.checked?'yes':'no')}catch{}
 }
 const levels=['',...Array.from({length:finalStage},(_,i)=>English.stages[i+1].title)]
+levels.push(English.evil.boss)
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
 const reduceMotion=get('reduceMotion')
 let preferStill=false
@@ -58,6 +59,10 @@ syncMotion()
 let journey,route,stop=1
 const saves=saveSystem(Gear,Wardrobe,finalStage,()=>localStorage)
 const initial=saves.load()
+let evilKit=initial.evil?.kit
+let evilRecord=initial.evil?.record??{score:0,chain:0,clean:false,cleared:false}
+const lastStop=()=>completed?11:highest
+const stopRecords=()=>completed?[...mastery,evilRecord]:mastery
 let {highest,completed,wearing}=initial
 let prism=initial.prism===true
 let scarf=initial.scarf===true
@@ -189,6 +194,9 @@ function startAudio(){
 }
 function syncAudio(){
  warnings.cancel()
+ const nightmare=!!s?.evil
+ bossTrack.clip.preservesPitch=!nightmare
+ bossTrack.clip.playbackRate=nightmare?(s.boss.cell ? .78 : .64):1
  syncScene()
  const silent=muted||away||document.hidden
  const stopped=state==='pause'||silent
@@ -263,6 +271,7 @@ const entries=[[],...initial.entries]
 function snapshot(){
  return {game:'Sugar Journey',version:1,highest,completed,wearing,...(prism?{prism:true}:{}),
   ...(scarf?{scarf:true}:{}),
+  ...(completed&&evilKit?{evil:{kit:evilKit,record:evilRecord}}:{}),
   records:records.slice(1),entries:entries.slice(1),outfit:selectedClothes(),mastery}
 }
 function saveProgress(){
@@ -274,16 +283,24 @@ function reset(kit=checkpoint){
  s={ids:[...kit],used:[],xp:0,picked:false,parry:false,rush:0,world:0,ice:0,spawned:0,
     volleys:0,charges:0,grazes:0,first:{},
     x:458,t:0,life:3,damage:0,score:0,power:0,streak:0,lastKill:0,best:0,dist:0,face:1,moving:false,
-    shot:0,queued:false,flash:0,safe:0,wave:0,next:1.45,rain:6,shots:[],fx:[],links:[],sweets:[],applied:new Set()}
+    shot:0,queued:false,flash:0,safe:0,wave:0,shots:[],fx:[],links:[],sweets:[],applied:new Set()}
  refreshKit()
- ;[[426,117,0],[627,205,1],[267,296,2],[585,26,2],[202,-34,0]].forEach(([x,y,k])=>spawn(x,y,k))
+ const opening=Waves.opening()
+ s.next=opening.next
+ s.rain=opening.rain
+ for(const m of opening.group)spawn(m.x,m.y,m.kind)
 }
 function spawn(x,y,kind,pattern){
- const candy=Waves.candy(x,y,kind,stage,s.t,s.world,!!s.boss)
+ const candy=Waves.candy(x,y,kind,stage,s.evil?min(60,30+s.boss.time):s.t,s.world,!!s.boss)
  if(stage>=3&&!s.boss)Tower.spawn(candy,s.spawned++)
  if(pattern&&stage>=3){
   const {role,roll}=pattern
-  if(pattern.swarm){
+  if(role==='hatch'){
+   Object.assign(candy,{role,vx:pattern.vx,v:154,radius:18,gap:31})
+  }else if(role==='triple'){
+   Object.assign(candy,{type:'normal',v:114})
+   Tower.armor(candy,10,0)
+  }else if(pattern.swarm){
    Object.assign(candy,{swarm:true,type:'normal',hp:1,radius:30,gap:45,v:105})
   }else if(role==='gummy'){
    Object.assign(candy,{role,pair:pattern.pair,type:'normal',hp:1,radius:26,gap:41,v:110+s.t})
@@ -307,7 +324,7 @@ function selectRecap(n){
  get('encounter').textContent=levels[n]+'. '+replayGoals(n)
 }
 function openRecap(){
- const buttons=mastery.map((record,i)=>{
+ const buttons=stopRecords().map((record,i)=>{
   const n=i+1,{x,y}=recapSpot(i)
   const button=document.createElement('button')
   button.dataset.stage=n
@@ -315,8 +332,8 @@ function openRecap(){
   button.style.top=(y-16)/4.5+'%'
   button.style.width=64/8+'%'
   button.style.height=52/4.5+'%'
-  const stars=Mastery.count(Mastery.marks(true,record))
-  button.ariaLabel=msg('collection',stars===1?'single':'summary',{title:levels[n],stars,score:records[n]})+'. '+replayGoals(n)
+  const stars=Mastery.count(Mastery.marks(n!==11||record.cleared,record))
+  button.ariaLabel=msg('collection',stars===1?'single':'summary',{title:levels[n],stars,score:n===11?record.score:records[n]})+'. '+replayGoals(n)
   button.onfocus=()=>selectRecap(n)
   button.onpointermove=()=>{
    if(recapStop===n)return
@@ -331,6 +348,7 @@ function openRecap(){
  if(document.activeElement===get('back'))get('start').focus({preventScroll:true})
 }
 function status(next,restoring=false){
+ if(next==='play'&&s.evilIntro)return Evil.restart()
  if(get('celebrate').open)get('celebrate').close()
  holdIntro=next==='intro'&&restoring
  frozenDrawn=false
@@ -413,7 +431,7 @@ function status(next,restoring=false){
   if(next==='won'&&stage===1)unlocked=true
   if(next==='won'&&stage===2)musicBox=true
   if(next==='won'){
-   if(stage===finalStage)completed=true
+   if(stage===finalStage){completed=true;evilKit=[...s.ids]}
    if(s.newStars&&hasOpal()){
     s.newOpal=wearing=prism=true
     refreshKit()
@@ -443,12 +461,13 @@ function status(next,restoring=false){
   records[stage]=max(records[stage],s.score)
   saveProgress()
  }
+ get('evil').hidden=!completed||!(finale||state==='recap')
  get('newJourney').hidden=!!s.rehearsal||!completed||!['ready','won','recap'].includes(state)||saves.protected()
  get('other').hidden=!unlocked||get('room').hidden||state==='pause'
  get('albumButton').hidden=!!s.rehearsal||!unlocked||!['won','ready','lost','recap'].includes(state)
  const menu=get('other')
  menu.replaceChildren(new Option(ui.stages,''))
- for(let i=1;i<=highest;i++)menu.add(new Option(i+'  '+levels[i],String(i)))
+ for(let i=1;i<=lastStop();i++)menu.add(new Option(i+'  '+levels[i],String(i)))
  get('start').textContent=({
   practiced:ui.again,ready:completed?English.ending.title:unlocked?ui.continue:levels[1],
   recap:ui.viewMap,map:ui.enter,intro:ui.play,enter:ui.skip,play:ui.pause,draft:ui.pause,
@@ -456,9 +475,11 @@ function status(next,restoring=false){
  })[state]
  if(s.rehearsal&&result)get('start').textContent=ui.repeatDrill
  if(s.rushRun)BossRush.controls(result)
+ if(s.evil)Evil.controls()
 }
 function travel(from,to){
- stop=max(1,min(highest,to))
+ if(s.evilIntro)s.evilIntro=false
+ stop=max(1,min(lastStop(),to))
  route=Route.create(from,stop)
  if(reduced())Route.skip(route)
  status('map')
@@ -466,16 +487,17 @@ function travel(from,to){
  announceStop()
 }
 function announceStop(){
- get('encounter').textContent=stop+'. '+levels[stop]+'. '+objective(stop)+'.'
+ get('encounter').textContent=stop+'. '+levels[stop]+'. '+(stop===11?English.evil.goal:objective(stop))+'.'
 }
 function redirectWalk(target){
- if(target<1||target>highest||target===stop)return
+ if(target<1||target>lastStop()||target===stop)return
  stop=target
  Route.redirect(route,stop)
  if(reduced())Route.skip(route)
  announceStop()
 }
 function visit(n){
+ if(n===11)return Evil.enter()
  startAudio()
  stage=n
  checkpoint=[...entries[n]]
@@ -496,6 +518,7 @@ function toggle(destination=0){
  if(!plate)return
  startAudio()
  if(state==='practiced')return s.practice.role?Practice.drill(s.practice.role,stage):Practice.start()
+ if(s.evil&&(state==='lost'||state==='won'))return Evil.restart()
  if(s.rushRun&&(state==='lost'||state==='won'))return BossRush.next()
  if(s.rehearsal&&(state==='lost'||state==='won'))return Rehearsal.start()
  if(!destination&&state==='ready'&&completed){
@@ -605,7 +628,7 @@ function graze(x,amount=35){
  s.grazes++
  s.first.graze??=s.t
  s.xp++
- if(!s.practice&&(!s.rehearsal||s.rushRun))s.threadUntil=s.t+Chain.threadSeconds
+ if(!s.practice&&(!s.rehearsal||s.rushRun||s.evil))s.threadUntil=s.t+Chain.threadSeconds
  const prime=!s.parry&&s.ids.includes('parry')
  if(prime){
   s.parry=true
@@ -625,7 +648,7 @@ function strikeResult(strike){
  }
  if(strike==='graze')graze(s.x,50)
  if(stage===9)s.slam=s.t
- if(s.life)soundEffect(stage===8?'zap':stage===7?'vent':'press')
+ if(s.life)soundEffect(s.boss?.cell?'inferno':stage===8?'zap':stage===7?'vent':'press')
 }
 function updateDangerNotice(){
  const locked=s.sweets.some(m=>m.role==='cannon'&&m.cast!=null&&!m.fired)
@@ -654,7 +677,8 @@ function advance(dt){
   get('encounter').textContent=stage===10?hud.crown:stage===8?hud.lightning:hud.press
  }else if(strike)strikeResult(strike)
  if(stage===7&&s.impact&&s.world>=s.impact.until)s.impact=null
- if(!s.practice&&s.t>=bossArrival[stage]){
+ if(s.evil&&enemyDt)Evil.rain()
+ if(!s.practice&&(s.evil||s.t>=bossArrival[stage])){
   if(!s.boss){
    s.encounter=Chain.encounterFor(stage)
    s.boss=s.encounter.create(stage)
@@ -666,10 +690,19 @@ function advance(dt){
   }
   if(enemyDt){
    const warned=s.boss.lanes.length>0
+   const brood=s.boss.brood
    const vent=s.encounter.step(s.boss,enemyDt,spawn,s.x)
+   if(s.boss.cell){
+    if(s.boss.brood!==brood)soundEffect('hatch')
+    if(vent){
+     strikeResult(Waves.resolveStrike(s,vent))
+     get('encounter').textContent=''
+    }
+   }
    if(warned&&!s.boss.lanes.length&&get('encounter').textContent===hud.queenLock)get('encounter').textContent=''
    if(stage===7&&vent!==undefined)strikeResult(Waves.resolveStrike(s,[vent]))
    if(!warned&&s.boss.lanes.length){
+    if(s.boss.cell)get('encounter').textContent=English.evil.fire
     if(s.boss.lockedX!=null)get('encounter').textContent=hud.queenLock
     if(s.boss.lanes[0].vent)get('encounter').textContent=hud.vent
     if(stage===5&&s.boss.wave%2===0)get('encounter').textContent=hud.guards
@@ -683,8 +716,9 @@ function advance(dt){
  // Leave room for the first armored boss encounter after the last formation.
  const handoff=stage===3&&bossArrival[stage]-s.t<4
  if(!s.boss&&!handoff&&s.world>=s.rain){
-  spawn(s.x,-33,0)
-  s.rain+=s.t<30?6:4
+  const drop=Waves.sprinkle(s.t)
+  spawn(drop.x,-33,drop.kind)
+  s.rain+=drop.delay
  }
  if(!s.boss&&s.world>=s.next){
   const wave=Waves.formation(stage,s.wave++,s.t)
@@ -703,7 +737,7 @@ function advance(dt){
   if(!m){
    const raging=s.boss?.enraged
    if(s.boss&&s.encounter.hit(s.boss,b)){
-    if(!raging&&s.boss.enraged)get('encounter').textContent=stage===3?hud.queenSplit:battleText('enraged',stage)
+    if(!raging&&s.boss.enraged&&!s.boss.cell)get('encounter').textContent=stage===3?hud.queenSplit:battleText('enraged',stage)
     b.dead=true
     s.score+=b.parry?600:b.chain?300:100
     soundEffect(b.chain?'chain':'hit')
@@ -765,13 +799,20 @@ function advance(dt){
  s.fx=s.fx.filter(o=>(o.age+=dt)<.52)
  s.links=s.links.filter(l=>l.age<l.delay+.25)
  if(s.practice)return Practice.step()
- const result=outcome(stage,s)
+ const result=s.evil?Evil.result():outcome(stage,s)
  if(result){
+  if(result==='next'){s.links.forEach(resolveLink);return Evil.next()}
   // Targets disappear on lock. Credit the delayed hits before saving the score.
   s.links.forEach(resolveLink)
   if(s.rushRun)BossRush.finish()
-  s.celebrating=result==='won'&&!s.rehearsal&&!s.rushRun
+  s.celebrating=result==='won'&&(!s.rehearsal||!!s.evil)&&!s.rushRun
   status(result)
+  if(s.celebrating&&s.evil){
+   drawCombat(true)
+   const frame=surface(800,450)
+   frame.drawImage(canvas,0,0)
+   s.lastFrame=frame.canvas
+  }
   if(s.celebrating)showClear()
  }else if(!s.picked&&s.xp>=8&&!s.links.some(link=>!link.done))draft()
 }
@@ -803,6 +844,17 @@ function sweet(m){
  drawSweet(g,m,stage)
 }
 function drawSweet(g,m,level){
+ if(m.role==='hatch'){
+  const x=round(m.x),y=round(m.y)
+  for(const [size,color] of [[17,'#ff4873'],[14,'#170b20']]){
+   g.fillStyle=color
+   g.fillRect(x-size,y-size+5,size*2,size*2-10)
+   g.fillRect(x-size+5,y-size,size*2-10,size*2)
+  }
+  g.fillStyle='#ffe377'
+  for(const dx of [-8,3])g.fillRect(x+dx,y-5,5,9)
+  return
+ }
  if(m.role==='guard'){
   const x=round(m.x),y=round(m.y)
   for(const [inset,color] of [[0,ink],[3,gold],[6,'#7f3751']]){
@@ -897,12 +949,13 @@ function drawAim(targets){
  }
 }
 function draw(){
+ if(s.celebrating&&state==='won')return drawClear()
  if(state==='ready')return titleFrame(sceneTime)
  if(state==='recap')return recapFrame()
  if(state==='intro')return storyFrame(sceneTime,reduced())
  if(state==='won'&&!s.rehearsal)return victoryFrame()
  if(state==='map'){
-  Route.draw(g,route,highest,poses,mastery,clearedStages(),unlocked?Mochi:null,scarf)
+  Route.draw(g,route,lastStop(),poses,stopRecords(),evilRecord.cleared?11:clearedStages(),unlocked?Mochi:null,scarf)
   mapRecords()
   const start=get('start'),startText=route.d===route.goal?ui.enter:ui.skipWalk
   if(start.textContent!==startText)start.textContent=startText
@@ -921,6 +974,13 @@ function drawCombat(finishing=false){
  if(stage===2||stage>=4)Worlds.draw(g,stage,s.world,reduced())
  else g.drawImage(plate,0,0,800,450)
  if(stage===3)Tower.background(g)
+ if(s.evil){
+  box(0,0,800,398,s.boss.cell?'#210426ba':'#42082966')
+  if(!reduced())for(let i=0;i<38;i++){
+   const y=380-(i*71+s.world*(20+i%9*3))%370
+   box(round((i*73+12*sin(s.world+i)+800)%800),round(y),3,6,i%2?'#ff5643':'#ffad44')
+  }
+ }
  if(stage===8&&!finishing)stormWeather()
  const still=finishing||reduced(),steady=quiet.checked||still
  if(s.practice)Practice.lanes()
@@ -934,6 +994,7 @@ function drawCombat(finishing=false){
   box(start,168,end-start,212,'#ff164929')
  }
  if(s.boss&&!finishing)s.encounter.draw(g,steady&&s.boss.flash?{...s.boss,flash:0}:s.boss,reduced())
+ if(s.boss?.cell&&!finishing)BlackCell.fire(g,s.boss,steady)
  if(!finishing)for(const m of s.sweets)if(m.role==='cannon'&&m.cast!=null&&!m.fired)cannonSight(m)
  const {route:aim,damage,blocker}=state==='play'&&!s.practice?Chain.aim(s,stage):{route:[],damage:0}
  if(aim.length)drawAim(aim)
@@ -1081,7 +1142,7 @@ function drawCombat(finishing=false){
    box(289+width-2,437,4,6,gold)
   }
  }else{
-  box(270,402,260,34);label(String(stage).padStart(2,'0')+'  '+levels[stage],400,420,17)
+  box(270,402,260,34);label(s.evil?English.evil.title:String(stage).padStart(2,'0')+'  '+levels[stage],400,420,17)
  }
  if(s.rush>0){
   box(630,402,154,34)
@@ -1093,11 +1154,12 @@ function drawCombat(finishing=false){
   for(let i=0;i<8;i++)box(680+12*i,413,10,12,s.xp>i?'#cafa69':'#805669')
  }
  if(state!=='ready'){
-  const remaining=max(0,Math.ceil(60-s.t))
+  const remaining=max(0,Math.ceil((s.evil?.limit??60)-s.t))
   const finalSeconds=!bossArrival[stage]&&!s.practice&&remaining<=5
   box(15,402,72,34,finalSeconds?gold:ink)
-  label(remaining===60?'1:00':'0:'+String(remaining).padStart(2,'0'),51,420,finalSeconds?22:18,finalSeconds?ink:'white')
+  label(Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0'),51,420,finalSeconds?22:18,finalSeconds?ink:'white')
  }
+ if(s.evil)return Evil.hud()
  if(s.rushRun)return BossRush.hud()
  if(s.rehearsal)return Rehearsal.hud()
  if(state==='lost')return lossFrame()
@@ -1139,7 +1201,7 @@ function loop(now){
  if(state==='enter'&&(reduced()||sceneTime>=1.2)){status('play');dt=0}
  simulateFrame(dt)
  const frozen=state==='pause'||state==='draft'||state==='lost'||state==='practiced'||
-  (state==='won'&&(s.rehearsal||s.celebrating&&sceneTime>=2.1))
+  (state==='won'&&(s.celebrating?sceneTime>=2.1:s.rehearsal))
  if(!frozen||!frozenDrawn)draw()
  frozenDrawn=!!frozen
  if(state==='enter')pixelDissolve(sceneTime/1.2,()=>{
@@ -1151,12 +1213,13 @@ function loop(now){
 }
 get('start').onclick=()=>toggle()
 get('rehearse').onclick=Rehearsal.start
+get('evil').onclick=Evil.start
 get('bossRush').onclick=BossRush.start
-get('endRehearsal').onclick=()=>s.rushRun?BossRush.exit():Rehearsal.exit()
+get('endRehearsal').onclick=()=>s.evil?Evil.exit():s.rushRun?BossRush.exit():Rehearsal.exit()
 function back(){
  if(s.rehearsal)return
  if(state==='won'&&stage===finalStage)return status('recap')
- if(state==='intro')return travel(stage,stage)
+ if(state==='intro')return s.evilIntro?travel(11,11):travel(stage,stage)
  if(state==='map'||state==='recap'){
   stage=1
   checkpoint=[]
@@ -1196,7 +1259,7 @@ window.onkeydown=e=>{
   if(e.repeat)return
   const offset={ArrowLeft:-1,ArrowRight:1,ArrowUp:-5,ArrowDown:5}[e.code]
   const candidate=recapStop+offset
-  const next=candidate<1||candidate>finalStage?recapStop:candidate
+  const next=candidate<1||candidate>lastStop()?recapStop:candidate
   get('revisits').children[next-1].focus({preventScroll:true})
   return
  }
@@ -1259,7 +1322,7 @@ canvas.onclick=e=>{
  if(state==='map'){
   const rect=canvas.getBoundingClientRect()
   const standing=route.d===route.goal?stop:null
-  const n=Route.pick((e.clientX-rect.left)*800/rect.width,(e.clientY-rect.top)*450/rect.height,highest,standing)
+  const n=Route.pick((e.clientX-rect.left)*800/rect.width,(e.clientY-rect.top)*450/rect.height,lastStop(),standing)
   if(!n)return
   if(n===stop&&route.d===route.goal)return visit(stop)
   return redirectWalk(n)

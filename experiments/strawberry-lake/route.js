@@ -1,11 +1,11 @@
 const Route=(()=>{
  // Map coordinates are half-resolution. Sample each road once for both paint and travel.
  const stops=[[42,181],[142,164],[235,181],[353,161],[286,112],
-              [177,109],[70,111],[38,51],[153,43],[311,53]]
+              [177,109],[70,111],[38,51],[153,43],[311,53],[365,101]]
  const bends=[
   [77,201,112,155],[175,173,188,197],[284,156,317,191],
   [373,127,315,139],[249,136,224,107],[142,123,109,119],
-  [22,116,12,80],[80,31,110,62],[207,68,261,30]
+  [22,116,12,80],[80,31,110,62],[207,68,261,30],[351,44,382,66]
  ]
  const road=[{x:42,y:181,d:0}]
  const distances=[0]
@@ -333,7 +333,7 @@ const Route=(()=>{
   for(const [r,open,locked] of [[5,'#973f51','#694466'],[4,cream,'#eacdd5'],[3,gold,'#b28aa9']]){
    for(const p of road)oval(round(p.x),round(p.y),r,r,p.d<=end?open:locked)
   }
-  for(let d=0;d<distances[9];d+=7){
+  for(let d=0;d<distances.at(-1);d+=7){
    const p=position(d)
    box(p.x-1,p.y-1,3,2,d<=end?cream:'#725477')
   }
@@ -342,9 +342,13 @@ const Route=(()=>{
    oval(x,y+2,11,10,ink);oval(x,y,11,10,ink)
    oval(x,y,10,9,open?'#ed8041':'#72618e')
    oval(x,y-1,10,8,open?gold:'#aaa1c8')
-   oval(x,y,8,7,open?cream:'#514566')
+   oval(x,y,8,7,i===10?'#4a1029':open?cream:'#514566')
    box(x-6,y-7,4,1,white)
    const label=String(i+1)
+   if(i===10){
+    for(const dx of [-4,2])box(x+dx,y-5,3,10,open?'#ff6562':white)
+    return
+   }
    if(i===9){
     box(x-5,y-5,2,10,open?ink:white)
     box(x-6,y-4,1,2,open?ink:white)

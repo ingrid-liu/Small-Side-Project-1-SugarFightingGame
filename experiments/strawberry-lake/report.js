@@ -13,13 +13,13 @@ function initReport(){
   if(['pause','won','lost'].includes(state)){
    const result=state==='lost'&&s.life>0?labels.timeout:labels[state]
    const cards=ids=>ids.map(id=>English.gear[id].name).join(', ')
-   lines.push(line('stage',{number:stage,name:levels[stage],result}),
+   lines.push(line('stage',{number:s.evil?11:stage,name:s.evil?Evil.title():levels[stage],result}),
     line('run',{time:s.t.toFixed(1),life:s.life,score:s.score}))
    if(s.boss&&s.arrival!=null)lines.push(line('boss',{name:campaign.stages[stage].boss,
     hp:s.boss.hp,max:s.boss.maxHp,time:(60-s.arrival).toFixed(1)}))
    if(s.fatal){
     const strike={7:'vent',8:'lightning',9:'press',10:'crown'}
-    lines.push(line('cause',{source:labels[s.fatal==='strike'?strike[stage]:s.fatal]}))
+    lines.push(line('cause',{source:s.boss?.cell&&s.fatal==='strike'?English.evil.fire:labels[s.fatal==='strike'?strike[stage]:s.fatal]}))
    }
    lines.push(line('shots',{shots:s.volleys,charged:s.charges}),
     line('chain',{best:s.best,grazes:s.grazes}),

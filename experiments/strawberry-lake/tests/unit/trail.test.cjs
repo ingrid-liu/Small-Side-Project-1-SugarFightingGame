@@ -17,7 +17,7 @@ for(const [from,to,x,y] of [[9,10,153,43],[9,8,153,43],[6,7,177,109],[7,6,70,111
 }
 
 test('companion stays at the road endpoints until there is room to trail',()=>{
- for(const [from,to,x,y] of [[1,2,42,181],[10,9,311,53]]){
+ for(const [from,to,x,y] of [[1,2,42,181],[11,10,365,101]]){
   const m=Route.create(from,to)
   at(m,x,y)
   Route.step(m,.1)
@@ -26,7 +26,7 @@ test('companion stays at the road endpoints until there is room to trail',()=>{
 })
 
 test('companion stays on the map for every stage pair, including skips',()=>{
- for(let from=1;from<=10;from++)for(let to=1;to<=10;to++){
+ for(let from=1;from<=11;from++)for(let to=1;to<=11;to++){
   function check(m){
    const {x,y}=Route.trail(m)
    const context=`${from} to ${to} at ${m.d}: (${x},${y})`

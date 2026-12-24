@@ -56,6 +56,30 @@ const Waves=(()=>{
   if(distance<gap)return 'hit'
   return distance<(run.ids.includes('magnet')?117:87)?'graze':'miss'
  }
+ // Scatter the spare space between drops, preserving a minimum gap but
+ // allowing clusters on either side. Keep the lowest drop away from Taro.
+ function opening(rng=Math.random){
+  // Most openings leave a lane above the starting position. A bounded
+  // redraw also keeps fixed test streams and unusual seeds terminating.
+  let lanes
+  for(let attempt=0;attempt<5;attempt++){
+   lanes=Array.from({length:5},()=>Math.floor(rng()*413))
+    .sort((a,b)=>a-b).map((x,i)=>50+i*72+x)
+   if(!lanes.some(x=>Math.abs(x-458)<45)||rng()<.13)break
+  }
+  for(let i=lanes.length-1;i>0;i--){
+   const j=Math.floor(rng()*(i+1))
+   ;[lanes[i],lanes[j]]=[lanes[j],lanes[i]]
+  }
+  const group=lanes.map((x,i)=>({x,y:154-52*i+Math.floor(rng()*32),kind:Math.floor(rng()*3)}))
+  const low=group.find(m=>Math.abs(m.x-458)>140)
+  low.y=202+Math.floor(rng()*32)
+  return {group,next:1.15+rng()*.7,rain:3.8+rng()*3.4}
+ }
+ function sprinkle(time,rng=Math.random){
+  return {x:50+Math.floor(rng()*701),kind:Math.floor(rng()*3),
+   delay:(time<30?6:4)*(.62+.76*rng())}
+ }
  // Leave the final approach predictable even in the factory.
  function formation(stage,index,time,rng=Math.random){
   const late=time>=45
@@ -95,7 +119,7 @@ const Waves=(()=>{
    m.y=m.fired?m.y+m.v*dt:Math.min(100,m.y+125*dt)
    return
   }
-  if(m.role==='bounce'||m.role==='drop'){
+  if(m.role==='bounce'||m.role==='drop'||m.role==='hatch'){
    m.x+=m.vx*dt
    if(m.x<35||m.x>765){
     m.x=m.x<35?70-m.x:1530-m.x
@@ -211,6 +235,6 @@ const Waves=(()=>{
   }
   return locked
  }
- return {candy,formation,tick,move,boltX,crystal,warning,escapeX,strike,resolveStrike,gap,left,right}
+ return {candy,opening,sprinkle,formation,tick,move,boltX,crystal,warning,escapeX,strike,resolveStrike,gap,left,right}
 })()
 if(typeof module!=='undefined')module.exports=Waves

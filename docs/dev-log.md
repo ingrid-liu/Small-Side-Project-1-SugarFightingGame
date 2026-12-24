@@ -15,6 +15,14 @@ Updated 2026-12-24 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-24 | Sugar Evil and variable rain | 0d3598fc6eb3
+
+- Added a postgame stop with five returning bosses and a 144 HP black cell. The 180-second clock, gear and spent protections carry across phases. Fire locks, splits at half health, and broods grow from two to eight. A fixed-input replay cleared with dodging and lost when stationary. Human balance is still open.
+- Added travel, stage selection, recap, album, return story, score, Hell stars and portable progress without changing the main 30-star goal. Older clears fall back to the stage-ten kit. Sound originals could not be saved; this build uses retimed in-game recordings.
+- Clipped the stage 3 and 7 dessert animation layers and fixed their lighting. Compared photo pixels in both story directions.
+- Removed fixed opening positions and periodic targeted rain. In 10,000 seeded samples (seed 19), 1,934 openings had a sweet within 45 pixels of the starting lane; 1,228 independent extra drops landed there. Telegraphs still target the player.
+- Full suite passed 384 tests before final refinements. Rechecked route, recap, album, photos, opening distribution and campaign inputs after changes. Explicitly select Outfits during package checks because a 30-star replay opens the badge shelf.
+
 ## 2026-12-24 | One score panel and last-heart forecasts | cd90b3a61c9e
 
 - Keep personal best and current score in the clear dialog. Enable Continue only after all earned stars settle. The return photograph keeps cumulative mastery, unlocks, story and destination without repeating the score. The frozen player pose no longer retains a hit flash, recoil or press shake.

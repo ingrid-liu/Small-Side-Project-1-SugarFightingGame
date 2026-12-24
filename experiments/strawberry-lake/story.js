@@ -57,19 +57,21 @@ function lossFrame(){
 
 function mapRecords(){
  const cleared=clearedStages()
- const record=mastery[stop-1]
- const marks=Mastery.marks(stop<=cleared,record)
+ const record=stopRecords()[stop-1]
+ const marks=Mastery.marks(stop===11?record.cleared:stop<=cleared,record)
  const total=Mastery.total(cleared,mastery)
  box(0,400,800,50)
  label(String(stop).padStart(2,'0')+'  '+levels[stop],126,415,16,gold,false,240)
- label(msg('hud','mapBest',{score:records[stop],chain:record.chain}),126,436,14,'white',false,240)
+ label(msg('hud','mapBest',{score:stop===11?record.score:records[stop],chain:record.chain}),126,436,14,'white',false,240)
  const goals=[hud.goalClear,hud.goalChain,hud.goalClean]
  const centers=[295,404,541]
  marks.forEach((earned,i)=>{
   Mastery.star(g,centers[i]-textWidth(goals[i],15)/2-15,424,earned)
   label(goals[i],centers[i],426,15,earned?gold:'#ebcedf')
  })
- if(total===finalStage*3){
+ if(stop===11){
+  label(English.evil.rank+' '+Mastery.count(marks)+' / 3',710,425,16,gold)
+ }else if(total===finalStage*3){
   box(634,406,157,38,gold)
   label(hud.master,712,418,15,ink)
   label('30 / 30',712,435,14,ink)
@@ -90,6 +92,26 @@ function resultStars(x,y){
 }
 
 function journeyPhoto(ctx,n,time,phase,still,photoOnly=false){
+ if(n===11){
+  Scenes.draw(ctx,journey,10,time,phase,still,true)
+  if(phase==='intro'){
+   ctx.save()
+   ctx.fillStyle='#39002077'
+   ctx.fillRect(0,0,800,450)
+   ctx.translate(573,201)
+   ctx.filter='blur(4px)'
+   ctx.globalAlpha=still ? .62 : .58+.12*Math.sin(time*2)
+   ctx.scale(.72,.56)
+   const shadow=surface(340,240)
+   BlackCell.draw(shadow,{...BlackCell.create(),x:170,y:120,time},still)
+   shadow.globalCompositeOperation='source-in'
+   shadow.fillStyle='#17071c'
+   shadow.fillRect(0,0,340,240)
+   ctx.drawImage(shadow.canvas,-170,-120)
+   ctx.restore()
+  }
+  return
+ }
  if(n===1&&phase==='return'){
   ctx.save()
   ctx.imageSmoothingEnabled=true
@@ -156,9 +178,10 @@ function showClear(){
  const count=Mastery.count(marks)
  s.clearCount=count
  s.clearBeat=0
- get('clearLevel').textContent=String(stage).padStart(2,'0')+' / '+levels[stage]
+ get('clearLevel').textContent=s.evil?English.evil.title:String(stage).padStart(2,'0')+' / '+levels[stage]
  get('clearTitle').textContent=hud.clear
- get('clearObjective').textContent=bossArrival[stage]?
+ get('clearObjective').textContent=s.evil?
+  msg('hud','defeated',{boss:English.evil.boss,seconds:s.t.toFixed(1)}):bossArrival[stage]?
   msg('hud','defeated',{boss:campaign.stages[stage].boss,seconds:min(60,s.t).toFixed(1)}):hud.survived
  get('clearArt').setAttribute('aria-label',msg('hud','thisRun',{count}))
  get('clearGoals').replaceChildren(...[hud.goalClear,hud.goalChain,hud.goalClean].map((title,i)=>{
@@ -170,9 +193,10 @@ function showClear(){
  }))
  const score=get('clearScore')
  score.textContent=s.record?msg('hud','record',{score:s.score}):hud.score+'  '+s.score
- if(!s.record&&records[stage]>0){
+ const high=s.evil?evilRecord.score:records[stage]
+ if(!s.record&&high>0){
   const best=document.createElement('small')
-  best.textContent=msg('hud','personal',{score:records[stage]})
+  best.textContent=msg('hud','personal',{score:high})
   score.append(best)
  }
  get('clearStats').replaceChildren(...[[hud.topChain,s.best],[hud.dodges,s.grazes],[hud.hearts,s.life+' / '+maxLife()]].map(([title,value])=>{
@@ -190,6 +214,7 @@ function showClear(){
   if(button.disabled)return
   modal.close()
   s.celebrating=false
+  frozenDrawn=false
   s.shards=null
   sceneTime=0
   get('start').blur()
@@ -283,10 +308,12 @@ function nextChallenge(){
  return mastery.findIndex(record=>!record.clean||record.chain<3)+1
 }
 function recapSpot(i){
+ if(i===10)return {x:478,y:252}
  return {x:610+67*(i%5-2),y:139+57*Math.floor(i/5)}
 }
 function replayGoals(n){
- const record=mastery[n-1]
+ const record=stopRecords()[n-1]
+ if(n===11&&!record.cleared)return English.evil.goal
  const goals=[]
  if(record.chain<3)goals.push(hud.goalChain)
  if(!record.clean)goals.push(hud.goalClean)
@@ -305,18 +332,19 @@ function recapFrame(){
  const total=Mastery.total(finalStage,mastery)
  const best=Math.max(...mastery.map(m=>m.chain))
  label(msg('hud','recap',{total,chain:best}),x,99,17)
- mastery.forEach((record,i)=>{
+ stopRecords().forEach((record,i)=>{
   const {x:col,y:row}=recapSpot(i)
   const selected=recapStop===i+1
   if(selected){
    box(col-31,row-15,63,50,gold)
    box(col-29,row-13,59,46,'#703251')
   }
+  if(i===10&&!selected)box(col-31,row-15,62,50,'#87173c')
   label(String(i+1).padStart(2,'0'),col,row,15,selected?gold:'white')
-  Mastery.row(g,col,row+20,Mastery.marks(true,record))
+  Mastery.row(g,col,row+20,Mastery.marks(i!==10||record.cleared,record))
  })
- label(levels[recapStop],x,251,18,gold,false,330)
- label(replayGoals(recapStop),x,276,15,'#adf5dc',false,330)
+ label(levels[recapStop],647,251,18,gold,false,260)
+ label(replayGoals(recapStop),647,276,15,'#adf5dc',false,260)
  BossRush.recap()
 }
 
@@ -530,7 +558,7 @@ function encounterHud(damage=0){
  }
  box(239,9,322,36)
  const color=b.enraged?'#ff415b':pink
- label(b.enraged?battleText('rage',stage):campaign.stages[stage].boss,352,22,16,b.enraged?gold:'white',false,210)
+ label(b.cell?English.evil.boss:b.enraged?battleText('rage',stage):campaign.stages[stage].boss,352,22,16,b.enraged?gold:'white',false,210)
  label(battleText('health',stage,{remaining:b.hp,total:b.maxHp}),508,22,15,gold,false,88)
  box(245,33,310,7,'#805669')
  const width=Math.ceil(310*b.hp/b.maxHp)
@@ -542,6 +570,14 @@ function encounterHud(damage=0){
  }
 }
 function storyFrame(time,still){
+ if(s.evilIntro){
+  journeyPhoto(g,11,time,'intro',still,true)
+  box(0,338,800,112,'#210e26eb')
+  label(English.evil.title,400,363,25,gold)
+  label(English.evil.intro,400,399,18)
+  label(English.evil.goal,400,428,17,pink)
+  return
+ }
  journeyPhoto(g,stage,time,'intro',still)
  const goal=objective(stage)
  const detail=forecast(stage)

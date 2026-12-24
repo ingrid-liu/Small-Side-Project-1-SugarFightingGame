@@ -34,7 +34,19 @@ function saveSystem(gear,wardrobe,count,storage){
   }
   if(data.prism!==undefined&&(typeof data.prism!=='boolean'||data.prism&&
     (!wearing||!completed||mastery.some(m=>!m.clean||m.chain<3))))throw Error('Invalid mastery badge.')
+  let evil
+  if(data.evil!==undefined){
+   const {kit,record}=data.evil??{}
+   if(!completed||!Array.isArray(kit)||kit.length>10||new Set(kit).size!==kit.length||
+      kit.some(id=>!validCard(id,11))||!record||!validScore(record.score)||
+      typeof record.cleared!=='boolean'||typeof record.clean!=='boolean'||
+      !Number.isInteger(record.chain)||record.chain<0||record.chain===1||record.chain>16||
+      (!record.cleared&&(record.clean||record.score||record.chain)))throw Error('Invalid hell stage.')
+   const {score,chain,clean,cleared}=record
+   evil={kit,record:{score,chain,clean,cleared}}
+  }
   return {game:'Sugar Journey',version:1,highest,completed,records,entries,wearing,outfit:clothes,
+   ...(evil?{evil}:{}),
    ...(data.prism?{prism:true}:{}),
    ...(data.scarf?{scarf:true}:{}),
    mastery:mastery.map(({chain,clean})=>({chain,clean}))}
@@ -45,7 +57,7 @@ function saveSystem(gear,wardrobe,count,storage){
  }
  function parseImport(text){
   const data=parse(text)
-  if(!data.entries.every(fits))throw Error('Not enough drafts.')
+  if(!data.entries.every(fits)||data.evil&&!fits(data.evil.kit,10))throw Error('Not enough drafts.')
   return data
  }
  function portable(snapshot){
@@ -60,6 +72,14 @@ function saveSystem(gear,wardrobe,count,storage){
    }
    return kit
   })
+  if(data.evil){
+   const kit=[]
+   for(const id of data.evil.kit){
+    if(fits([...kit,id],10))kit.push(id)
+    else omitted.push({stage:11,id})
+   }
+   data.evil.kit=kit
+  }
   const text=JSON.stringify(data)
   return {text,data:parseImport(text),omitted}
  }

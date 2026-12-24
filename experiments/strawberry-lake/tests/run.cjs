@@ -6,7 +6,7 @@ const {execFileSync,spawnSync}=require('node:child_process')
 
 const groups={
  audio:'audio battle-music boss-audio boss-music lab samples scene-mix story-music',
- combat:'boss-aim boss-rush boss-windows chain-aim chain-end chain-sparks cherry cocoa-guards counter direct-practice encounters feedback hazard-juice juicer practice recoil strike thread-combo volcano',
+ combat:'boss-aim boss-rush boss-windows chain-aim chain-end chain-sparks cherry cocoa-guards counter direct-practice encounters evil feedback hazard-juice juicer practice recoil strike thread-combo volcano',
  progress:'album campaign celebration enemy-guide finale-gear guide journey loot map-mochi map-reroute mastery new-journey opal recap retry transfer wardrobe',
  story:'boss-finish expressions mochi-welcome opening story-clock story-props story-return storybook thread-wipe',
  interface:'comfort frame-budget navigation report slice startup text-fit'

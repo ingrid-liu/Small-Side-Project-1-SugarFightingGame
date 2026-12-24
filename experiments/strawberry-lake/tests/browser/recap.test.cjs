@@ -13,7 +13,7 @@ test('scaled recap portraits select the requested map stop and show missing goal
   toggle()
   return snapshot()
  })
- assert.equal(await p.locator('#revisits button').count(),10)
+ assert.equal(await p.locator('#revisits button').count(),11)
  const bounds=await p.locator('main canvas').boundingBox()
  const x=bounds.x+610*bounds.width/800,y=bounds.y+216*bounds.height/450
  await p.mouse.move(x,y)
