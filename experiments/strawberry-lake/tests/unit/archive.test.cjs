@@ -5,6 +5,13 @@ const fs=require('node:fs')
 const path=require('node:path')
 const files=['Sugar-Journey/README.txt','Sugar-Journey/Sugar-Journey.html','Sugar-Journey/PLAYER.md']
 
+test('browser-only checks never report a successful native launch',()=>{
+ const verify=path.resolve(__dirname,'../../desktop/verify.cjs')
+ const result=require('node:child_process').spawnSync(process.execPath,[verify,'--browser-only','--launch'],{encoding:'utf8'})
+ assert.notEqual(result.status,0)
+ assert.match(result.stderr,/Native launch requires/)
+})
+
 test('current and earlier browser archive layouts accept Windows and Unix listings',()=>{
  for(const eol of ['\n','\r\n']){
   validate(files.join(eol)+eol)

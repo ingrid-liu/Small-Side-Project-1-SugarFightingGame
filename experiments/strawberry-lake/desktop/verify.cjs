@@ -4,6 +4,10 @@ const path=require('node:path')
 const fs=require('node:fs')
 const assert=require('node:assert/strict')
 const browser=require('./browser-archive.cjs')
+if(process.argv.includes('--launch')){
+ assert.ok(process.platform==='darwin'&&process.arch==='arm64'&&!process.argv.includes('--browser-only'),
+  'Native launch requires an Apple silicon Mac and cannot use --browser-only.')
+}
 const tmp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'sugar-verify-'))
 const output=path.resolve(process.argv.slice(2).find(arg=>!arg.startsWith('--'))||'dist')
 function unpack(name){
@@ -36,13 +40,19 @@ try{
  }
  if(process.platform==='darwin'&&!process.argv.includes('--browser-only')){
   const mac=unpack('Mac-arm64')
+  assert.deepEqual(fs.readFileSync(path.join(mac,'README.txt')),fs.readFileSync(path.join(__dirname,'README.txt')))
   assert.deepEqual(fs.readFileSync(path.join(mac,'PLAYER.md')),guide)
   const app=path.join(mac,'Sugar Journey.app')
   const contents=path.join(app,'Contents')
   const executable=path.join(contents,'MacOS','SugarJourney')
   fs.accessSync(executable,fs.constants.X_OK)
   run('codesign',['--verify','--strict',app])
-  run('plutil',['-lint',path.join(contents,'Info.plist')])
+  const info=JSON.parse(run('plutil',['-convert','json','-o','-',path.join(contents,'Info.plist')]))
+  assert.equal(info.CFBundleExecutable,'SugarJourney')
+  assert.equal(info.LSMinimumSystemVersion,'13.0')
+  assert.equal(info.CFBundleIconFile,'Taro.icns')
+  assert.equal(fs.readFileSync(path.join(contents,'Resources',info.CFBundleIconFile)).toString('ascii',0,4),'icns')
+  assert.equal(run('lipo',['-archs',executable],{encoding:'utf8'}).trim(),'arm64')
   assert.ok(fs.readFileSync(path.join(contents,'Resources',game)).equals(html))
   console.log('Mac signature, bundle and embedded game passed.')
   if(process.argv.includes('--launch')){

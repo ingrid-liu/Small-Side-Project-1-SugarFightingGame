@@ -15,6 +15,10 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | Cross-platform playtest entry point
+
+Added a Windows Edge and Apple silicon test matrix without publishing artifacts. Local Chromium offline and HTTP campaigns and five packaging/server tests passed. Verified the Mac architecture, icon, signature and embedded HTML. The local isolated native launch still exited with SIGABRT without diagnostic output. Hosted checks pending.
+
 ## 2026-12-23 | Reversible save imports
 
 Confirmed replacements keep one prior campaign in the same local write. Settings can compare and swap the two; checkpoints retain the previous save and portable codes exclude it. Refuse replacement of unreadable saves or detected stale legacy progress. Verified cancellation, restart, ordinary play, storage failures, narrow layout and recovery. All 196 tests passed. HTTP and offline archive playthroughs and Mac bundle checks passed; native launch not verified.

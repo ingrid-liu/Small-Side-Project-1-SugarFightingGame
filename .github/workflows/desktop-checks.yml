@@ -1,0 +1,48 @@
+name: Sugar Journey desktop checks
+
+on:
+  push:
+    branches: [test/platform-checks]
+    paths:
+      - .github/workflows/desktop-checks.yml
+      - experiments/strawberry-lake/**
+      - docs/art/strawberry-lake/**
+      - sound/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  playtest:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: experiments/strawberry-lake
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install test tools outside the game
+        run: npm install --prefix "${{ runner.temp }}/sugar-qa" --ignore-scripts --no-audit --no-fund playwright@1.62.1
+      - name: Install Chromium on Mac
+        if: runner.os == 'macOS'
+        run: '"${{ runner.temp }}/sugar-qa/node_modules/.bin/playwright" install chromium --only-shell'
+      - name: Verify archive and local server
+        run: node --test tests/unit/archive.test.cjs tests/unit/web-preview.test.cjs
+      - name: Package and play both campaigns
+        env:
+          NODE_PATH: ${{ runner.temp }}/sugar-qa/node_modules
+        run: node desktop/check.cjs
+      - name: Launch isolated Mac WebKit preview
+        if: runner.os == 'macOS'
+        run: node desktop/verify.cjs dist --launch

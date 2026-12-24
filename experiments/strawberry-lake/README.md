@@ -172,6 +172,13 @@ and checks. The browser archive has no OS-specific launcher. See
 
 ### Windows and browser archive checks
 
+With Playwright available as below, run `node desktop/check.cjs dist` to
+package and play the offline and loopback campaigns on the current platform.
+On Apple silicon, the Mac bundle is checked too. Run the separate
+`node desktop/verify.cjs dist --launch` check in a graphical session.
+The desktop-checks workflow runs both platforms on the test/platform-checks
+branch. It does not upload archives or deploy the game.
+
 The browser ZIP is the portable Windows preview, not a native executable.
 Players extract it and open the HTML file. For developer verification on
 Windows use Node, tar.exe, installed Edge and a resolvable Playwright module.
