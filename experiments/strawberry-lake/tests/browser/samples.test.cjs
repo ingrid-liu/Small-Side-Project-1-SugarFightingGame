@@ -2,6 +2,29 @@ const {test}=require('node:test')
 const assert=require('node:assert/strict')
 const page=require('./game-fixture.cjs').useGame()
 
+test('the collar sounds only on an audible assist, never on cooldown',async()=>{
+ const p=page()
+ await p.click('#map')
+ await p.waitForFunction(()=>audio.state==='running'&&samples.charm)
+ const result=await p.evaluate(()=>{
+  toggle(2)
+  const calls=[]
+  effects.play=(key,buffer)=>{if(key==='charm'&&buffer===samples.charm)calls.push(key)}
+  s.sweets=[]
+  shoot()
+  const empty=calls.length
+  spawn(s.pet.x,220,0)
+  shoot()
+  shoot()
+  const active=calls.length
+  s.pet.cooldown=0
+  get('sound').click()
+  shoot()
+  return [empty,active,calls.length,s.shots.filter(b=>b.pet).length]
+ })
+ assert.deepEqual(result,[0,1,1,2])
+})
+
 test('explicit paused settings preview stops on close and respects mute',async()=>{
  const p=page()
  await p.click('#practice')
@@ -52,7 +75,7 @@ test('ten projectiles use one shot sample and combat tails stop on draft, loss a
  })
  assert.equal(result.shots,10)
  assert.deepEqual(result.events,[
-  ['point',.075,.045],['point',0,.24],'stop','stop',
+  ['point',.075,.045],['charm',0,.32],['point',0,.24],'stop','stop','stop',
   ['coin',0,.45],'stop',['loss',0,.87],'stop'
  ])
 })

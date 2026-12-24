@@ -90,6 +90,15 @@
     "permission": null
   },
   {
+    "file": "mochi_charm.wav",
+    "role": "Mochi assist",
+    "origin": "75eb0b5",
+    "sha256": "c7abecea6a7ab521f77eef6dc3ced6e2ad8d685f5f4b1b5cfc88bf0de0b1ac94",
+    "scope": "game",
+    "credit": "Mochi charm generated with Sound",
+    "permission": null
+  },
+  {
     "file": "point_get.flac",
     "role": "Shooting and hits",
     "origin": "a00a315",

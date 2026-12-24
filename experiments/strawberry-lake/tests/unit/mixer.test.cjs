@@ -4,7 +4,7 @@ const {effectBus,musicFader}=require('../../mixer.js')
 
 test('sample windows stay in the existing recordings and close the volume envelope',()=>{
  const {cues}=require('../../mixer.js')
- const samples={point:{duration:.244},coin:{duration:.451},loss:{duration:.873}}
+ const samples={point:{duration:.244},coin:{duration:.451},loss:{duration:.873},charm:{duration:.6}}
  const calls=[]
  const context={
   currentTime:4,

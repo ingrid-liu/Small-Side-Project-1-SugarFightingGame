@@ -72,7 +72,7 @@ sceneMix.onchange=()=>{
  syncScene()
 }
 const samples={}
-const clips=['point','coin','loss']
+const clips=['point','coin','loss','charm']
 function silentEffects(){
  return muted||away||document.hidden||state==='pause'||!mix.effects
 }
@@ -322,7 +322,10 @@ function shoot(){
  soundEffect('shot')
  if(s.pet){
   const assist=Mochi.assist(s.pet,s.sweets,s.boss)
-  if(assist)s.shots.push(assist)
+  if(assist){
+   s.shots.push(assist)
+   soundEffect('charm')
+  }
  }
  s.queued=false
  s.shot=Gear.cooldown(s.ids,s.rush)

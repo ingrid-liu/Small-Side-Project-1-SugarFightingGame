@@ -3,7 +3,7 @@ const assert=require('node:assert/strict')
 const {buildLab}=require('../../sound-lab.cjs')
 const page=require('./game-fixture.cjs').useGame()
 
-test('offline mix changes preserve playback and all three cue sources decode',async()=>{
+test('offline mix changes preserve playback and all four cue sources decode',async()=>{
  const p=page()
  await p.goto('about:blank')
  await p.setContent(buildLab())
@@ -17,7 +17,7 @@ test('offline mix changes preserve playback and all three cue sources decode',as
  await p.click('#play')
  assert.ok(await p.evaluate(()=>track.paused))
  for(const pad of await p.locator('#pads button').all())await pad.click()
- assert.ok(await p.evaluate(async()=> (await Promise.all(Object.values(buffers))).filter(b=>b.duration>0).length===3))
+ assert.ok(await p.evaluate(async()=> (await Promise.all(Object.values(buffers))).filter(b=>b.duration>0).length===4))
  await p.setViewportSize({width:320,height:720})
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=320))
  assert.equal(await p.textContent('output'),'')

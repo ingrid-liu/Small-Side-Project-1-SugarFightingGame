@@ -1,5 +1,6 @@
-// Source clip, gain, source offset, maximum duration. Use only the original recordings.
+// Source clip, gain, source offset, maximum duration.
 const cues={
+ charm:['charm',.32,0,.32],
  shot:['point',.065,.075,.045],
  hit:['point',.24,0,.12],
  chain:['point',.34,0,.24],

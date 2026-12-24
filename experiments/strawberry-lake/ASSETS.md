@@ -24,6 +24,10 @@ local JavaScript. The other art studies are not bundled by this build.
 
 ## Audio
 
+The 0.6-second Mochi collar effect (75eb0b5) was generated with Sound
+for this game. It plays only on a successful assist. Listen in Sound Lab
+before approving the mix for release.
+
 Ingrid confirmed authorship of the original music in bgm.wav. This does
 not establish the origin of the three individual effects or approve a release.
 All four files come from [the original sound directory](../../sound/) at

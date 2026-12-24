@@ -15,6 +15,10 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | Mochi collar cue
+
+The companion cue plays only on a successful assist and is available in Sound Lab. Source peak -4.11 dBFS, RMS -24.87 dBFS. Listening review pending. 33 focused checks passed plus an additional muted/cooldown case. Local packaged Chromium campaigns passed offline and over HTTP, as did Mac bundle checks.
+
 ## 2026-12-23 | Contiguous star ratings
 
 Unlabelled stars on results, map stops, recap and album fill from the left. Labelled objectives retain their identities. Reproduced 13,700 points, zero chain, a clean clear and 25/30 stars. Six mastery checks passed. No save migration.
