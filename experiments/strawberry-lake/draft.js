@@ -36,10 +36,7 @@ function refreshKit(){
   return icon
  }))
 }
-function draft(){
- const modal=get('draft')
- status('draft')
- const buttons=Gear.offer(s.ids,Math.random,stage).map((card,i)=>{
+function cardFace(card,i){
   const btn=document.createElement('button')
   btn.className='card '+card.rarity
   const tier=document.createElement('small'),name=document.createElement('strong'),effect=document.createElement('span')
@@ -47,6 +44,13 @@ function draft(){
   name.textContent=card.name
   effect.textContent=card.effect
   btn.append(tier,gearIcon(card),name,effect)
+  return btn
+}
+function draft(){
+ const modal=get('draft')
+ status('draft')
+ const buttons=Gear.offer(s.ids,Math.random,stage).map((card,i)=>{
+  const btn=cardFace(card,i)
   btn.onclick=()=>{
    if(!modal.open)return
    s.ids.push(card.id)
@@ -63,10 +67,13 @@ function draft(){
  modal.oncancel=e=>e.preventDefault()
  modal.onkeydown=e=>{
   e.stopPropagation()
-  if(e.repeat){e.preventDefault();return}
+  if(e.code==='Tab')return
+  e.preventDefault()
+  if(e.repeat||e.altKey||e.ctrlKey||e.metaKey)return
   if(['1','2','3'].includes(e.key))buttons[Number(e.key)-1].click()
  }
  modal.showModal()
+ get('choose').focus()
 }
 function takeHit(){
  const available=id=>s.ids.includes(id)&&!s.used.includes(id)

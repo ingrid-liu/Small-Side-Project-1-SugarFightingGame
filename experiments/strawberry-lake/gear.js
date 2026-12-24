@@ -11,7 +11,7 @@ const Gear = (() => {
   {id:'double', name:'Double Greens', rarity:'Gold', effect:'Twin shots'},
   {id:'storm', name:'Veggie Storm', rarity:'Purple', effect:'Five-way shots'},
   {id:'freeze', name:'Deep Freeze', rarity:'Purple', effect:'Freeze foes 2s every 10s'},
-  {id:'mochi', name:'Puppy Patrol', rarity:'Purple', effect:'Mochi attacks nearby foes'}
+  {id:'mochi', name:'Puppy Patrol', rarity:'Purple', effect:'Mochi assists your shots'}
  ]
 
  function offer(ownedIds, rng = Math.random, stage = 1) {

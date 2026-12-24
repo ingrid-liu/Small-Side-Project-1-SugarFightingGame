@@ -15,6 +15,15 @@ Updated 2026-12-23 · Phase 0, game vision and scope
 | Gameplay and audiovisual tests | In progress | First 60-second browser encounter ready for player feedback. |
 | Playable slice and release | In progress | Kitchen to Strawberry Lake and back playable. Validate difficulty with players. |
 
+## 2026-12-23 | Keyboard combat and deliberate card selection
+
+Reproduced Space accepting the focused draft button and traced idle shots
+in later stages to Mochi. Removed pointer movement and auto fire. The pet
+now assists only on a regular shot. Replaced the shield ring with three
+orbiting leaves. Draft choices require a card click, tap or number key.
+Passed 24 unit and 16 Chromium tests, including legacy auto preferences,
+card input isolation, shield movement and a complete three-stage replay.
+
 ## 2026-12-23 | Manual fire playtest
 
 The owner found the original 730 ms interval too slow. Regular fire now

@@ -6,12 +6,9 @@ const {round,abs,min,max,sin,cos,PI,hypot}=Math
 const ink='#401730',pink='#ff8faf',gold='#ffe777'
 const load=async src=>{const im=new Image();im.src=src;await im.decode();return im}
 const surface=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d')}
-let plate,poses,items,state='ready',s,audio,muted=false,drag=null,last=0
+let plate,poses,items,state='ready',s,audio,muted=false,last=0
 const held=new Set()
 const triggers=new Set()
-let autoFire=false
-try{autoFire=localStorage.getItem('taro.auto')==='yes'}catch{}
-get('auto').setAttribute('aria-pressed',String(autoFire))
 let stage=1,unlocked=false,musicBox=false,kitchen,sceneTime=0
 const levels=['','Strawberry Lake','Candy Waltz','Macaron Tower']
 const records=levels.map(()=>0)
@@ -107,11 +104,10 @@ get('close').onclick=()=>room.close()
 get('go').onclick=()=>{room.close();toggle(state==='ready'&&unlocked?(musicBox?3:2):0)}
 function status(next){
  sceneTime=0
- state=next;held.clear();drag=null
+ state=next;held.clear()
  triggers.clear();s.queued=false
- get('fire').classList.remove('firing')
  get('room').hidden=['play','enter','draft'].includes(state)
- for(const id of ['left','right','chain','fire'])get(id).hidden=!['play','pause','draft'].includes(state)
+ get('chain').hidden=!['play','pause','draft'].includes(state)
  canvas.style.imageRendering=state==='ready'||(state==='won'&&stage===1)?'auto':'pixelated'
  get('room').disabled=false
  get('room').textContent='Backpack'
@@ -165,6 +161,10 @@ function burst(x,y,label,col){
  s.fx.push({x,y,label,col,age:0})
 }
 function shoot(){
+ if(s.pet){
+  const assist=Mochi.assist(s.pet,s.sweets,s.boss)
+  if(assist)s.shots.push(assist)
+ }
  s.queued=false
  s.shot=Gear.cooldown(s.ids)
  s.flash=.1
@@ -175,13 +175,11 @@ function shoot(){
 function pressFire(source){
  if(state!=='play')return
  triggers.add(source)
- get('fire').classList.add('firing')
  if(s.shot<=0)shoot()
  else if(s.shot<=.1)s.queued=true
 }
 function releaseFire(source){
  triggers.delete(source)
- if(!triggers.size)get('fire').classList.remove('firing')
 }
 function special(){
  if(state!=='play'||s.power<2)return
@@ -202,14 +200,11 @@ function advance(dt){
  s.world+=enemyDt
  const speed=Gear.speed(s.ids,s.rush)
  const walk=Number(held.has('right'))-Number(held.has('left'))
- const dx=drag===null?walk*speed*dt:max(-speed*dt,min(speed*dt,drag-s.x))
+ const dx=walk*speed*dt
  const prev=s.x;s.x=max(62,min(738,s.x+dx))
  s.moving=abs(s.x-prev)>.01
  if(s.moving){s.face=Math.sign(dx);s.dist+=abs(s.x-prev)}
- if(s.pet){
-  const shot=Mochi.step(s.pet,dt,s.x,s.sweets,s.boss)
-  if(shot)s.shots.push(shot)
- }
+ if(s.pet)Mochi.step(s.pet,dt,s.x)
  if(stage===1&&s.t>=40){
   if(!s.boss){s.boss=Shortcake.create();tone(220,.35)}
   if(enemyDt)Shortcake.step(s.boss,enemyDt,spawn)
@@ -230,7 +225,7 @@ function advance(dt){
   s.next+=late?1.35:s.t>=15?2.05:2.85
  }
  s.shot=max(0,s.shot-dt)
- if(!s.shot&&(autoFire||triggers.size||s.queued))shoot()
+ if(!s.shot&&(triggers.size||s.queued))shoot()
  for(const m of s.sweets){
   m.y+=enemyDt*m.v
   // Settle into a predictable lane before reaching the character.
@@ -324,11 +319,19 @@ function draw(){
  g.restore()
  if(s.pet)Mochi.draw(g,s.pet)
  if(s.ids.includes('shield')&&!s.used.includes('shield')){
-  for(let i=0;i<12;i++){
-   const a=i*PI/6+s.t
-   const dx=x+round(64*cos(a)),dy=308+round(68*sin(a))
-   box(dx-4,dy-4,9,9,'#357552')
-   box(dx-2,dy-2,6,6,'#c4ff70')
+  for(let i=0;i<3;i++){
+   const a=i*2*PI/3+s.t*3.6
+   for(let j=5;j>0;j--){
+    const t=a-j*.095
+    box(x+round(65*cos(t)),308+round(72*sin(t)),7-j,7-j,j>2?'#6ac759':'#cdff75')
+   }
+   const dx=x+round(65*cos(a)),dy=308+round(72*sin(a))
+   for(let j=-2;j<=2;j++){
+    const w=3-abs(j)
+    box(dx-2*j-2*w-2,dy+j*3-2,4*w+4,7,'#166042')
+   }
+   for(let j=-2;j<=2;j++)box(dx-2*j-6+abs(j)*2,dy+j*3,12-abs(j)*4,3,'#a9ed43')
+   box(dx-2,dy-2,5,4,'#fffcb0')
   }
  }
  if(s.ids.includes('revive')&&!s.used.includes('revive'))label('♥',x+49,255,20,pink,true)
@@ -393,26 +396,11 @@ function loop(now){
 get('start').onclick=()=>toggle()
 get('other').onchange=e=>{if(e.target.value)toggle(Number(e.target.value))}
 get('chain').onclick=special
-get('auto').onclick=()=>{
- autoFire=!autoFire
- get('auto').setAttribute('aria-pressed',String(autoFire))
- try{localStorage.setItem('taro.auto',autoFire?'yes':'no')}catch{}
-}
-for(const target of [canvas,get('fire')]){
- target.addEventListener('pointerdown',e=>{
-  if(state!=='play'||e.button!==0)return
-  target.setPointerCapture(e.pointerId)
-  pressFire(e.pointerId)
- })
- for(const event of ['pointerup','pointercancel','lostpointercapture']){
-  target.addEventListener(event,e=>releaseFire(e.pointerId))
- }
-}
 get('sound').onclick=()=>{
  muted=!muted;get('waves').setAttribute('d',muted?'M16 9l6 6m0-6-6 6':'M15 9q3 3 0 6M18 5q7 7 0 14')
  get('sound').ariaLabel=get('sound').title=muted?'Unmute':'Mute'
 }
-const keys={ArrowLeft:'left',ArrowRight:'right',KeyA:'left',KeyD:'right'}
+const keys={ArrowLeft:'left',ArrowRight:'right'}
 window.onkeydown=e=>{
  if(room.open||state==='draft'||e.target===get('other'))return
  if(!keys[e.code]&&!['Enter','Escape','Space','KeyX'].includes(e.code))return
@@ -427,18 +415,7 @@ window.onkeyup=e=>{
  held.delete(keys[e.code])
 }
 window.onblur=()=>{if(state==='play'||state==='enter')status('pause')}
-for(const id of ['left','right']){
- const btn=get(id)
- btn.onpointerdown=e=>{btn.setPointerCapture(e.pointerId);if(state==='ready')toggle();held.add(id)}
- btn.onlostpointercapture=()=>held.delete(id)
-}
-const point=e=>(e.clientX-canvas.getBoundingClientRect().left)*800/canvas.clientWidth
-canvas.onpointerdown=e=>{
- if(state!=='play'){toggle();return}
- canvas.setPointerCapture(e.pointerId);drag=point(e)
-}
-canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId))drag=point(e)}
-canvas.onlostpointercapture=()=>drag=null
+canvas.onclick=()=>{if(state!=='play'&&state!=='draft')toggle()}
 Promise.all(['ASSET:village.png','ASSET:items.png','ASSET:kitchen.png'].map(load)).then(([bg,atlas,film])=>{
  kitchen=film
  const bgCtx=surface(267,150)

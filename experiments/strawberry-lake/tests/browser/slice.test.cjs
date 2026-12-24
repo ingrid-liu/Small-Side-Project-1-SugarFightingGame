@@ -46,8 +46,7 @@ test('opening, pixel transition, pause, timeout and clean retry',async()=>{
  assert.deepEqual(await p.evaluate(()=>[s.life,!!s.boss,state]),[3,false,'play'])
 })
 
-for(const mode of ['manual','auto'])test('complete all three stages with '+mode+' fire, carry gear and reopen the tower',async()=>{
- if(mode==='auto')await p.click('#auto')
+test('complete all three stages with keyboard controls, carry gear and reopen the tower',async()=>{
  const result=await p.evaluate(()=>{
   // Fix only the draft rolls so this movement replay stays reproducible.
   const offer=Gear.offer
@@ -62,16 +61,18 @@ for(const mode of ['manual','auto'])test('complete all three stages with '+mode+
     const pick=buttons.find(b=>b.textContent.includes('Fiber Shield'))||buttons[0]
     pick.click()
    }
-   if(!autoFire&&!triggers.size)pressFire('key')
+   if(!triggers.size)pressFire('key')
    if(i%12===0){
     const target=s.boss?400+236*Math.sin((s.boss.time+.45)*.8)+34:400
     const threats=s.sweets.filter(m=>!m.passed&&m.y>180&&m.y<332)
-    let best=Infinity
+    let best=Infinity,aim=s.x
     for(let x=65;x<=735;x+=10){
      const cost=Math.abs(x-target)+Math.abs(x-s.x)*.4+
        threats.reduce((v,m)=>v+(Math.abs(x-m.x)<55?600:0),0)
-     if(cost<best){best=cost;drag=x}
+     if(cost<best){best=cost;aim=x}
     }
+    held.clear()
+    if(Math.abs(aim-s.x)>16)held.add(aim>s.x?'right':'left')
    }
    advance(1/120)
   }
@@ -277,15 +278,49 @@ test('manual tap, held fire, cooldown, pause and chain use independent inputs',a
  await p.keyboard.up('Space')
 })
 
-test('pointer fire releases and automatic choice survives reload',async()=>{
- await p.evaluate(()=>{toggle(1);s.sweets=[]})
- await p.click('#fire')
- assert.deepEqual(await p.evaluate(()=>[s.shots.length,triggers.size]),[1,0])
- await p.click('#auto')
+test('legacy auto cannot fire in any stage and Mochi only assists shots',async()=>{
+ await p.evaluate(()=>localStorage.setItem('taro.auto','yes'))
  await p.reload()
  await p.waitForSelector('#room:enabled')
- assert.equal(await p.getAttribute('#auto','aria-pressed'),'true')
- assert.equal(await p.evaluate(()=>{toggle(1);advance(.01);return s.shots.length}),1)
+ assert.equal(await p.locator('#left,#right,#fire,#auto').count(),0)
+ for(const n of [1,2,3]){
+  assert.deepEqual(await p.evaluate(n=>{
+   status('ready')
+   toggle(n)
+   for(let i=0;i<30;i++)advance(1/120)
+   return [state,s.shots.length]
+  },n),['play',0])
+  await p.keyboard.press('Space')
+  assert.deepEqual(await p.evaluate(()=>s.shots.map(b=>!!b.pet)),n===1?[false]:[true,false])
+ }
+})
+
+test('shield orbits without firing and touching Mochi cannot hurt Taro',async()=>{
+ const result=await p.evaluate(()=>{
+  toggle(2)
+  s.ids=['shield']
+  s.sweets=[]
+  spawn(s.pet.x,335,0)
+  advance(.01)
+  const frame=()=>{draw();return canvas.toDataURL()}
+  const before=frame()
+  s.t+=.15
+  return [before!==frame(),s.life,s.used.length,s.shots.length,s.sweets.length]
+ })
+ assert.deepEqual(result,[true,3,0,0,1])
+})
+
+test('combat keys never accept a card or leak into resumed play',async()=>{
+ await p.evaluate(()=>toggle(1))
+ await p.keyboard.down('Space')
+ await p.keyboard.down('ArrowRight')
+ const clock=await p.evaluate(()=>{draft();return s.t})
+ await p.keyboard.up('Space')
+ await p.keyboard.up('ArrowRight')
+ for(const key of ['Space','ArrowLeft','Tab','Space','Enter','Escape','x'])await p.keyboard.press(key)
+ assert.deepEqual(await p.evaluate(()=>[state,s.t,s.ids.length]),['draft',clock,0])
+ await p.locator('.card').last().click()
+ assert.deepEqual(await p.evaluate(()=>[state,s.ids.length,held.size,triggers.size]),['play',1,0,0])
 })
 
 test('Juicer pierces exactly two distinct enemies without double hitting armor',async()=>{

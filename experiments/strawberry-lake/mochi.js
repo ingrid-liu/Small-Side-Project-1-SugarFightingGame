@@ -6,7 +6,7 @@ const Mochi = (() => {
   return {x:playerX+side*78,side,face:-side,running:false,time:0,wag:0,cheer:0,cooldown:0}
  }
 
- function step(p,dt,playerX,sweets,boss){
+ function step(p,dt,playerX){
   // Switch sides only near a boundary, leaving space for Taro's feet.
   if(playerX<120)p.side=1
   if(playerX>680)p.side=-1
@@ -19,6 +19,8 @@ const Mochi = (() => {
   p.wag+=dt*(p.cheer?34:p.running?24:11)
   if(!p.cheer)p.face=p.running?Math.sign(gap):-p.side
   p.cooldown-=dt
+ }
+ function assist(p,sweets,boss){
   if(p.cooldown>0)return null
 
   const y=feet-28
@@ -117,6 +119,6 @@ const Mochi = (() => {
   if(happy)stamp(8,14,['kppk','kffk','.kk.'])
   g.restore()
  }
- return {create,step,draw}
+ return {create,step,assist,draw}
 })()
 if(typeof module!=='undefined')module.exports=Mochi

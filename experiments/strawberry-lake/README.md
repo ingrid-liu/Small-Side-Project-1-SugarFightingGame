@@ -3,12 +3,11 @@
 Run `node build.cjs` here and open Strawberry-Lake.html offline. The builder
 inlines the sprite sheet, village and sweets. No external dependencies.
 
-Move with arrows, A/D, on-screen buttons or dragging. Tap Space, Fire or
-the playfield for one shot; hold to repeat. Dragging also fires. Auto toggles
-hands-free fire and remembers the choice when browser storage is available.
+Move with Left and Right. Tap Space for one shot or hold it to repeat.
+All stages require a keyboard. Old auto-fire preferences are ignored.
 Pass close to two sweets, then press X or Chain to launch a chain shot.
 Regular shots have a 320 ms cooldown. Protein Shake increases the rate by
-30% in either mode. Juicer lets each normal shot strike two different targets,
+30%. Juicer lets each normal shot strike two different targets,
 including shots from Double Greens and Veggie Storm.
 Escape pauses or resumes. Start in the kitchen; skip the dissolve with Enter.
 After 40 seconds, track Shortcake and avoid the marked lanes. Defeat it
@@ -42,7 +41,10 @@ If browser storage is blocked, snapshots only survive in the open tab.
 
 Puppy Patrol can bring Mochi into the first stage as a Purple pick. Mochi
 automatically joins from stage two onward, even on a direct stage start.
-There is only one companion. The dog follows Taro and fires gold shots.
+Mochi assists a regular shot at most once every two seconds, aiming at
+the closest eligible candy or the boss. Contact neither deals nor blocks
+damage. Fiber Shield shows three orbiting leaves but blocks only one hit.
+Drafting clears combat inputs. Space and Enter cannot confirm a card.
 Taro's gear layers follow each stride; the shield and extra heart vanish
 when consumed. These are visual cues, not changes to the hitbox.
 
