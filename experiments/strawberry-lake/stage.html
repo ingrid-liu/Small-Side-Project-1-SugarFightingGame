@@ -137,9 +137,11 @@ dialog output{font-size:14px;line-height:1.45}
 <label>Music <input id="musicLevel" type="range" min="0" max="100" value="22"><output id="musicValue"></output></label>
 <label>Effects <input id="effectsLevel" type="range" min="0" max="100" value="65"><output id="effectsValue"></output></label>
 <label class="comfort">Reduce flashes <input id="quiet" type="checkbox"></label>
+<label class="comfort">Auto-play after story <input id="autoStory" type="checkbox"></label>
 </dialog>
 <audio id="music" loop preload="none" src="AUDIO:bgm.wav"></audio>
 <audio id="coin" preload="none" src="AUDIO:get_coin.wav"></audio>
+<audio id="point" preload="none" src="AUDIO:point_get.flac"></audio>
 <audio id="loss" preload="none" src="AUDIO:game_over.wav"></audio>
 <dialog id="home" aria-labelledby="title">
 <header><strong id="title">Taro's Backpack</strong><button id="gifts" aria-pressed="true">Keepsakes</button><button id="closet" aria-pressed="false">Outfits</button><span id="count"></span><button id="close" aria-label="Close">&times;</button></header>
@@ -163,7 +165,7 @@ dialog output{font-size:14px;line-height:1.45}
 #mixer input{width:100%;accent-color:#ffd868}
 #mixer output{text-align:right}
 #mixer .comfort{grid-template-columns:1fr 22px}
-#quiet{height:20px}
+#mixer input[type=checkbox]{height:20px}
 body.quiet .card::after,body.quiet #chest::after{animation:none;display:none}
 @media(max-width:600px){
  #chain{min-width:80px}

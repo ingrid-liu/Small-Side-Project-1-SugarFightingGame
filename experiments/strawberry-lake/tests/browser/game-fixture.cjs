@@ -14,6 +14,10 @@ before(async()=>{
  execFileSync(process.execPath,[path.resolve(__dirname,'../../build.cjs'),file])
  browser=await chromium.launch({args:['--single-process','--disable-gpu']})
  p=await browser.newPage({viewport:{width:1200,height:800},reducedMotion:'no-preference'})
+ await p.context().setOffline(true)
+ p.on('request',request=>{
+  if(/^https?:/.test(request.url()))errors.push('External request: '+new URL(request.url()).origin)
+ })
  p.on('pageerror',e=>errors.push(e.message))
  await p.goto(pathToFileURL(file).href)
 })

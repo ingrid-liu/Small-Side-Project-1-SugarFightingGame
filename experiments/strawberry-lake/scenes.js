@@ -44,6 +44,30 @@ const Scenes = (() => {
     g.restore();
   }
 
+  function pullThread(g, count, progress) {
+    if (progress >= 1) return;
+    const end = (count - 1) * 36 + 12;
+    const tip = end - 24 * (1 - progress);
+    const y = 2 - 4 * progress;
+    const loose = 1 - progress;
+    g.save();
+    g.translate(tip, y);
+    g.scale(loose, loose);
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.bezierCurveTo(17, -35, 59, -9, 32, -8);
+    g.bezierCurveTo(15, -8, 41, -33, 78, -15);
+    for (const [color, width] of [["#55172a", 5], ["#ef355b", 3], ["#ffb5a8", 1]]) {
+      g.strokeStyle = color;
+      g.lineWidth = width;
+      g.stroke();
+    }
+    g.restore();
+    g.fillStyle = "#fff5c4";
+    g.fillRect(tip - 1, y - 5, 2, 10);
+    g.fillRect(tip - 4, y - 1, 8, 2);
+  }
+
   function stitches(g, count, progress) {
     const x = 400 - (stops.length - 1) * 18;
     g.save();
@@ -62,6 +86,7 @@ const Scenes = (() => {
         g.stroke();
       }
     }
+    pullThread(g, count, progress);
     g.restore();
   }
 
@@ -92,7 +117,8 @@ const Scenes = (() => {
     shade.addColorStop(1, "rgba(22,10,19,.93)");
     g.fillStyle = shade;
     g.fillRect(0, 303, 800, 147);
-    stitches(g, ending ? stops.length : stage, reduceMotion ? 1 : Math.min(1, t * 1.5));
+    const elapsed = ending ? Math.max(0, t - 1.2) : t;
+    stitches(g, ending ? stops.length : stage, reduceMotion ? 1 : Math.min(1, elapsed / 1.6));
     g.textAlign = "center";
     g.textBaseline = "alphabetic";
     g.fillStyle = "#ffe5ad";

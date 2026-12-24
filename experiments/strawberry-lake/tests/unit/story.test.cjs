@@ -1,6 +1,30 @@
 const test=require('node:test')
 const assert=require('node:assert/strict')
-const {outcome}=require('../../story.js')
+const {outcome,objective,rainOnGlass}=require('../../story.js')
+
+test('rain stays clipped to the study window and moves independently of the camera',()=>{
+ function render(t){
+  const points=[]
+  let clipped=false
+  rainOnGlass({
+   save(){},beginPath(){},restore(){clipped=false},
+   rect(x,y,w,h){assert.ok(x>500&&y+h<210&&x+w<800)},
+   clip(){clipped=true},stroke(){assert.ok(clipped)},
+   moveTo(x,y){points.push([x,y])},lineTo(){}
+  },t)
+  assert.equal(clipped,false)
+  return points
+ }
+ assert.notDeepEqual(render(0),render(.3))
+})
+
+test('pre-battle objectives distinguish knockouts from survival',()=>{
+ for(let n=1;n<=10;n++){
+  const survival=outcome(n,{t:60,life:1,boss:{hp:1}})==='won'
+  if(survival)assert.equal(objective(n),'Survive 60 seconds')
+  else assert.match(objective(n),/^Defeat [A-Z]/)
+ }
+})
 
 test('a lake clear needs a defeated boss and a living player',()=>{
  const run={t:59,life:1,boss:{hp:1}}

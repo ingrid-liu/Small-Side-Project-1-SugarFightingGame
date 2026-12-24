@@ -37,7 +37,42 @@ function homecoming(){
  }
 }
 
-// Sample the outgoing kitchen and incoming stage through the same coarse grid.
+function objective(stage){
+ return bosses[stage]?'Defeat '+bosses[stage]:'Survive 60 seconds'
+}
+function storyFrame(time,still){
+ Scenes.draw(g,journey,stage,time,'intro',still)
+ if(stage===2&&!still)rainOnGlass(g,time)
+ const goal=objective(stage)
+ const width=goal.length*10+28
+ const left=[3,10].includes(stage)?18:782-width
+ box(left,16,width,36,'#36152ce6')
+ label(goal,left+width/2,35,16,gold)
+}
+
+// Stay inside the upper right window pane throughout the camera move.
+function rainOnGlass(ctx,time){
+ ctx.save()
+ ctx.beginPath()
+ ctx.rect(513,51,280,151)
+ ctx.clip()
+ ctx.lineCap='round'
+ for(let i=0;i<42;i++){
+  const phase=(time*(.28+(i%7)*.12)+(i*97%127)/127)%1
+  const x=524+(i*73)%265-10*phase
+  const y=44+phase*171
+  ctx.globalAlpha=.36*Math.sin(phase*Math.PI)
+  ctx.lineWidth=i%4===0?1.7:.9
+  ctx.strokeStyle='#b8eaff'
+  ctx.beginPath()
+  ctx.moveTo(x,y)
+  ctx.lineTo(x+1,y-4-(i%5)*2)
+  ctx.stroke()
+ }
+ ctx.restore()
+}
+
+// Sample both scenes through the same coarse grid.
 let mosaic
 function pixelDissolve(progress,outgoing){
  const mix=progress*progress*(3-2*progress)
@@ -52,4 +87,4 @@ function pixelDissolve(progress,outgoing){
  g.drawImage(mosaic.canvas,0,0,cols,rows,0,0,800,450)
 }
 
-if(typeof module!=='undefined')module.exports={outcome}
+if(typeof module!=='undefined')module.exports={outcome,objective,rainOnGlass}

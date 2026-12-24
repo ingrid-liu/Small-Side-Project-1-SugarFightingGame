@@ -15,6 +15,21 @@ Updated 2026-12-23 · Phase 0, game vision and scope
 | Gameplay and audiovisual tests | In progress | First 60-second browser encounter ready for player feedback. |
 | Playable slice and release | In progress | Kitchen to Strawberry Lake and back playable. Validate difficulty with players. |
 
+## 2026-12-23 | Story pacing and sound mix
+
+Stage introductions now wait for Play by default, show the objective,
+and support optional five-second advance. A moving thread closes each
+stitch; the study has rain. Blur freezes the story and pauses combat.
+The original point_get.flac supplies short impact cues. The mixer ducks
+music outside combat, caps overlapping feedback and stops muted tails.
+The new Sound launch effect could not be saved and is not bundled.
+
+52 Node tests and 38 Chromium tests passed. Inspected the ten-stop
+storyboard, rain and thread. With HTTP(S) blocked the standalone build
+entered play, rendered eleven poses and decoded both the impact and
+backing track without an external request. Listening tests, music
+rights and native platform packaging are still outstanding.
+
 ## 2026-12-23 | Seven wearable rewards | Backpack and combat
 
 Stage 4 through 10 now grant four pairs of felt boots and three button

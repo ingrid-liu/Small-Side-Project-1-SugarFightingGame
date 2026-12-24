@@ -29,7 +29,10 @@ smaller fast chocolates and macarons with two layers. A charged chain
 breaks both layers at once. Select an unlocked stage in the Stages menu.
 Map opens the walking route. Use arrows to select unlocked stops, Enter
 to enter, or click a marker. Next after a clear walks to the next stop.
-Each location opens on a story frame. Reduced motion skips the dissolve.
+Each location opens on a story frame with its win condition. Select Play
+when ready. Settings can advance the story automatically after five seconds.
+Reduced motion overrides automatic playback and skips the dissolve.
+An inactive window stops story time and pauses live combat.
 Gummy Forest, Chocolate River, Ice Cream Mountain, Caramel Volcano, Cotton
 Candy Sky, Chocolate Factory and The Sugar King complete the route. Stages
 3, 5, 7 and 10 introduce a boss halfway through the minute. Defeat it
@@ -45,7 +48,13 @@ Reference framing: 800 x 450, 126 visible pixels from antlers to soles,
 feet at y=376. Keep this ratio when scaling the whole stage. The earlier
 12-second motion sheet is a close-up for checking joint animation.
 
-This browser experiment uses simplified hitboxes and generated tones. Ask
+The backing track fades down during story, map, card and results screens.
+Regular impacts use the first 120 ms of the original point clip with a
+30 ms fade. The effect bus limits overlapping voices to four and suppresses
+repeated identical cues within 65 ms. Existing tones support chain cues
+and browsers where FLAC decoding is unavailable.
+
+This browser experiment uses simplified hitboxes. Ask
 players whether they can spot the safe route and trigger a chain deliberately.
 
 ## Backpack
@@ -106,6 +115,8 @@ before integration. The offline game itself needs no npm packages.
   a player loss is a measured outcome, not a failed test).
 - Map and progression gates: `node --test tests/browser/journey.test.cjs`
 - Audio: `node --test tests/browser/audio.test.cjs`
+- Story clock: `node --test tests/browser/story-clock.test.cjs`
+- Mixer: `node --test tests/unit/mixer.test.cjs`
 - Tower only: `node --test tests/unit/tower.test.cjs`
 - Journey only: `node --test --test-name-pattern='complete all three' tests/browser/slice.test.cjs`
 - All rules: `node --test tests/unit/*.test.cjs`

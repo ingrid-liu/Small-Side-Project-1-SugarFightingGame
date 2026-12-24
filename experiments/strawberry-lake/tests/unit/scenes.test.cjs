@@ -4,7 +4,7 @@ const Scenes = require("../../scenes.js");
 
 function frame(stage, time, phase = "intro", reduced = false) {
   const sheet = { naturalWidth: 1600, naturalHeight: 2250, width: 320, height: 450 };
-  const result = { captions: [], dust: [], stitches: [] };
+  const result = { captions: [], dust: [], stitches: [], loops: [] };
   let depth = 0;
   const g = {
     save() { depth++; },
@@ -16,6 +16,7 @@ function frame(stage, time, phase = "intro", reduced = false) {
     transform(...args) { result.window = args; },
     arc(...args) { result.dust.push(args); },
     moveTo() {}, lineTo(x) { this.end = x; },
+    bezierCurveTo(...args) { result.loops.push(args); },
     stroke() { if (this.strokeStyle === "#fa4157") result.stitches.push(this.end); },
     fillText(text) { result.captions.push(text); },
     createLinearGradient() { return { addColorStop() {} }; },
@@ -69,7 +70,10 @@ test("one red stitch per stop with immediate completion in still mode", () => {
   for (let i = 1; i <= 10; i++) {
     assert.equal(frame(i, 0).stitches.length, i - 1);
     assert.equal(frame(i, 1).stitches.length, i);
-    assert.deepEqual(frame(i, 0, "intro", true).stitches, frame(i, 1).stitches);
+    assert.equal(frame(i, .6).loops.length, 2);
+    assert.equal(frame(i, 2).loops.length, 0);
+    assert.equal(frame(i, 0, "intro", true).loops.length, 0);
+    assert.deepEqual(frame(i, 0, "intro", true).stitches, frame(i, 2).stitches);
   }
 });
 

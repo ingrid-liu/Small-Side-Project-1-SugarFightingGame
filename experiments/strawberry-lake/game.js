@@ -10,6 +10,12 @@ let plate,poses,items,state='ready',s,audio,muted=false,last=0
 const held=new Set()
 const triggers=new Set()
 let stage=1,unlocked=false,musicBox=false,kitchen,sceneTime=0
+let dissolveFrom=0,away=false
+const autoStory=get('autoStory')
+try{autoStory.checked=localStorage.getItem('taro.autoStory')==='yes'}catch{}
+autoStory.onchange=()=>{
+ try{localStorage.setItem('taro.autoStory',autoStory.checked?'yes':'no')}catch{}
+}
 const levels=['','Strawberry Lake','Candy Waltz','Macaron Tower','Gummy Forest',
  'Chocolate River','Ice Cream Mountain','Caramel Volcano','Cotton Candy Sky',
  'Chocolate Factory','The Sugar King']
@@ -51,18 +57,40 @@ function cut(im,x,y,w,h){
  return a.canvas
 }
 const mix={music:22,effects:65}
-let audioStarted=false
+const fadeMusic=musicFader(get('music'))
+let audioStarted=false,effects,pointBuffer
+function startAudio(){
+ audioStarted=true
+ if(!audio&&window.AudioContext){
+  try{audio=new AudioContext()}catch{return}
+  effects=effectBus(audio)
+  effects.level(muted||away||document.hidden?0:mix.effects/100)
+  const bytes=atob(get('point').src.split(',')[1])
+  audio.decodeAudioData(Uint8Array.from(bytes,c=>c.charCodeAt(0)).buffer)
+   .then(buffer=>{pointBuffer=buffer}).catch(()=>{})
+ }
+ audio?.resume().catch(()=>{})
+}
 function syncAudio(){
  const music=get('music')
- music.volume=muted?0:mix.music/100
- for(const id of ['coin','loss'])get(id).volume=muted?0:mix.effects/100
- if(!audioStarted||!music.volume||document.hidden||state==='pause')music.pause()
+ const silent=muted||away||document.hidden
+ const stopped=state==='pause'||silent
+ const duck={draft:.38,intro:.58,map:.68,lost:.25,won:.55}[state]??1
+ const target=silent?0:mix.music/100*duck
+ fadeMusic(target,stopped)
+ effects?.level(stopped?0:mix.effects/100)
+ for(const id of ['coin','loss']){
+  const clip=get(id)
+  clip.volume=silent?0:mix.effects/100
+  if(stopped||!clip.volume)clip.pause()
+ }
+ if(!audioStarted||!target||stopped)music.pause()
  else if(music.paused)music.play().catch(()=>{})
  get('sound').ariaLabel=get('sound').title=muted?'Unmute':'Mute'
  get('waves').setAttribute('d',muted?'M16 9l6 6m0-6-6 6':'M15 9q3 3 0 6M18 5q7 7 0 14')
 }
 function soundEffect(id){
- if(muted||!mix.effects)return
+ if(muted||away||document.hidden||!mix.effects)return
  const clip=get(id)
  clip.currentTime=0
  clip.play().catch(()=>{})
@@ -83,15 +111,14 @@ for(const channel of Object.keys(mix)){
 }
 try{muted=localStorage.getItem('taro.muted')==='yes'}catch{}
 syncAudio()
-document.addEventListener('visibilitychange',syncAudio)
 get('mix').onclick=()=>get('mixer').showModal()
 get('closeMix').onclick=()=>get('mixer').close()
 get('effectsLevel').onchange=()=>soundEffect('coin')
 function tone(freq,length=.09){
- if(muted||!audio||!mix.effects)return
+ if(!effects?.allow(freq))return
  const osc=audio.createOscillator(),gain=audio.createGain()
- osc.type='triangle';osc.frequency.value=freq;osc.connect(gain).connect(audio.destination)
- gain.gain.setValueAtTime(.09*mix.effects/100,audio.currentTime)
+ osc.type='triangle';osc.frequency.value=freq;effects.connect(osc,gain)
+ gain.gain.setValueAtTime(.09,audio.currentTime)
  gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+length)
  osc.start();osc.stop(audio.currentTime+length)
 }
@@ -121,6 +148,7 @@ function spawn(x,y,kind){
 }
 const {room,clearedStages,outfit}=initBackpack()
 function status(next){
+ if(next==='enter')dissolveFrom=sceneTime
  sceneTime=0
  state=next;held.clear()
  syncAudio()
@@ -183,12 +211,17 @@ function travel(from,to){
  status('map')
 }
 function visit(n){
+ startAudio()
  stage=n
  checkpoint=[...entries[n]]
  reset()
  status('intro')
 }
-get('map').onclick=()=>travel(state==='ready'?highest:stage,state==='ready'?highest:stage)
+get('map').onclick=()=>{
+ startAudio()
+ const from=state==='ready'?highest:stage
+ travel(from,from)
+}
 get('other').onchange=e=>{
  if(!e.target.value)return
  e.target.blur()
@@ -196,9 +229,7 @@ get('other').onchange=e=>{
 }
 function toggle(destination=0){
  if(!plate)return
- audioStarted=true
- if(!audio&&window.AudioContext)audio=new AudioContext()
- audio?.resume()
+ startAudio()
  if(!destination&&state==='ready'&&unlocked)return visit(highest)
  if(!destination&&state==='won'&&stage<finalStage)return travel(stage,stage+1)
  if(!destination&&state==='map'){
@@ -207,8 +238,8 @@ function toggle(destination=0){
  }
  if(!destination&&state==='intro')return status(reduced()?'play':'enter')
  if(state==='ready'&&!destination&&!reduced()){
-  tone(660,.35)
-  return status('enter')
+  status('enter')
+  return tone(660,.35)
  }
  if(destination){
   stage=destination
@@ -264,7 +295,9 @@ function hit(m,n){
   s.rush=5
   s.shot=min(s.shot,Gear.cooldown(s.ids,s.rush))
  }
- m.dead=true;s.score+=100*n;tone(430*1.26**n)
+ m.dead=true;s.score+=100*n
+ if(n===1&&pointBuffer)effects.hit(pointBuffer)
+ else tone(430*1.26**n)
  burst(m.x,m.y,n===1?'+100':n+'x CHAIN',n===1?'white':gold)
  if(n>1)s.best=max(s.best,n)
 }
@@ -314,7 +347,8 @@ function advance(dt){
    if(s.boss&&s.encounter.hit(s.boss,b)){
     b.dead=true
     s.score+=b.chain?300:100
-    tone(b.chain?990:530)
+    if(!b.chain&&pointBuffer)effects.hit(pointBuffer)
+    else tone(b.chain?990:530)
     burst(b.x,b.y,b.chain?'Triple!':'+100',gold)
    }
    continue
@@ -380,10 +414,15 @@ function sweet(m){
 }
 function draw(){
  if(state==='ready'||state==='intro'){
-  Scenes.draw(g,journey,stage,sceneTime,'intro',reduced())
+  if(state==='ready'&&unlocked)Scenes.draw(g,journey,1,sceneTime,'intro',reduced())
+  else storyFrame(sceneTime,reduced())
   if(state==='ready'){
    box(18,16,189,36,ink)
    label('SUGAR FIGHTING',112,35,19,gold)
+   if(unlocked){
+    box(542,16,240,36,ink)
+    label(String(highest).padStart(2,'0')+'  '+levels[highest],662,35,15,gold)
+   }
   }
   return
  }
@@ -509,14 +548,18 @@ function draw(){
  get('chain').disabled=s.power<100||state!=='play'
 }
 function loop(now){
- let dt=min(.1,(now-last)/1000);last=now
+ let dt=max(0,min(.1,(now-last)/1000));last=now
+ if(away||document.hidden){requestAnimationFrame(loop);return}
  sceneTime+=dt
- if(state==='map')Route.step(route,dt)
- if(state==='intro'&&sceneTime>=3&&!reduced())status('enter')
- if(state==='enter'&&sceneTime>=1.2){status('play');tone(880,.3);dt=0}
+ if(state==='map'){
+  if(reduced())Route.skip(route)
+  else Route.step(route,dt)
+ }
+ if(state==='intro'&&sceneTime>=5&&autoStory.checked&&!reduced())status('enter')
+ if(state==='enter'&&(reduced()||sceneTime>=1.2)){status('play');tone(880,.3);dt=0}
  while(state==='play'&&dt>0){advance(min(dt,1/120));dt-=1/120}
  draw()
- if(state==='enter')pixelDissolve(sceneTime/1.2,()=>Scenes.draw(g,journey,stage,sceneTime+3,'intro',false))
+ if(state==='enter')pixelDissolve(sceneTime/1.2,()=>storyFrame(dissolveFrom+sceneTime,false))
  requestAnimationFrame(loop)
 }
 get('start').onclick=()=>toggle()
@@ -545,7 +588,14 @@ window.onkeyup=e=>{
  if(e.code==='Space')releaseFire('key')
  held.delete(keys[e.code])
 }
-window.onblur=()=>{if(state==='play'||state==='enter')status('pause')}
+function focusChanged(){
+ away=document.hidden||!document.hasFocus()
+ if(away&&state==='play'){status('pause');draw()}
+ else syncAudio()
+ last=performance.now()
+}
+window.onblur=window.onfocus=focusChanged
+document.addEventListener('visibilitychange',focusChanged)
 canvas.onclick=e=>{
  if(state==='map'){
   const rect=canvas.getBoundingClientRect()
