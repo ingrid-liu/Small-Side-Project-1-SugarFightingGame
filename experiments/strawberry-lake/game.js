@@ -392,7 +392,7 @@ function advance(dt){
  const speed=Gear.speed(s.ids,s.rush)
  const walk=Number(held.has('right'))-Number(held.has('left'))
  const dx=walk*speed*dt
- const prev=s.x;s.x=max(62,min(738,s.x+dx))
+ const prev=s.x;s.x=max(Waves.left,min(Waves.right,s.x+dx))
  s.moving=abs(s.x-prev)>.01
  if(s.moving){s.face=Math.sign(dx);s.dist+=abs(s.x-prev)}
  if(s.pet)Mochi.step(s.pet,dt,s.x)
@@ -474,7 +474,7 @@ function advance(dt){
  for(const m of s.sweets){
   if(m.dead||m.passed||m.y<269)continue
   const gap=abs(m.x-s.x)
-  if(gap<(m.gap||45)&&m.y<370){
+  if(gap<(m.gap||Waves.gap)&&m.y<370){
    m.dead=true
    if(s.practice)burst(m.x,237,hud.close,pink)
    else if(s.safe<=0)takeHit()
@@ -567,6 +567,10 @@ function draw(){
  if(stage===3)Tower.background(g)
  const steady=quiet.checked||reduced()
  if(s.practice)Practice.lanes()
+ const warning=s.boss?.lanes.length?Waves.warning(s.boss.lanes):null
+ if(warning)for(const {start,end} of warning.bands){
+  box(start,168,end-start,212,'#ff164929')
+ }
  if(s.boss)s.encounter.draw(g,steady&&s.boss.flash?{...s.boss,flash:0}:s.boss,reduced())
  const x=round(s.x)
  if(s.rush>0&&s.moving){
@@ -654,7 +658,7 @@ function draw(){
   label('+'+toast.points,739,72,18)
  }
  if(s.practice)return Practice.hud()
- if(s.boss)dangerLanes(s.boss,stage===1)
+ if(warning)dangerLanes(s.boss,warning)
  encounterHud()
  box(15,14,174,39)
  for(let i=0;i<maxLife();i++)label('♥',31+20*i,34,19,i<s.life?pink:'#83566d')

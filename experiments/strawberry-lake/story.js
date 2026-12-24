@@ -137,15 +137,29 @@ function countdown(stage,time){
  const left=Math.ceil(bossArrival[stage]-time)
  return left>0&&left<=5?left:0
 }
-function dangerLanes(b,lake){
- const fill=1-(b.next-b.time)/b.warning
- for(const lane of b.lanes){
-  const x=lake?lane:lane.x
-  box(x-15,201,30,32)
+function dangerLanes(b,{centers,bands,opening}){
+ const fill=Math.max(0,Math.min(1,1-(b.next-b.time)/b.warning))
+ for(const {start,end} of bands){
+  box(start,380,end-start,12)
+  box(start+2,382,end-start-4,8,'#b52349')
+  for(let x=start+4;x<end-9;x+=12){
+   box(x,386,5,3,pink)
+   box(x+3,383,5,3,pink)
+  }
+ }
+ for(const x of centers){
+  box(x-12,201,24,32)
+  box(x-15,204,30,26)
   box(x-3,205,6,14,gold)
   box(x-3,223,6,6,gold)
-  box(x-24,381,48,9)
-  box(x-22,383,Math.round(44*Math.max(0,Math.min(1,fill))),5,gold)
+  box(x-24,380,48,12)
+  box(x-22,383,Math.round(44*fill),5,gold)
+ }
+ if(opening){
+  const x=opening.x
+  for(let i=0;i<5;i++)box(x-17+i*3,375+i*3,34-i*6,8)
+  for(let i=0;i<4;i++)box(x-13+i*3,378+i*3,26-i*6,3,'#74ffcf')
+  box(x-9,378,18,2,'white')
  }
 }
 function encounterHud(){

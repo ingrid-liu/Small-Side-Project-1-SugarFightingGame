@@ -88,7 +88,7 @@ test('half-health King honors pending lanes then increases speed and density',()
  assert.ok(drops.length>pending.length)
 })
 
-test('animated sprite and warning pixels stay in the playfield, clear of HUD',()=>{
+test('animated boss sprites stay in the playfield, clear of HUD',()=>{
  function render(b){
   const pixels=[]
   let x=0,y=0,scale=1,depth=0

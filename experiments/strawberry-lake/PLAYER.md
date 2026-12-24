@@ -37,6 +37,9 @@ choose an unlocked stop and **Enter** to visit it.
 
 Keep at least one heart. Survive for 60 seconds on survival stages.
 On boss stages, defeat the boss **before** the minute runs out.
+Striped bars underfoot mark the incoming volley. Gold meters fill until
+launch. The mint arrow marks its widest opening, not a shield: watch for
+sweets still falling from the previous wave.
 
 | Stage | Goal |
 | --- | --- |

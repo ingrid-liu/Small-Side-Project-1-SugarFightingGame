@@ -15,6 +15,10 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | Readable boss volleys
+
+All five fights share the 45 px collision radius with their warning bands. Merge overlaps and mark the widest playable opening in this volley only. No attack timing or damage changes. Checked 100 volleys, including rage. All 191 suite cases passed, followed by five encounter cases including a new 44.99 vs 45 px boundary check. Web and offline campaigns, restart, recap and Mac bundle checks passed. Native launch remains unverified.
+
 ## 2026-12-23 | Fixed story cameras and local expressions
 
 All ten journey stops and Home Again hold their framing. Taro blinks or smiles using local yarn details. The lake victory reuses the isolated kitchen doll. Reduced motion keeps stills. Inspected all eleven expression pairs and the study framing. 188 tests passed; return crop checks also passed separately. Both web and offline campaigns passed through restart and recap. Mac bundle verified, native launch outstanding.

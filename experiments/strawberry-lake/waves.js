@@ -1,5 +1,25 @@
 'use strict'
 const Waves=(()=>{
+ const gap=45,left=62,right=738
+ // Merge overlapping danger zones before looking for room between them.
+ function warning(lanes){
+  const centers=lanes.map(l=>typeof l==='number'?l:l.x).sort((a,b)=>a-b)
+  const bands=[]
+  for(const x of centers){
+   const last=bands.at(-1)
+   if(last&&x-gap<=last.end)last.end=x+gap
+   else bands.push({start:x-gap,end:x+gap})
+  }
+  let edge=left,opening=null
+  for(const {start,end} of [...bands,{start:right,end:right}]){
+   const width=Math.min(start,right)-edge
+   if(centers.length&&width>=36&&width>(opening?.width||0)){
+    opening={x:Math.round(edge+width/2),width}
+   }
+   edge=Math.max(edge,end)
+  }
+  return {centers,bands,opening}
+ }
  // Leave the final approach predictable even in the factory.
  function move(m,stage,now,dt){
   const age=now-m.born
@@ -45,6 +65,6 @@ const Waves=(()=>{
   }
   g.restore()
  }
- return {move,crystal}
+ return {move,crystal,warning,gap,left,right}
 })()
 if(typeof module!=='undefined')module.exports=Waves

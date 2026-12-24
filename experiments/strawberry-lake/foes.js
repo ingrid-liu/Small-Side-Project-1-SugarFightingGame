@@ -205,9 +205,6 @@ const Foes = (() => {
   }
 
   g.save()
-  for(const {x} of b.lanes){
-   r(x-24,168,48,204,'#ff164932')
-  }
   g.translate(b.x,b.y)
   g.scale(4,4)
   switch(b.stage){

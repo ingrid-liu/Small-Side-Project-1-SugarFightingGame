@@ -34,9 +34,6 @@ const Shortcake = (() => {
   function rect(x,y,w,h,color){
    g.fillStyle=color;g.fillRect(x,y,w,h)
   }
-  for(const x of b.lanes){
-   rect(x-18,159,36,208,'#ff255326')
-  }
   g.save()
   g.translate(b.x,b.y)
   g.scale(4,4)
