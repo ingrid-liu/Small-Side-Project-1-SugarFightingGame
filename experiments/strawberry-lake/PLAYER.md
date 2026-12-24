@@ -19,6 +19,7 @@ place and play in one tab so you can find your progress again.
   for a tight group of twelve. A charged hit breaks all armor layers.
   When a dotted line connects sweets, the number beside X estimates the
   chain if you fire now. Moving targets and new shots can change the result.
+  Berry Parry shows its double-score bonus instead of the count.
   A gold segment on the boss health bar and **BOSS -3 HP** (or the
   predicted amount) signal a direct hit. A bracket around just one sweet
   means it will intercept the shot without starting a chain.
@@ -75,8 +76,8 @@ blocks one shot. Break a lane, pierce it with Juicer or line up a Chain.
 The guards scatter after the volley and never fall on Taro.
 
 In Chocolate Factory and The Sugar King, a Cherry Cannon stops to aim.
-The dotted gold arc locks onto your position for one second. The shot
-cannot track you after that. Step away from the marked spot, destroy
+The dotted gold arc locks your position immediately. The cannon fires
+one second later without tracking you. Step away from the marked spot, destroy
 the cherry before it fires, or pop its striped shot with a regular
 attack or Chain. Deep Freeze stops the countdown and the shot.
 
@@ -96,10 +97,11 @@ mid-walk with the arrows or click another unlocked stop. **Enter** while
 walking skips to the selected stop without starting the stage.
 
 Keep at least one heart. Survive for 60 seconds on survival stages.
-On boss stages, defeat the boss **before** the minute runs out.
+On boss stages, defeat the boss by the end of the minute.
 Striped bars underfoot mark the incoming volley. Gold meters fill until
-launch. The mint arrow marks its widest opening, not a shield: watch for
-sweets still falling from the previous wave.
+launch. The mint arrow marks the widest opening, or the reachable gap
+between the Queen's aimed pairs. Watch for sweets still falling from
+the previous wave.
 
 | Stage | Goal |
 | --- | --- |
@@ -163,6 +165,8 @@ Open **Settings > Playtest report** while paused or on the result screen.
 Choose a difficulty rating if you like, then use **Copy report**. If copying
 is blocked, copy the selected text manually. Nothing is sent automatically.
 The report describes only this attempt, not your save code or device.
+First-event times use seconds of combat, excluding pauses and card picks.
+A dash means the event has not happened in this attempt.
 On the title screen and recap, it identifies the build without run details.
 
 ## Mastery

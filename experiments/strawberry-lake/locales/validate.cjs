@@ -101,6 +101,7 @@ function validate(catalog){
  section('report','title copy copied manual local rating skip easy fair hard ready pause won lost timeout recap normal double volley chocolate bolt vent lightning press crown',{
   build:['id'],stage:['name','number','result'],run:['life','score','time'],
   boss:['hp','max','name','time'],shots:['charged','shots'],chain:['best','grazes'],
+  first:['graze','ready'],timing:['launch','triple'],
   kit:['cards'],used:['cards'],cause:['source']
  })
  section('ui',`

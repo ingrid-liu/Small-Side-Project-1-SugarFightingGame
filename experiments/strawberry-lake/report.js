@@ -25,6 +25,9 @@ function initReport(){
     line('chain',{best:s.best,grazes:s.grazes}),
     line('kit',{cards:cards(s.ids)||collection.none}))
    if(s.used.length)lines.push(line('used',{cards:cards(s.used)}))
+   const time=value=>value==null?'-':value.toFixed(1)+'s'
+   lines.push(line('first',{graze:time(s.first.graze),ready:time(s.first.ready)}),
+    line('timing',{launch:time(s.first.launch),triple:time(s.first.triple)}))
   }else lines.push(labels[state])
   if(rating.value!=='skip')lines.push(labels.rating+': '+labels[rating.value])
   text.value=lines.join('\n')

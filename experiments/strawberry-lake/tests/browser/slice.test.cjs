@@ -39,7 +39,9 @@ test('complete all three stages with keyboard controls, carry gear and reopen th
    if(!triggers.size)pressFire('key')
    if(s.power===100)special()
    if(i%12===0){
-    const target=s.boss?s.boss.x+34:400
+    // React to the mint arrow after 300 ms, without reading future drops.
+    const locked=s.boss?.lockedX!=null&&s.boss.next-s.boss.time<s.boss.warning-.3
+    const target=locked?Waves.escapeX(s.boss,Waves.warning(s.boss.lanes)):s.boss?s.boss.x+34:400
     const threats=s.sweets.filter(m=>!m.passed&&m.y>180&&m.y<332)
     let best=Infinity,aim=s.x
     for(let x=65;x<=735;x+=10){

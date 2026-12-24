@@ -1,0 +1,44 @@
+# Sugar Journey | Private playtest review
+
+Build `87f0d331f91d` | 2026-12-24 | [Player guide](../experiments/strawberry-lake/PLAYER.md)
+
+## What to verify
+
+| Question | Evidence | Still needed |
+| --- | --- | --- |
+| Can a player finish? | [Two scripted routes](../experiments/strawberry-lake/tests/browser/campaign.test.cjs) clear ten stages and earn all 30 stars across attempts. | Unaided player runs and replay intent. |
+| Can a player read a new attack? | [Queen checks](../experiments/strawberry-lake/tests/browser/encounters.test.cjs) compare staying put with following the mint arrow. | Ask players what they thought the brackets meant. |
+| Are saves portable? | [Transfer checks](../experiments/strawberry-lake/tests/browser/transfer.test.cjs) cover manual copy, replacement and recovery. | Move a real save between Windows and Mac. Never share the code as feedback. |
+| Does the game sound right? | [Sound Lab](../experiments/strawberry-lake/README.md) and mixer tests cover cue selection and controls. | Listen for fatigue, loop seams and warning audibility with the owner. |
+| Is distribution ready? | [Platform roadmap](platform-roadmap.md) separates local preview tests from shipping. | Verify the current build on clean machines, review [asset permissions](../experiments/strawberry-lake/ASSETS.md), sign and notarize native packages, and obtain release approval before hosting. |
+
+## Five-player Chain check
+
+Invite five adult casual players to try Strawberry Lake twice. Use one build
+and a fresh profile for each person. Do not coach on attempt one. Record
+whether they choose to retry before requesting a second attempt. Keep sound
+and motion settings comfortable. The campaign varies waves and cards, so this
+is an observation session, not a controlled comparison of reaction times.
+
+At the end of each attempt, ask for **Settings > Playtest report** before
+restarting. The first-event times are seconds of active play. A dash means
+not observed. First launch and first three-hit Chain may refer to different
+shots. A full meter does not prove the player noticed it.
+
+Ask: "What made you fire then?" and "What would you do differently next
+time?" Count a deliberate Chain only when the player reports choosing the
+moment and the report shows a Chain of at least three. The design target is
+three of five players by attempt two. Report the count, not a population
+estimate. No participant results have been recorded here.
+
+| Anonymous seat | Attempt 1: first graze / full / launch / 3x | Retried unprompted? | Attempt 2: same four times | Best Chain | Timing explanation |
+| --- | --- | --- | --- | --- | --- |
+| A | | | | | |
+| B | | | | | |
+| C | | | | | |
+| D | | | | | |
+| E | | | | | |
+
+If players fill the meter but never launch, revisit the ready cue. If they
+launch but do not connect, review target spacing and the prediction line.
+If the result is unclear, observe more rounds before adjusting difficulty.

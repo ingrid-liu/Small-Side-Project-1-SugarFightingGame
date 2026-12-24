@@ -37,6 +37,26 @@ test('Queen lock freezes with enemy time and clears on release without tracking 
  assert.deepEqual(result.slice(4),[[150,226,388,464],'',[116,255,207,255]])
 })
 
+test('standing on the marked lane costs a heart; following the arrow avoids the pair',async()=>{
+ const rows=await page().evaluate(()=>[false,true].map(move=>{
+  visit(3)
+  toggle(3)
+  s.t=30
+  s.sweets=[]
+  s.x=240
+  advance(0)
+  for(let i=0;i<4;i++)Foes.hit(s.boss,{...s.boss,chain:true})
+  const b=s.boss
+  for(let i=0;i<420;i++){
+   if(move&&b.lockedX!=null&&b.time>=1.35&&s.x<Waves.escapeX(b,Waves.warning(b.lanes)))held.add('right')
+   else held.clear()
+   advance(1/120)
+  }
+  return [s.life,s.damage]
+ }))
+ assert.deepEqual(rows,[[2,1],[3,0]])
+})
+
 test('the edge of a boss warning is the first safe position',async()=>{
  const result=await page().evaluate(()=>{
   return [1,3,5,7,10].map(n=>{

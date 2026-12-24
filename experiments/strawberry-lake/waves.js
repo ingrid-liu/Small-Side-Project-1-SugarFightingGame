@@ -24,6 +24,10 @@ const Waves=(()=>{
   }
   return {centers,bands,opening}
  }
+ function escapeX(b,{centers,opening}){
+  // Aimed pairs leave a reachable gap, even if a wider one lies farther away.
+  return b.lockedX==null?opening?.x:(centers[1]+centers[2])/2
+ }
  // Lock to the player's position once, then use enemy time so Deep Freeze
  // suspends both the warning meter and impact.
  function strike(run,stage){
@@ -199,6 +203,6 @@ const Waves=(()=>{
   }
   return locked
  }
- return {candy,formation,tick,move,boltX,crystal,warning,strike,resolveStrike,gap,left,right}
+ return {candy,formation,tick,move,boltX,crystal,warning,escapeX,strike,resolveStrike,gap,left,right}
 })()
 if(typeof module!=='undefined')module.exports=Waves

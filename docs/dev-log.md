@@ -15,6 +15,12 @@ Updated 2026-12-24 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-24 | Private review build 87f0d331f91d
+
+- Reproduced the failed three-stage replay at 38.175 seconds: the script stayed on the locked Queen lane with one heart. Keep the encounter unchanged and react to the displayed gap after 300 ms. A separate control checks that standing still costs a heart.
+- Added attempt-local first-event times to the optional report and a [five-player observation sheet](playtest-review.md). Updated current entry points and identified historical rules.
+- All 362 local checks passed. Local desktop verification covered offline, loopback and split builds, ten stages, restart, recap and Mac bundle integrity. GitHub Windows succeeded on b777dfb; the Mac job was cancelled without a runner, not a pass. Native launch, human observation and public release clearance remain open.
+
 ## 2026-12-24 | Macaron Queen: cracked shell and aimed pairs
 
 - At 12 HP or below, keep the Queen's current warning, then alternate aimed and standard volleys at the original cadence. Brackets mark the captured position; the mint arrow identifies the reachable gap between pairs.

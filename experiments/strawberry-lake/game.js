@@ -261,7 +261,7 @@ function saveProgress(){
 }
 function reset(kit=checkpoint){
  s={ids:[...kit],used:[],xp:0,picked:false,parry:false,rush:0,world:0,ice:0,spawned:0,
-    volleys:0,charges:0,grazes:0,
+    volleys:0,charges:0,grazes:0,first:{},
     x:458,t:0,life:3,damage:0,score:0,power:0,streak:0,lastKill:0,best:0,dist:0,face:1,moving:false,
     shot:0,queued:false,flash:0,safe:0,wave:0,next:1.45,rain:6,shots:[],fx:[],links:[],sweets:[],applied:new Set()}
  refreshKit()
@@ -540,11 +540,15 @@ function releaseFire(source){
 function charge(amount){
  if(s.power===100)return
  s.power=min(100,s.power+amount)
- if(s.power===100)soundEffect('charge')
+ if(s.power===100){
+  s.first.ready??=s.t
+  soundEffect('charge')
+ }
 }
 function special(){
  if(state!=='play'||s.power<100)return
  s.charges++
+ s.first.launch??=s.t
  s.fired=true
  s.power=0;s.streak=0;s.flash=.18;soundEffect('launch')
  s.shots.push({...Chain.launch(s.x),parry:s.parry,stitch:s.ids.includes('stitch'),thread:Chain.threaded(s)})
@@ -581,11 +585,13 @@ function resolveLink(link){
  if(link.done)return
  link.done=true
  link.chain.points+=hit(link.to,link.n,link.parry)
+ if(link.n===3)s.first.triple??=s.t
  const thread=!!link.chain.thread&&link.n>=3
  s.chainToast={points:link.chain.points,n:link.n,parry:link.parry,thread,until:s.t+(thread?1.6:1.1)}
 }
 function graze(x,amount=35){
  s.grazes++
+ s.first.graze??=s.t
  s.xp++
  if(!s.practice&&(!s.rehearsal||s.rushRun))s.threadUntil=s.t+Chain.threadSeconds
  const prime=!s.parry&&s.ids.includes('parry')

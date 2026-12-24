@@ -46,6 +46,32 @@ test('an offline report includes only the frozen attempt and survives clipboard 
  await p.click('#closeMix')
  assert.deepEqual(await p.evaluate(()=>[state,JSON.stringify(s)]),['pause',before])
 })
+test('first events use combat time, preserve zero and restart with the attempt',async()=>{
+ const p=page()
+ await p.evaluate(()=>{
+  toggle(2)
+  s.sweets=[]
+  charge(100)
+  s.t=2
+  graze(s.x)
+  s.t=3
+  for(const x of [s.x,s.x+80,s.x+160])spawn(x,230,1)
+  special()
+  for(let i=0;i<60;i++)advance(1/120)
+  graze(s.x)
+  charge(100)
+  special()
+  status('pause')
+ })
+ const text=await open(p)
+ assert.match(text,/First graze: 2.0s.*First full meter: 0.0s/)
+ assert.match(text,/First launch: 3.0s.*First 3x: 3.2s/)
+ await p.click('#closeReport')
+ await p.click('#closeMix')
+ await p.evaluate(()=>{status('lost');toggle();status('pause')})
+ assert.match(await open(p),/First graze: -.*First full meter: -\nFirst launch: -.*First 3x: -/)
+})
+
 test('title and recap exclude stale attempts; copying is explicit',async()=>{
  const p=page()
  await p.evaluate(()=>{

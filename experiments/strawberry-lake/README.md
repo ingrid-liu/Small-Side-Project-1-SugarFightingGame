@@ -137,7 +137,8 @@ marker to revisit a stop.
 
 ## Backpack
 
-Keepsakes records the first three rewards. Outfits unlocks one item per
+Keepsakes records the first three rewards, Twin Scarves at 15 stars and
+the Opal Star at 30. Outfits unlocks one item per
 clear from stage four onward. Select boots and a button independently,
 or select an equipped item again to remove it. Cosmetics never alter
 combat stats. See the [reward table](../../docs/toy-room.md).
@@ -145,7 +146,7 @@ combat stats. See the [reward table](../../docs/toy-room.md).
 ## Gear draft
 
 Open Field Guide before a run or while paused to inspect the eighteen cards.
-Enemies shows nine in-game portraits and counters. While paused it selects
+Enemies shows ten in-game portraits and counters. While paused it selects
 the newest special threat type present, including split offspring and bolts.
 Juicer unlocks at 2, Double Greens at 4, Freeze at 5 and Veggie Storm at 6.
 Candy Magnet widens grazes; Leaf Battery fills the meter; Berry Heart grants
@@ -218,7 +219,8 @@ and checks. The browser archive has no OS-specific launcher. See
 ### Windows and browser archive checks
 
 With Playwright available as below, run `node desktop/check.cjs dist` to
-package and play the offline and loopback campaigns on the current platform.
+package and play the offline archive, single-file HTTP and split static
+HTTP campaigns on the current platform.
 On Apple silicon, the Mac bundle is checked too. Run the separate
 `node desktop/verify.cjs dist --launch` check in a graphical session.
 The desktop-checks workflow runs both platforms on the test/platform-checks
@@ -272,7 +274,7 @@ node desktop/playtest.cjs Sugar-Web --split
 
 The export writes an index and content-addressed assets. It refuses to
 overwrite an existing directory. Keep the folder together and use HTTP;
-for offline sharing use the single-file archive instead. The test starts
+for offline testing use the single-file archive instead. The test starts
 a temporary loopback server, checks that no audio loads before interaction,
 plays the campaign, reopens muted and checks audio after unmuting.
 The reported title transfer includes cache effects on the second visit.
@@ -343,7 +345,8 @@ outside the checkout on macOS or Linux:
 deps=$(mktemp -d)
 npm install --prefix "$deps" playwright@1.62.1
 "$deps/node_modules/.bin/playwright" install chromium
-NODE_PATH="$deps/node_modules" node --test tests/browser/*.test.cjs
+export NODE_PATH="$deps/node_modules"
+node tests/run.cjs browser
 ```
 
 The browser suite builds a temporary standalone HTML file. It accelerates

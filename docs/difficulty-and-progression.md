@@ -2,6 +2,10 @@
 
 2026-12-22 · Design draft · [Game vision](00-game-vision.md) · [Dev log](dev-log.md)
 
+> This is the original design exploration. For implemented encounters,
+> see the [campaign guide](../experiments/strawberry-lake/PLAYER.md#campaign).
+> The current checkpoint and practice rules supersede the proposals here.
+
 ## One wave, two goals
 
 An adult taking a short break should be able to finish the opening stage by

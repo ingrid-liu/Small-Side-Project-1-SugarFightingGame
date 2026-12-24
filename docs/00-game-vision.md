@@ -2,6 +2,11 @@
 
 2026-12-23 · v0.9 · [Platform roadmap](platform-roadmap.md) · [Dev log](dev-log.md)
 
+> **Current rules:** See the [player guide](../experiments/strawberry-lake/PLAYER.md)
+> and [playtest review](playtest-review.md). The Phase 0 proposals below
+> preserve the original experiment. The playable campaign uses held Space,
+> variable waves, a percentage meter and up to 12 or 16 linked sweets.
+
 > The moment players should remember: "I barely dodged the candy shower, then set off a beautiful chain reaction with one shot."
 
 ## The game we want to make

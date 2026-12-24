@@ -20,6 +20,8 @@
     "stage": "Stage {number}: {name} | {result}",
     "run": "{time}s | HP {life} | Score {score}",
     "boss": "{name}: {hp}/{max} HP | {time}s left at arrival",
+    "first": "First graze: {graze} | First full meter: {ready}",
+    "timing": "First launch: {launch} | First 3x: {triple}",
     "shots": "Volleys {shots} | Charged shots {charged}",
     "chain": "Grazes {grazes} | Best Chain {best}",
     "kit": "Cards: {cards}",
