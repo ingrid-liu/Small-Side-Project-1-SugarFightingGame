@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ui.windowTitle}}</title>
+<style>
+*{box-sizing:border-box}body{background:#241529;color:#fff5e2;margin:0;min-height:100svh;display:grid;place-items:center;font:600 15px ui-monospace,monospace}
+main{width:min(100vw,1240px,calc((100svh - 75px)*16/9))}canvas{display:block;width:100%;aspect-ratio:16/9;image-rendering:pixelated;touch-action:none;cursor:pointer}
+footer{display:flex;align-items:center;gap:10px;padding:10px 6px}button{border:0;background:#4d3052;color:inherit;font:inherit;min-height:42px;min-width:44px;padding:0 12px;cursor:pointer;touch-action:none;user-select:none}
+button:hover,button:focus-visible,button[aria-pressed=true]{background:#853c61}#start{background:#ffd868;color:#371b31}#chain{margin-left:auto}#chain.ready{color:#331833;background:#baf47a}svg{width:20px;height:20px;vertical-align:middle}
+@media(max-width:600px){footer{gap:4px;padding:6px 1px}button{font-size:12px;min-width:32px;padding:0 7px}}
+@media(max-height:360px){main{width:min(100vw,calc((100svh - 56px)*16/9))}footer{padding:4px}}
+footer{flex-wrap:wrap}
+dialog{padding:0;border:0;color:#fff5e2;background:#402333;width:min(96vw,1250px,calc((100svh - 168px)*16/9));max-width:96vw}
+dialog::backdrop{background:#221426ec}
+#shelf{position:relative;aspect-ratio:16/9;background:center/cover url(ASSET:study.png)}
+#shelf{isolation:isolate}
+#shelf.outfits .toy{display:none}
+#shelf:not(.outfits) #garments{display:none}
+#garments{position:absolute;inset:0;pointer-events:none}
+#garments button{position:absolute;pointer-events:auto;min-width:0;min-height:0;background:none;padding:0;width:7.6%;height:14%;transform:rotate(3deg)}
+#garments button.locked>span{filter:grayscale(1) brightness(.55);opacity:.65}
+#garments button:hover,#garments button:focus-visible{outline:2px dashed #ffdc89;outline-offset:-2px}
+#garments button:focus-visible{outline:3px solid #fff7ad;box-shadow:0 0 0 3px #371b31}
+#garments [aria-pressed=true]::after,#scarves[aria-pressed=true]::after{content:"";position:absolute;bottom:3%;right:0;width:23%;height:23%;background:#aeff86;clip-path:polygon(0 50%,18% 33%,38% 56%,85% 0,100% 18%,38% 94%)}
+.sewn{position:absolute;display:block;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 26%,#fffa,transparent 17%),radial-gradient(circle,var(--fill) 52%,var(--edge) 54%,var(--fill) 60%,var(--edge) 72%);box-shadow:0 3px 0 var(--edge),0 5px 6px #210e1c99}
+.sewn::before{content:"";position:absolute;inset:28%;background:radial-gradient(circle,#45182c 36%,#fffa 41%,transparent 48%) 0 0/50% 50%;transform:rotate(22deg)}
+#hairpin{width:5.5%;left:15%;top:17%;transform:rotate(-15deg);pointer-events:none}
+#garments .sewn{width:72%;left:14%;top:14%}
+.bootPair{position:absolute;inset:18% 9%;filter:drop-shadow(0 3px 2px #150e22)}
+.bootPair::before,.bootPair::after{content:"";position:absolute;inset:0 51% 0 0;background:radial-gradient(ellipse at 36% 58%,#fff7,transparent 25%),linear-gradient(90deg,#0003,#fff3 45%,#0002),linear-gradient(var(--edge) 12%,var(--fill) 13% 82%,var(--edge) 83%);clip-path:polygon(25% 3%,88% 0,98% 5%,100% 88%,93% 98%,12% 100%,1% 91%,0 68%,8% 56%,26% 51%)}
+.bootPair::after{inset:0 0 0 51%;transform:scaleX(-1)}
+#feltShoes{position:absolute;inset:0;mix-blend-mode:color;background:var(--fill);pointer-events:none;clip-path:polygon(19.6% 83%,20.4% 81%,23% 79%,25% 79%,27.4% 82%,27.8% 91%,27% 94%,20% 94.6%,18% 92%,18% 88%,19.6% 83%,31.6% 83%,32.2% 80.5%,35% 79%,38.6% 79.7%,40% 83%,42% 87%,42% 91%,40% 93%,33% 94.3%,31.8% 92%,31.6% 83%)}
+#hairpin[hidden],#feltShoes[hidden]{display:none}
+#home{width:min(96vw,1120px,calc((100svh - 172px)*16/9))}
+#home header{gap:6px}
+#home header button[aria-pressed=true]{background:#ffdc89;color:#402333}
+@media(max-width:540px){#home header{flex-wrap:wrap;padding:6px}#title{flex-basis:100%}#home section output{flex-basis:100%}}
+.toy{position:absolute;top:39%;height:33%;width:18%;background:transparent;padding:0;min-width:0;min-height:0}
+#shelf .toy{width:10%;aspect-ratio:3/4;height:auto;top:30%}
+#pin{left:65%}#carousel{left:80%}
+.toy::before,#chest{background:url(ASSET:pins.png) left center/400% auto no-repeat;filter:drop-shadow(0 3px 2px #31132677)}
+.toy::before{content:'';display:block;width:100%;height:100%}
+#carousel::before{background-position:33.333% center}
+#shelf #scarves{left:55%;top:57%;width:10%;height:16%;background:none;transform:rotate(8deg)}
+#scarves::before{display:none}
+#scarves.locked .knit{filter:grayscale(1) brightness(.55);opacity:.65}
+.knit{position:absolute;left:7%;width:86%;top:23%;height:36%;border-radius:38% 35% 50% 44%;
+ background:repeating-linear-gradient(115deg,#fff2 0 1px,#46041922 1px 3px,transparent 3px 5px),linear-gradient(#ab183e,#fa4063 38%,#c61746 79%,#771833);
+ box-shadow:0 3px 4px #32071977;pointer-events:none}
+.knit::before{content:'';position:absolute;top:52%;left:7%;width:24%;height:155%;transform:rotate(22deg);border-radius:22%;
+ background:repeating-linear-gradient(30deg,#fff2 0 1px,transparent 1px 3px),linear-gradient(#9d1436,#df214c 65%,#ffe5bc 65% 77%,#bf103e 77%);box-shadow:0 3px 4px #350c2177}
+#knit{left:23%;top:48.5%;width:14%;height:4.5%}
+#shelf #badge{left:67%;top:58%;width:9%}
+#shelf #opal{left:78%;top:60%;width:9%}
+#badge::before,#opal::before,#chest{background-position:66.667% center}
+#opal.prism::before,#chest.prism{filter:hue-rotate(144deg) brightness(1.22) drop-shadow(0 3px 2px #31132677)}
+#badge.felt::before{background-position:right center}
+#chest{position:absolute;left:24.95%;top:45%;width:10%;aspect-ratio:3/4;pointer-events:none}
+#chest::after{content:'';position:absolute;left:68%;top:29%;width:25%;aspect-ratio:1;background:white;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+@media(prefers-reduced-motion:no-preference){#chest::after{animation:glint 2s infinite}}
+@keyframes glint{0%,55%,100%{transform:scale(0)}75%{transform:scale(1.2)}}
+.toy.locked::before{filter:brightness(.15) sepia(1);opacity:.18}
+.toy:hover,.toy:focus-visible{background:#fff2;outline:2px solid #fff3b9}
+dialog header,dialog section{display:flex;align-items:center;gap:10px;padding:8px 14px}
+dialog strong,dialog output{flex:1}
+dialog output{font-size:14px;line-height:1.45}
+#go{background:#ffdc89;color:#432234}
+@media(max-width:540px){dialog output{font-size:12px}dialog section{flex-wrap:wrap}#room{font-size:11px}}
+@media(max-height:480px){dialog header,dialog section{padding:3px 6px}dialog output{font-size:11px}dialog button{min-height:32px}}
+#draft{width:min(720px,96vw);background:transparent;overflow:visible;text-align:center}
+#draft::backdrop{background:#241229cd}
+#exitDraft{margin-top:14px}
+#draft:has(#exitDraft:not([hidden])){overflow:auto;max-height:96svh;padding:10px}
+#draft h2{margin:0 0 18px;color:#fff2bc;text-shadow:0 3px #752f56;font-size:26px}
+#choices{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{--rim:#e8c497;--paper:#ffefd5;position:relative;display:grid;justify-items:center;align-items:center;grid-template-rows:24px 1fr 48px 46px;min-width:0;height:min(300px,69svh);padding:12px 4px;border:5px solid var(--rim);background:var(--paper);color:#402339;box-shadow:0 6px #44223f;overflow:hidden}
+.card:hover,.card:focus-visible{background:var(--paper);outline:3px solid white;outline-offset:3px;transform:translateY(-4px)}
+.Silver{--rim:#a8d6ff;--paper:#edf8ff}
+.Gold{--rim:#ffc331;--paper:#fff2ad}
+.Purple{--rim:#da8aff;--paper:#522882;color:#fff}
+.card:not(.Common){box-shadow:0 0 17px var(--rim),inset 0 0 16px var(--rim)}
+.card.Purple::before{content:'\2726';position:absolute;top:22%;left:18%;color:#fff6a6;text-shadow:74px 14px #ffbeff,8px 69px #ffbeff;font-size:18px}
+@media(max-width:600px){.card.Purple::before{left:7%;font-size:12px;text-shadow:0 42px #ffbeff}}
+.card:not(.Common)::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 39%,#fff9 48%,transparent 57%);animation:shine 3s infinite;pointer-events:none}
+@keyframes shine{from{transform:translateX(-115%)}55%,to{transform:translateX(115%)}}
+@media(prefers-reduced-motion:reduce){.card:not(.Common)::after{display:none}}
+.card strong{font-size:18px}
+.card small{font-size:14px}
+.card img{width:min(94px,24svh,19vw);image-rendering:pixelated}
+#kit{display:flex;gap:6px;align-items:center}
+#kit img{width:30px;height:30px;image-rendering:pixelated;background:#fff4da;border:2px solid var(--rim,#ebbb91)}
+@media(max-width:600px),(max-height:390px){
+ #choices{gap:6px}.card{border-width:3px;padding:4px 2px;grid-template-rows:20px 1fr 40px 44px;height:min(220px,68svh)}
+ .card strong{font-size:13px}.card small,.card span{font-size:11px;overflow-wrap:anywhere}
+ #draft h2{font-size:18px;margin-bottom:10px}#kit img{width:22px;height:22px}
+}
+#pages{grid-auto-rows:max-content}
+#book{width:min(940px,96vw);max-height:94svh;border:3px solid #ac6082;background:#321c36}
+#book[open]{display:flex;flex-direction:column}
+#playfield{position:relative}
+#revisits{position:absolute;inset:0;pointer-events:none}
+#revisits button{position:absolute;min-width:0;min-height:0;padding:0;pointer-events:auto;background:none}
+#revisits button:focus-visible{outline:2px dashed white;outline-offset:-2px}
+#book header{background:#532944;color:#ffdf8a;font-size:20px}
+#book header button[aria-pressed]{font-size:15px;color:white}
+#book header button[aria-pressed=true]{color:#402333;background:#ffdc89}
+#pages canvas{height:100%;width:auto;aspect-ratio:1;cursor:inherit}
+@media(max-width:500px){
+ #book header{font-size:14px;gap:4px;padding:4px}
+ #book header button[aria-pressed]{font-size:12px}
+}
+#closeBook{background:#371b31;color:#fff5e2;font-size:22px}
+#pages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:18px;overflow:auto;overscroll-behavior:contain}
+#pages .card{height:auto;grid-template-rows:18px 65px 36px;padding:6px 3px;border-width:4px;box-shadow:0 4px #190e21,inset 0 0 12px var(--rim)}
+#pages .card::after{display:none}
+#pages .card.Purple::before{left:10%;top:30%;text-shadow:0 34px #ffbeff}
+#pages img{width:65px}
+#pages strong{font-size:14px}
+#pages small{font-size:12px}
+#pages .card[aria-pressed=true]{background:var(--paper);outline:3px solid #baf47a;outline-offset:3px}
+#pages .card:focus-visible{outline:3px dashed white}
+#pages .card:hover,#pages .card:focus-visible{transform:translateY(-2px)}
+#pages .equipped{position:absolute;right:0;top:0;background:#215442;color:#d6ffad;padding:2px 5px}
+#pages .spent{background:#594758;color:white}
+#gearDetail{display:block;flex:none;background:#ffefd5;color:#402339;padding:10px 16px;min-height:5.9em;line-height:1.4}
+#tryEnemy{float:right;margin:0 0 4px 10px;color:#fff}
+#gearDetail strong{display:block;color:#902d53}
+#book p{margin:10px 16px;font-size:13px;line-height:1.4}
+#book b{color:#baf47a}
+@media(max-width:760px),(max-height:560px){
+ #pages{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:13px;padding:13px;min-height:88px}
+ #pages .card{grid-template-rows:16px 39px 32px;padding:3px}
+ #pages img{width:39px}
+ #pages strong,#gearDetail{font-size:13px}
+ #book p{font-size:12px;margin:6px 12px}
+ #gearDetail{padding:6px 12px}
+}
+@media(max-height:400px){#book[open]{display:block;overflow:auto}#book header{position:sticky;top:0;z-index:1}}
+#celebrate{width:min(92vw,480px);max-height:95svh;overflow:auto;text-align:center;background:#381c39;border:4px solid #ffcd63;box-shadow:0 0 0 5px #31152c,0 10px 0 5px #241327;padding:15px 20px 20px}
+#celebrate::backdrop{background:#230d2f55}
+#celebrate.waiting,#celebrate.waiting::backdrop{opacity:0}
+#celebrate h2{font-size:32px;color:#ffe376;margin:4px auto;text-shadow:0 3px #ad384f}
+#clearLevel{color:#ffafc5;font-size:15px}
+#clearArt{image-rendering:pixelated;aspect-ratio:4;cursor:default}
+#clearGoals,#clearStats{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;font-size:14px}
+#clearGoals span{color:#e2bed6}
+#clearGoals .earned{color:#bdf99c}
+#clearScore{margin:16px 0 10px;background:#ffeed5;color:#391832;padding:9px;font-size:23px;box-shadow:0 4px #ba5963}
+#evil{background:#8d1740;color:#ffe090;box-shadow:inset 0 -4px #530c34}
+#evil:hover,#evil:focus-visible{background:#bd2552}
+#clearScore small{display:block;font-size:13px;margin-top:3px}
+#clearStats{margin:16px 0;color:#ffb5cf}
+#clearStats b{display:block;color:white;font-size:22px;margin-top:4px}
+#clearContinue{background:#ffdb68;color:#36152c;min-width:60%;box-shadow:0 4px #ca6741;font-size:17px}
+#clearContinue:focus-visible{outline:2px solid white;outline-offset:4px}
+#clearContinue:hover{background:#fff3b0}
+@media(max-width:500px),(max-height:490px){
+ #celebrate{padding:8px 9px 13px;font-size:13px}
+ #celebrate h2{font-size:23px}
+ #clearGoals,#clearStats{font-size:12px}
+ #clearArt{max-width:300px;margin:auto}
+ #clearScore,#clearStats{margin:9px 0;font-size:17px}
+ #clearStats{font-size:12px}
+ #clearStats b{font-size:16px}
+}
+</style>
+<main>
+<section id="startup" role="alert" hidden>
+<p>{{ui.startup}}</p>
+<button id="reload">{{ui.retry}}</button>
+</section>
+<div id="playfield">
+<canvas width="800" height="450" aria-label="{{ui.title}}" aria-keyshortcuts="ArrowLeft ArrowRight Space X Escape"></canvas>
+<div id="revisits" role="group" aria-label="{{ui.journeyMap}}" hidden></div>
+</div>
+<span id="encounter" role="status" aria-atomic="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></span>
+<footer>
+<span id="saveWarning" role="status" hidden>{{ui.saveWarning}}</span>
+<button id="start">{{ui.start}}</button>
+<button id="evil" hidden>{{evil.title}}</button>
+<button id="bossRush" hidden>{{rush.title}}</button>
+<button id="back" aria-keyshortcuts="Escape" hidden>{{ui.back}}</button>
+<button id="leave" aria-haspopup="dialog" aria-controls="leaveRun" hidden>{{ui.leave}}</button>
+<button id="practice" hidden>{{ui.practice}}</button>
+<button id="rehearse" hidden>{{ui.rehearse}}</button>
+<button id="endRehearsal" hidden>{{ui.exit}}</button>
+<button id="map" hidden>{{ui.map}}</button>
+<button id="albumButton" aria-haspopup="dialog" aria-controls="album" hidden>{{ui.album}}</button>
+<select id="other" aria-label="{{ui.jump}}" hidden></select>
+<button id="room" disabled>{{ui.room}}</button>
+<button id="guide" aria-haspopup="dialog" aria-controls="book">{{ui.guide}}</button>
+<div id="kit" aria-label="{{ui.equipment}}"></div>
+<button id="mix" hidden>{{ui.settings}}</button>
+<button id="chain" title="{{ui.chainTitle}}" aria-keyshortcuts="X" disabled>{{ui.empty}}</button>
+<button id="sound" title="{{ui.mute}}" aria-label="{{ui.mute}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H3v6h3l5 4z"/><path id="waves" d="M15 9q3 3 0 6M18 5q7 7 0 14"/></svg></button>
+</footer>
+</main>
+<dialog id="celebrate" aria-labelledby="clearTitle clearLevel" aria-describedby="clearObjective clearGoals clearScore clearStats">
+<div id="clearLevel"></div>
+<h2 id="clearTitle"></h2>
+<div id="clearObjective"></div>
+<canvas id="clearArt" width="432" height="108" role="img"></canvas>
+<div id="clearGoals"></div>
+<div id="clearScore"></div>
+<div id="clearStats"></div>
+<button id="clearContinue">{{ui.continue}}</button>
+</dialog>
+<dialog id="leaveRun" aria-labelledby="leaveTitle" aria-describedby="leaveNote">
+<header><strong id="leaveTitle">{{ui.leaveTitle}}</strong></header>
+<p id="leaveNote">{{ui.leaveNote}}</p>
+<section><button id="stay" autofocus>{{ui.stay}}</button><button id="leaveConfirm">{{ui.leaveConfirm}}</button></section>
+</dialog>
+<dialog id="album" aria-labelledby="albumTitle">
+<header>
+<strong id="albumTitle">{{ui.title}}</strong>
+<button id="photos" aria-pressed="true">{{ui.album}}</button>
+<button id="storyTab" aria-pressed="false" aria-controls="storybook">{{ui.story}}</button>
+<button id="credits" aria-pressed="false">{{ui.credits}}</button>
+<button id="closeAlbum" aria-label="{{ui.closeAlbum}}">&times;</button>
+</header>
+<div id="albumBody">
+<div id="storybook" hidden>
+<canvas id="storyPhoto" width="800" height="450" aria-hidden="true"></canvas>
+<div id="storyCaption"><canvas id="storyPup" width="68" height="54" aria-hidden="true" hidden></canvas>
+<p id="storyLine" aria-live="polite" aria-atomic="true"></p></div>
+<section>
+<button id="storyPrev" aria-label="{{ui.previousScene}}">&#9664;</button>
+<select id="chapter" aria-label="{{ui.chapter}}"></select>
+<button id="storyNext" aria-label="{{ui.nextScene}}">&#9654;</button>
+<button id="storyPlay">{{ui.play}}</button>
+</section>
+</div>
+<div id="collection">
+<div id="albumSummary"></div>
+<div id="prints"></div>
+</div>
+<div id="byline" hidden>
+<canvas id="postcard" width="640" height="360" aria-hidden="true"></canvas>
+<h2>{{ui.brand}}</h2>
+<dl>
+<dt>{{ui.original}}</dt><dd>Ingrid</dd>
+<dt>{{ui.team}}</dt><dd>{{ui.artist}}</dd>
+<dt>{{ui.musicCredit}}</dt><dd>Ingrid</dd>
+<dt>{{ui.battleMusic}}</dt><dd>Berry Bounce / Sound</dd>
+<dt>{{ui.storyMusic}}</dt><dd>Red Thread / Sound</dd>
+<dt>{{ui.bossMusic}}</dt><dd>Sugar Rush / Sound</dd>
+<dt>{{ui.samples}}</dt><dd>{{ui.archive}}</dd>
+</dl>
+<p>{{ui.thanks}}</p>
+</div>
+</div>
+</dialog>
+<dialog id="book" aria-labelledby="bookTitle">
+<header><strong id="bookTitle" tabindex="-1" autofocus>{{ui.guide}}</strong>
+<button id="guideGear" aria-controls="pages">{{ui.gear}}</button>
+<button id="guideEnemies" aria-controls="pages">{{ui.enemies}}</button>
+<button id="closeBook" aria-label="{{ui.closeBook}}">&times;</button></header>
+<div id="pages" role="group" aria-label="{{ui.gear}}"></div>
+<output id="gearDetail" aria-live="polite"></output>
+<p><b>{{ui.chainLabel}}</b> {{ui.charge}} <b>X</b> {{ui.launch}}</p>
+</dialog>
+<dialog id="report" aria-labelledby="reportTitle">
+<header><strong id="reportTitle">{{report.title}}</strong><button id="closeReport" aria-label="{{ui.close}}">&times;</button></header>
+<section><label for="rating">{{report.rating}}</label>
+<select id="rating"><option value="skip">{{report.skip}}</option><option value="easy">{{report.easy}}</option><option value="fair">{{report.fair}}</option><option value="hard">{{report.hard}}</option></select></section>
+<textarea id="reportText" aria-label="{{report.title}}" readonly spellcheck="false" rows="12"></textarea>
+<section><output id="reportStatus"></output><button id="copyReport">{{report.copy}}</button></section>
+</dialog>
+<dialog id="mixer" aria-labelledby="mixTitle">
+<header><strong id="mixTitle">{{ui.settings}}</strong><button id="closeMix" aria-label="{{ui.closeMix}}">&times;</button></header>
+<label>{{ui.music}} <input id="musicLevel" type="range" min="0" max="100" value="22"><output id="musicValue"></output></label>
+<label>{{ui.effects}} <input id="effectsLevel" type="range" min="0" max="100" value="65"><output id="effectsValue"></output></label>
+<label class="comfort">{{ui.battleMusic}} <select id="battleMusic"><option value="berry">Berry Bounce</option><option value="original">{{ui.musicCredit}}</option></select></label>
+<label class="comfort">{{ui.storyMusic}} <input id="storyMusic" type="checkbox" checked></label>
+<label class="comfort">{{ui.bossMusic}} <input id="bossMusic" type="checkbox" checked></label>
+<label class="comfort">{{ui.sceneMix}} <input id="sceneMix" type="checkbox"></label>
+<label class="comfort">{{ui.warningFocus}} <input id="warningFocus" type="checkbox"></label>
+<label class="comfort">{{ui.quiet}} <input id="quiet" type="checkbox"></label>
+<label class="comfort">{{ui.reduceMotion}} <input id="reduceMotion" type="checkbox"></label>
+<label class="comfort">{{ui.autoStory}} <input id="autoStory" type="checkbox"></label>
+<button id="aboutGame" aria-haspopup="dialog" aria-controls="album">{{ui.credits}}</button>
+<button id="showReport" aria-haspopup="dialog" aria-controls="report">{{report.title}}</button>
+<section id="saveMenu">
+<strong>{{ui.save}}</strong>
+<button id="exportSave">{{ui.export}}</button>
+<button id="importSave">{{ui.import}}</button>
+<button id="previousSave" hidden>{{transfer.previous}}</button>
+<button id="backupPrevious" hidden>{{transfer.backupPrevious}}</button>
+<button id="newJourney" hidden>{{transfer.newJourney}}</button>
+</section>
+<div id="transfer" hidden>
+<p id="exportNotice" role="status" hidden></p>
+<textarea id="saveCode" aria-label="{{ui.code}}" rows="3" spellcheck="false" autocapitalize="off"></textarea>
+<p id="saveMessage" role="status"></p>
+<label id="replaceNotice" hidden><input type="checkbox" id="replacePrevious">{{transfer.overwrite}}</label>
+<section>
+<button id="cancelSave">{{ui.cancel}}</button>
+<button id="copySave">{{ui.copy}}</button>
+<button id="reviewSave">{{ui.review}}</button>
+<button id="confirmSave">{{ui.replace}}</button>
+</section>
+</div>
+</dialog>
+<audio id="music" loop preload="none" src="AUDIO:berry_bounce.wav"></audio>
+<audio id="originalTrack" loop preload="none" src="AUDIO:bgm.wav"></audio>
+<audio id="thread" loop preload="none" src="AUDIO:red_thread.wav"></audio>
+<audio id="rushTrack" loop preload="none" src="AUDIO:sugar_rush.wav"></audio>
+<audio id="graze" preload="none" src="AUDIO:close_whisk.wav"></audio>
+<audio id="charge" preload="none" src="AUDIO:leaf_ready.wav"></audio>
+<audio id="launch" preload="none" src="AUDIO:leaf_blast.wav"></audio>
+<audio id="transition" preload="none" src="AUDIO:thread_portal.wav"></audio>
+<audio id="deal" preload="none" src="AUDIO:card_fan.wav"></audio>
+<audio id="coin" preload="none" src="AUDIO:star_reward.wav"></audio>
+<audio id="charm" preload="none" src="AUDIO:mochi_charm.wav"></audio>
+<audio id="leaf" preload="none" src="AUDIO:leaf_shot.wav"></audio>
+<audio id="pop" preload="none" src="AUDIO:candy_pop.wav"></audio>
+<audio id="spark" preload="none" src="AUDIO:link_spark.wav"></audio>
+<audio id="zap" preload="none" src="AUDIO:sky_zap.wav"></audio>
+<audio id="press" preload="none" src="AUDIO:twin_press.wav"></audio>
+<audio id="warning" preload="none" src="AUDIO:lane_alert.wav"></audio>
+<audio id="damage" preload="none" src="AUDIO:felt_bump.wav"></audio>
+<audio id="arrival" preload="none" src="AUDIO:boss_stamp.wav"></audio>
+<audio id="loss" preload="none" src="AUDIO:thread_snap.wav"></audio>
+<dialog id="home" aria-labelledby="title">
+<header><strong id="title">{{ui.backpack}}</strong><button id="gifts" aria-pressed="true">{{ui.gifts}}</button><button id="closet" aria-pressed="false">{{ui.outfits}}</button><span id="count"></span><button id="close" aria-label="{{ui.close}}">&times;</button></header>
+<div id="shelf">
+<span id="feltShoes" hidden></span>
+<span id="hairpin" class="sewn" hidden></span>
+<div id="garments"></div>
+<span id="knit" class="knit" hidden></span>
+<button class="toy" id="scarves" hidden><span class="knit"></span></button>
+<button class="toy" id="pin" aria-label="{{ui.pin}}"></button>
+<button class="toy" id="carousel" aria-label="{{ui.musicBox}}"></button>
+<span id="chest" hidden></span>
+<button class="toy" id="badge" aria-label="{{ui.badge}}"></button>
+<button class="toy" id="opal" hidden></button>
+</div>
+<section><output id="note"></output><button id="wear" hidden>{{ui.swap}}</button><button id="go">{{ui.play}}</button></section>
+</dialog>
+<dialog id="draft" aria-labelledby="choose"><h2 id="choose" tabindex="-1" autofocus>{{ui.pick}}</h2><div id="choices"></div><button hidden id="exitDraft">{{rush.exit}}</button></dialog>
+<style>
+#other{background:#4d3052;color:#fff5e2;font:inherit;height:42px;border:0;padding:0 6px;max-width:160px}
+#chain{min-width:110px}
+#aboutGame{margin:4px 16px 12px}
+#report{width:min(460px,94vw);max-height:94svh;overflow:auto}
+#report header{color:#ffdc89}
+#rating{font:inherit;background:#552e4a;color:white;padding:6px}
+#reportText{display:block;width:calc(100% - 28px);margin:8px 14px;padding:12px;resize:vertical;font:14px/1.5 monospace;background:#261426;color:#fff5e2;border:1px solid #976982}
+#copyReport{background:#ffdc89;color:#432234}
+#leaveRun{width:min(94vw,420px);padding:10px}
+#leaveNote{font:16px/1.5 sans-serif;margin:8px 14px}
+#leaveTitle{color:#ffe3a3;font-size:19px}
+#leaveRun section{justify-content:flex-end}
+#stay{background:#ffd868;color:#371b31}
+footer button:focus-visible,footer select:focus-visible,#leaveRun button:focus-visible{outline:3px solid #baf47a;outline-offset:2px}
+#album{width:min(1100px,96vw);max-height:94svh;background:#361b32}
+#album[open]{display:flex;flex-direction:column}
+#album header{background:#512744;gap:6px}
+#albumTitle{font: bold 24px Georgia,serif;color:#ffe3a3}
+#album button[aria-pressed=true]{color:#361b32;background:#ffd868}
+#albumBody{overflow:auto;overscroll-behavior:contain}
+#storyPhoto{width:min(100%,max(270px,calc((94svh - 210px)*16/9)));margin:auto;display:block;cursor:default;image-rendering:auto}
+#storyCaption{display:flex;align-items:center;justify-content:center;padding:0 14px;gap:8px;min-height:64px}
+#storyPup{width:54px;height:auto;aspect-ratio:68/54;cursor:default}
+#storyLine{text-align:center;margin:8px 0;font:20px/1.4 Georgia,serif}
+#storybook section{justify-content:center;gap:6px;flex-wrap:nowrap}
+#chapter{min-width:0;max-width:330px;height:42px;background:#512744;color:inherit;font:inherit;border:1px solid #ac7490}
+#storyPlay{width:90px;background:#ffd868;color:#361b32}
+#storybook button:disabled{opacity:.4;cursor:default}
+@media(max-width:540px){
+ #albumTitle{position:absolute;clip-path:inset(50%);width:1px;overflow:hidden}
+ #closeAlbum{margin-left:auto}
+ #storyLine{font-size:17px}
+ #chapter{font-size:13px}
+ #storyPlay{width:64px}
+ #storybook section{padding:6px}
+}
+#collection{padding:16px}
+#albumSummary{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:2px 0 16px;color:#ffdf96}
+#prints{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:15px}
+#prints button{display:grid;grid-template-rows:auto 36px minmax(22px,auto);align-items:center;gap:5px;padding:7px;background:#fff4dd;color:#441930;box-shadow:0 4px #1e0d1c;font-size:14px}
+#prints canvas,#postcard{cursor:inherit}
+#prints button:enabled:hover,#prints button:focus-visible{outline:3px solid #ffa6bd;outline-offset:2px}
+#prints button:disabled{background:#56324c;color:#e1b4c8;cursor:default}
+#prints canvas,#postcard{image-rendering:auto}
+#prints .unknown{display:grid;place-items:center;aspect-ratio:16/9;background:#47233d;border:2px dashed #96647e;font:italic bold 34px Georgia,serif}
+#prints small{display:flex;justify-content:space-between;align-items:center;gap:3px;font-size:13px}
+#prints small canvas{width:54px;height:18px;image-rendering:pixelated}
+#byline{max-width:580px;margin:auto;text-align:center;padding:18px}
+#byline h2{font:italic bold 32px Georgia,serif;margin:14px 0;color:#ffdf96}
+#byline dt{font:14px sans-serif;color:#f8b3ca}
+#byline dd{margin:4px 0 16px}
+#byline p{font:italic 19px Georgia,serif;color:#ffdf96}
+@media(max-width:950px){#prints{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:585px){
+ #album header{padding:6px}
+ #albumTitle{font-size:17px}
+ #collection{padding:10px}
+ #albumSummary{font-size:12px}
+ #prints{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #prints button{font-size:12px;padding:4px}
+ #prints small{flex-wrap:wrap;font-size:11px;justify-content:center}
+}
+#mixer{width:min(420px,94vw);padding-bottom:18px}
+#mixer label:has(#battleMusic){grid-template-columns:1fr auto}
+#battleMusic{font:inherit;color:inherit;background:#401730;padding:4px;max-width:100%}
+#mixer label{display:grid;grid-template-columns:75px 1fr 48px;align-items:center;gap:12px;padding:12px 16px}
+#mixer input{width:100%;accent-color:#ffd868}
+#mixer output{text-align:right}
+#mixer .comfort{grid-template-columns:1fr 22px}
+#mixer input[type=checkbox]{height:20px}
+#mixer{max-height:94svh;overflow:auto}
+#saveWarning{color:#ffdc89}
+#saveMenu,#transfer{border-top:1px solid #885570}
+#saveMenu{flex-wrap:wrap}
+#previousSave,#backupPrevious,#newJourney{flex:1 1 auto}
+#exportNotice{white-space:pre-line;color:#ffdc89;font-size:14px;line-height:1.45}
+#mixer #replaceNotice{grid-template-columns:20px 1fr;padding:6px 0 14px;color:#ffdc89;font-size:14px}
+#mixer #replaceNotice[hidden]{display:none}
+#transfer{padding:14px}
+#transfer section{justify-content:flex-end;padding:0}
+#saveCode{width:100%;resize:vertical;background:#29172d;color:#fff;border:1px solid #976982;padding:8px}
+#saveMessage{font-size:14px;line-height:1.45;white-space:pre-line}
+#confirmSave,#copySave,#reviewSave{background:#ffdc89;color:#402333}
+#confirmSave:disabled{background:#715667;color:#f6d9db;cursor:not-allowed}
+#saveMenu[hidden]{display:none}
+body.quiet .card::after,body.quiet #chest::after{animation:none;display:none}
+body.still .card,body.still #pages .card{transform:none}
+@media(max-width:600px){
+ #chain{min-width:80px}
+ #kit:not(:empty){order:1;flex-basis:100%;justify-content:center}
+ footer{gap:3px}footer button{padding:0 5px}
+}
+@media(max-width:600px){#other{font-size:12px;max-width:112px}}
+</style>
+<script>/* GAME */</script>
+</html>

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sugar Sound Lab</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff8ef;color:#411832;font:16px system-ui;accent-color:#b32057}
+header{background:100% 0/200% 200% url(ASSET:village.png);image-rendering:pixelated;aspect-ratio:16/9;max-width:708px;margin:auto;border-bottom:5px solid}
+main{margin:auto;padding:24px 16px;max-width:740px}
+h1{font:bold 36px Georgia;margin:0}
+p{margin:6px 0 24px}
+div,label{display:flex;align-items:center;gap:10px;margin:14px 0}
+button,select{background:white;border:2px solid;color:inherit;border-radius:6px;padding:10px;font:600 15px system-ui;cursor:pointer;min-height:46px}
+button{flex:1}
+button:hover,button:active{background:#ffdf94}
+button[aria-pressed=true],#play{background:#491932;color:white;border-color:#491932}
+#play{flex:none;width:48px;border-radius:50%}
+input{flex:1;min-width:0}
+#warningFocus{flex:none;width:20px;height:20px;margin:0}
+time{font:16px monospace}
+label{font-weight:600}
+span{width:70px}
+section{margin-top:26px;padding-top:8px;border-top:1px solid #d9bec4}
+#pads{flex-wrap:wrap}
+#pads button{background:#c3eee2}
+#pads button:active{background:#ffdf94}
+@media(max-width:530px){div:first-of-type{flex-wrap:wrap}select{width:100%}h1{font-size:30px}}
+</style>
+<header></header>
+<main>
+<h1>Sugar Sound Lab</h1>
+<p>Original music by Ingrid. Berry Bounce, Red Thread and Sugar Rush generated with Sound.</p>
+<select id="trackChoice" aria-label="Soundtrack">
+<option value="battle">Berry Bounce</option>
+<option value="original">Original music</option>
+<option value="story">Red Thread</option>
+<option value="boss">Sugar Rush</option>
+</select>
+<div>
+<button id="dry" aria-pressed="true">A / Original</button>
+<button id="wet" aria-pressed="false">B / New mix</button>
+<select aria-label="Mix preset" id="scene">
+<option>Story</option><option>Menu</option><option>Battle</option><option>Boss</option>
+</select>
+</div>
+<audio id="battle" loop preload="auto" src="AUDIO:berry_bounce.wav"></audio>
+<audio id="original" loop preload="auto" src="AUDIO:bgm.wav"></audio>
+<audio id="story" loop preload="auto" src="AUDIO:red_thread.wav"></audio>
+<audio id="boss" loop preload="auto" src="AUDIO:sugar_rush.wav"></audio>
+<div>
+<button aria-label="Play" id="play">&#9654;</button>
+<input aria-label="Seek" id="seek" type="range" min="0" value="0" step=".01">
+<time>0:00</time>
+</div>
+<label><span>Music</span><input id="music" type="range" value="45"></label>
+<section>
+<label><span>Effects</span><input id="effects" type="range" value="65"></label>
+<label><input type="checkbox" id="warningFocus">Lower music for warnings</label>
+<div>
+<button id="classic" aria-pressed="false">Original combat</button>
+<button id="fresh" aria-pressed="true">New combat</button>
+</div>
+<div id="pads"></div>
+</section>
+<output role="alert"></output>
+</main>
+<script>
+/* MIXER */
+const el=id=>document.getElementById(id)
+let track=el('battle')
+const focusMix=warningMix()
+let channel={clip:track,fade:musicFader(track)}
+function resetFocus(){
+ focusMix.cancel()
+ channel.fade(1,true)
+}
+el('warningFocus').onchange=resetFocus
+function focusWarning(){
+ if(el('warningFocus').checked)focusMix.dip(channel,1)
+}
+const clips={point:'AUDIO:point_get.flac',charm:'AUDIO:mochi_charm.wav',
+ graze:'AUDIO:close_whisk.wav',charge:'AUDIO:leaf_ready.wav',launch:'AUDIO:leaf_blast.wav',transition:'AUDIO:thread_portal.wav',deal:'AUDIO:card_fan.wav',coin:'AUDIO:star_reward.wav',
+ warning:'AUDIO:lane_alert.wav',damage:'AUDIO:felt_bump.wav',arrival:'AUDIO:boss_stamp.wav',loss:'AUDIO:thread_snap.wav',
+ zap:'AUDIO:sky_zap.wav',press:'AUDIO:twin_press.wav',
+ leaf:'AUDIO:leaf_shot.wav',pop:'AUDIO:candy_pop.wav',spark:'AUDIO:link_spark.wav'}
+const bank={...cues}
+function combat(classic){
+ bus?.clear()
+ Object.assign(bank,classic?originalCombat:cues)
+ el('classic').setAttribute('aria-pressed',classic)
+ el('fresh').setAttribute('aria-pressed',!classic)
+}
+el('classic').onclick=()=>combat(true)
+el('fresh').onclick=()=>combat(false)
+let ctx,bus,level,eq
+const buffers={}
+function mix(active){
+ el('dry').setAttribute('aria-pressed',!active)
+ el('wet').setAttribute('aria-pressed',active)
+ eq?.select(active?el('scene').value:null)
+}
+function volumes(){
+ resetFocus()
+ if(!ctx)return
+ level.gain.setTargetAtTime(el('music').value*.006,ctx.currentTime,.01)
+ bus.level(el('effects').value*.01)
+}
+function start(){
+ if(!ctx){
+  ctx=new AudioContext()
+  bus=effectBus(ctx,bank)
+  level=ctx.createGain()
+  level.connect(ctx.destination)
+  eq=track.eq=sceneEQ(ctx,track,level)
+  level.gain.value=0
+  volumes()
+  mix(el('wet').ariaPressed==='true')
+ }
+ return ctx.resume()
+}
+function fail(error){document.querySelector('output').textContent=error.message}
+el('dry').onclick=()=>mix(false)
+el('wet').onclick=el('scene').onchange=()=>mix(true)
+el('music').oninput=el('effects').oninput=volumes
+el('play').onclick=async()=>{
+ try{
+  await start()
+  if(track.paused)await track.play()
+  else{resetFocus();track.pause()}
+ }catch(error){fail(error)}
+}
+function showPlayback(){
+ el('play').ariaLabel=track.paused?'Play':'Pause'
+ el('play').textContent=track.paused?'\u25b6':'II'
+}
+el('seek').oninput=()=>track.currentTime=Number(el('seek').value)
+function showTime(){
+ const t=Math.floor(track.currentTime)
+ el('seek').max=track.duration||0
+ el('seek').value=track.currentTime
+ document.querySelector('time').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')
+}
+for(const audio of document.querySelectorAll('audio')){
+ audio.onplay=audio.onpause=showPlayback
+ audio.ontimeupdate=audio.onloadedmetadata=showTime
+}
+el('trackChoice').onchange=async()=>{
+ const playing=!track.paused
+ resetFocus()
+ track.pause()
+ track=el(el('trackChoice').value)
+ channel={clip:track,fade:musicFader(track)}
+ showTime()
+ showPlayback()
+ if(!ctx)return
+ try{
+  eq=track.eq??=sceneEQ(ctx,track,level)
+  mix(el('wet').ariaPressed==='true')
+  if(playing)await track.play()
+ }catch(error){fail(error)}
+}
+for(const [key,title] of Object.entries({
+ shot:'Shot',charm:'Mochi',hit:'Hit',chain:'Chain',graze:'Graze',charge:'Charged',launch:'Launch',
+ transition:'Portal',deal:'Card reveal',coin:'Reward',arrival:'Boss arrival',warning:'Warning',damage:'Damage',
+ inferno:'Fire breath',hatch:'Hatch',
+ vent:'Caramel vent',zap:'Lightning',press:'Press',loss:'Defeat'
+})){
+ const button=document.createElement('button')
+ button.textContent=title
+ button.onclick=async()=>{
+  try{
+   await start()
+   const id=bank[key][0]
+   buffers[id]??=fetch(clips[id]).then(r=>r.arrayBuffer()).then(data=>ctx.decodeAudioData(data))
+   const clip=await buffers[id]
+   if(bank[key][0]===id)bus.play(key,clip,key==='warning'?focusWarning:undefined)
+  }catch(error){fail(error)}
+ }
+ el('pads').append(button)
+}
+</script>
+</html>

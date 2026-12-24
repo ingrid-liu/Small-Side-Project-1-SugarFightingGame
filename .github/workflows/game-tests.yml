@@ -1,0 +1,54 @@
+name: Sugar Journey gameplay
+
+on:
+  push:
+    branches: [test/game-suites, test/platform-checks]
+    paths:
+      - .github/workflows/game-tests.yml
+      - experiments/strawberry-lake/**
+      - docs/art/strawberry-lake/**
+      - sound/**
+  pull_request:
+    paths:
+      - .github/workflows/game-tests.yml
+      - experiments/strawberry-lake/**
+      - docs/art/strawberry-lake/**
+      - sound/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gameplay-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [unit, combat, progress, story, audio, interface]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: experiments/strawberry-lake
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install browser tools outside the checkout
+        if: matrix.suite != 'unit'
+        run: |
+          npm install --prefix "$RUNNER_TEMP/sugar-qa" --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          "$RUNNER_TEMP/sugar-qa/node_modules/.bin/playwright" install chromium --only-shell
+      - name: Run suite
+        env:
+          NODE_PATH: ${{ runner.temp }}/sugar-qa/node_modules
+          SUITE: ${{ matrix.suite }}
+        run: node tests/run.cjs "$SUITE"

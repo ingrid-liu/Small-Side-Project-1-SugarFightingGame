@@ -1,0 +1,269 @@
+[
+  {
+    "file": "village.png",
+    "role": "Strawberry Lake scenery",
+    "origin": "79973e6",
+    "sha256": "9352bb3ead784923bc97ea897d4ba65c1835b14fae81ef64baa912006d4868ac",
+    "scope": "game",
+    "credit": null,
+    "permission": null
+  },
+  {
+    "file": "items.png",
+    "role": "Sweets and projectiles",
+    "origin": "79973e6",
+    "sha256": "ae91f165957da09e7bf1226a7ecdd1ba21411ed79a4ceb875452fba7ee0e875e",
+    "scope": "game",
+    "credit": null,
+    "permission": null
+  },
+  {
+    "file": "journey.png",
+    "role": "Journey photographs",
+    "origin": "418939a",
+    "sha256": "96319769ad443b468f77bf00d04180470cd188982eb43cd80a3b5f93787adba0",
+    "scope": "game",
+    "credit": null,
+    "permission": null
+  },
+  {
+    "file": "study.png",
+    "role": "Backpack study",
+    "origin": "46100d5",
+    "sha256": "d4f680ffc33d3459d837cdd36de30d67f74abd21babfa588b2b6bd385b901b26",
+    "scope": "game",
+    "credit": null,
+    "permission": null
+  },
+  {
+    "file": "kitchen.png",
+    "role": "Kitchen and homecoming",
+    "origin": "cde52fb",
+    "sha256": "ce49949f45a5dc96b56d483807bf5c7ca6a2ef6a02c0acfa975734dedf66ed1d",
+    "scope": "game",
+    "credit": null,
+    "permission": null
+  },
+  {
+    "file": "pins.png",
+    "role": "Keepsakes and badges",
+    "origin": "46100d5",
+    "sha256": "f9f559d345c74347083a4d4cf37799e558eb34c284835c74f5ce189cb276eb9b",
+    "scope": "game",
+    "credit": null,
+    "permission": null
+  },
+  {
+    "file": "H-Taro.png",
+    "role": "Mac application icon source",
+    "origin": "79973e6",
+    "sha256": "afd0327c18a995c184ddf86d88d01cefa54793424a713006c93529c70e8c2777",
+    "scope": "mac",
+    "credit": null,
+    "permission": null
+  },
+  {
+    "file": "berry_bounce.wav",
+    "localAudio": true,
+    "role": "Default battle music",
+    "origin": "d73e5ae",
+    "sha256": "019adc9409e3c2feb36b55074637519c0839e4d8317046973a05d352d59e212b",
+    "scope": "game",
+    "credit": "Berry Bounce generated with Sound",
+    "permission": null
+  },
+  {
+    "file": "sugar_rush.wav",
+    "localAudio": true,
+    "role": "Boss fight music",
+    "origin": "7ea7b5f",
+    "sha256": "8b522394a906a78dbd2fa78f39d9592012340ba975e4aea754071b01e2a2222f",
+    "scope": "game",
+    "credit": "Sugar Rush generated with Sound",
+    "permission": null
+  },
+  {
+    "file": "red_thread.wav",
+    "localAudio": true,
+    "role": "Story and map music",
+    "origin": "7d245bd",
+    "sha256": "66bf5201b9f48c55f2c01a3b2fb44a7f678a8a855490cc943ee2e485838aa6f2",
+    "scope": "game",
+    "credit": "Red Thread generated with Sound",
+    "permission": null
+  },
+  {
+    "file": "sky_zap.wav",
+    "localAudio": true,
+    "role": "Lightning impact",
+    "origin": "760ebb3",
+    "sha256": "4a77fdfceb1070d9ea18e3a4fbe0112cac219de9a75716f8844eb80cdfd2db65",
+    "scope": "game",
+    "credit": "Generated with Sound",
+    "permission": null
+  },
+  {
+    "file": "twin_press.wav",
+    "localAudio": true,
+    "role": "Factory impact",
+    "origin": "760ebb3",
+    "sha256": "f38d983cb524f462cdc8728c64c3bb918178ad495cb7471d2a4af4cf8d2d52d8",
+    "scope": "game",
+    "credit": "Generated with Sound",
+    "permission": null
+  },
+  {
+    "file": "bgm.wav",
+    "role": "Background music",
+    "origin": "a00a315",
+    "sha256": "baca727d3f0628531a44be279c009915efe5031780011454ebe2d04feb5f978b",
+    "scope": "game",
+    "credit": "Original music by Ingrid",
+    "permission": null
+  },
+  {
+    "file": "lane_alert.wav",
+    "localAudio": true,
+    "role": "Lane warning",
+    "origin": "63676c9",
+    "sha256": "4982791a3fe0631fe51f4e805e18684e312a7c4a63d807b5bdf814a6f34ad890",
+    "scope": "game",
+    "credit": "Generated with Sound",
+    "permission": null
+  },
+  {
+    "file": "felt_bump.wav",
+    "localAudio": true,
+    "role": "Player damage",
+    "origin": "63676c9",
+    "sha256": "a8cf745fc543be1c0377b5593d4627914d45a632de2944d2a1678e1199c18e2d",
+    "scope": "game",
+    "credit": "Generated with Sound",
+    "permission": null
+  },
+  {
+    "file": "boss_stamp.wav",
+    "localAudio": true,
+    "role": "Boss arrival",
+    "origin": "63676c9",
+    "sha256": "c81492a5af77721d34f71b884f2ba90763cb3ad4a99eed64e919208c284168e5",
+    "scope": "game",
+    "credit": "Generated with Sound",
+    "permission": null
+  },
+  {
+    "file": "thread_snap.wav",
+    "localAudio": true,
+    "role": "Defeat",
+    "origin": "63676c9",
+    "sha256": "92d691d93d50bed6993b027f5a821e3caff6fcd4ea84c42e1ca5be3102e512ed",
+    "scope": "game",
+    "credit": "Generated with Sound",
+    "permission": null
+  },
+  {
+    "file": "close_whisk.wav",
+    "localAudio": true,
+    "role": "Near miss",
+    "origin": "36d163b",
+    "sha256": "07f06ef8428bc302db2538a6a26e528af73ec7a0daca36b66a5af31a3eb5cec0",
+    "scope": "game",
+    "credit": "Generated with Sound",
+    "permission": null
+  },
+  {
+    "file": "leaf_ready.wav",
+    "localAudio": true,
+    "role": "Chain ready",
+    "origin": "36d163b",
+    "sha256": "51742979ad0536f5d81be9cc2723872f1982f5a266a31c26f736eab092508f85",
+    "scope": "game",
+    "credit": "Generated with Sound",
+    "permission": null
+  },
+  {
+    "file": "leaf_blast.wav",
+    "localAudio": true,
+    "role": "Chain launch",
+    "origin": "36d163b",
+    "sha256": "ca25dba1f60841e1e89430b47c394e13bba940e2cb3beeb8103783cfa0a9d83f",
+    "scope": "game",
+    "credit": "Generated with Sound",
+    "permission": null
+  },
+  {
+    "file": "thread_portal.wav",
+    "localAudio": true,
+    "role": "Pixel portal",
+    "origin": "36d163b",
+    "sha256": "8a61520f64f46c766400f7601a95a04ae13206c8ab93a73d2e893cd29a859cbb",
+    "scope": "game",
+    "credit": "Generated with Sound",
+    "permission": null
+  },
+  {
+    "file": "card_fan.wav",
+    "localAudio": true,
+    "role": "Card reveal",
+    "origin": "36d163b",
+    "sha256": "83cbc608ea6a2348b265168ba2a57180b2a27585ee499ede263565c421eace2c",
+    "scope": "game",
+    "credit": "Generated with Sound",
+    "permission": null
+  },
+  {
+    "file": "star_reward.wav",
+    "localAudio": true,
+    "role": "Reward",
+    "origin": "36d163b",
+    "sha256": "1904015ff0eab3c964a897d8defac77a9ef5a76b4e0e095d3ca1dfd1f5ab88b6",
+    "scope": "game",
+    "credit": "Generated with Sound",
+    "permission": null
+  },
+  {
+    "file": "leaf_shot.wav",
+    "role": "Leaf cannon fire",
+    "origin": "c009617",
+    "sha256": "2eabcce9a681df9d4b24debadddaad2e58d98176cdff5557d4ce5d7f2e764196",
+    "scope": "game",
+    "credit": "Generated with Sound",
+    "permission": null
+  },
+  {
+    "file": "candy_pop.wav",
+    "role": "Candy impact",
+    "origin": "c009617",
+    "sha256": "61051d565045c2cbe422217ff6a8608eec53bfeddb121486e81e136a105dbc82",
+    "scope": "game",
+    "credit": "Generated with Sound",
+    "permission": null
+  },
+  {
+    "file": "link_spark.wav",
+    "role": "Chain reaction",
+    "origin": "c009617",
+    "sha256": "98829d806cb818edac545e24e5065f5921d6219722bf4ea9d6233017a6776f2c",
+    "scope": "game",
+    "credit": "Generated with Sound",
+    "permission": null
+  },
+  {
+    "file": "mochi_charm.wav",
+    "role": "Mochi assist",
+    "origin": "75eb0b5",
+    "sha256": "c7abecea6a7ab521f77eef6dc3ced6e2ad8d685f5f4b1b5cfc88bf0de0b1ac94",
+    "scope": "game",
+    "credit": "Mochi charm generated with Sound",
+    "permission": null
+  },
+  {
+    "file": "point_get.flac",
+    "role": "Private Sound Lab combat comparison",
+    "origin": "a00a315",
+    "sha256": "aed2b41337e0267f304097fbb0e1227833d1979a03e22e309b38113a803c362a",
+    "scope": "lab",
+    "credit": null,
+    "permission": null
+  }
+]

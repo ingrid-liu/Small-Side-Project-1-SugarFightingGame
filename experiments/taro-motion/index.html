@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taro | Strawberry Lake</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#20171e;color:#fff4e4;font:15px system-ui;display:grid;min-height:100svh;place-items:center}
+main{width:min(100%,155svh);padding:12px}header,footer{display:flex;align-items:center;gap:10px}
+header{padding:0 5px 12px}strong{font-size:19px}span{color:#e6be97}#action{margin-left:auto}
+canvas{width:100%;aspect-ratio:16/9;display:block;touch-action:pan-y;cursor:grab}footer{padding:12px 0 0;gap:4px}
+button{background:none;color:inherit;border:0;display:grid;place-items:center;min-width:36px;height:40px;cursor:pointer;font:inherit}
+button:hover,button[aria-pressed=true]{color:#ffd270;background:#432f38;border-radius:6px}
+svg{width:21px;height:21px}input{accent-color:#ffbd75;min-width:32px;flex:1}small{font-variant-numeric:tabular-nums}
+@media(max-width:570px){small,header span{display:none}main{padding:3px}footer{gap:0}}
+</style>
+<main>
+<header><strong>Strawberry Lake</strong><span> / Taro</span><b id="action"></b></header>
+<canvas width="960" height="540" aria-label="Taro animation, drag horizontally to rotate"></canvas>
+<footer>
+<button id="play" title="Pause"></button>
+<input id="track" type="range" min="0" max="12" step=".01" value="0" aria-label="Timeline">
+<small id="time"></small>
+<button id="slow" title="Half speed">0.5x</button>
+<button id="left" title="Rotate left"></button>
+<button id="right" title="Rotate right"></button>
+<button id="reset" title="Reset view"></button>
+</footer></main>
+<script src="motion.js"></script>
+</html>
