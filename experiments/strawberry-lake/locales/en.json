@@ -14,6 +14,10 @@
     "exit": "Exit practice",
     "map": "Map",
     "album": "Album",
+    "story": "Story",
+    "chapter": "Chapter",
+    "previousScene": "Previous scene",
+    "nextScene": "Next scene",
     "jump": "Jump to stage",
     "room": "Backpack",
     "guide": "Field Guide",
@@ -230,6 +234,7 @@
     "1": {
       "title": "Strawberry Lake",
       "intro": "Taro reaches for a berry. A single red thread slips loose.",
+      "return": "A white pup tugs the thread. Come along, Mochi!",
       "boss": "Shortcake"
     },
     "2": {

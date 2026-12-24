@@ -100,6 +100,11 @@ your stars and personal bests. Select a photograph to revisit that map
 stop. Open **Credits** here or in **Settings**. The final postcard changes
 after defeating the Sugar King.
 
+**Album > Story** replays the opening and return scenes of cleared chapters
+without entering combat. Choose a chapter or step through the scenes with
+the arrows. Play advances every five seconds and stops on the last scene.
+Reduced motion starts the viewer paused. Closing it returns to your game.
+
 ## Sound and motion
 
 In **Settings**, adjust music and effects separately or turn on **Reduce

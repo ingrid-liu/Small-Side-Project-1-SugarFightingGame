@@ -15,6 +15,10 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | Story replay in the journey album
+
+Album > Story replays two captioned scenes per cleared chapter on its own canvas and clock. It supports manual steps, chapter selection and five-second playback. Reduced motion starts paused. Credits from Settings cannot enter the viewer. Verified locked chapters, all 20 beats, return to defeat with progress and audio restored, and three viewport sizes. Passed 26 tests and both local packaged campaigns plus Mac bundle checks. Native launch not repeated.
+
 ## 2026-12-23 | Thread Combo
 
 A campaign graze opens a two-second window on the simulation clock. Launch X in that window to thread three or more sweets together. A red route, stitched stars and a score callout celebrate the move without changing damage, points or mastery. The window is captured on launch, not on impact. Verified 22 tests, two local packaged campaigns and the Mac bundle. Captured a staged four-target sequence with the actual game simulation (1,000 points).

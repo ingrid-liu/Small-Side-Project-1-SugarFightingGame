@@ -71,7 +71,9 @@ for(const [setting,clip] of [[storyMusic,get('thread')],[bossMusic,get('rushTrac
   syncAudio()
  }
 }
+function watchingStory(){return get('album').open&&!get('storybook').hidden}
 function activeTrack(){
+ if(watchingStory())return tracks[Number(storyMusic.checked)]
  if(bossMusic.checked&&s?.boss&&['play','draft','pause'].includes(state))return tracks[2]
  const story=['ready','intro','map','won','recap'].includes(state)&&!s?.rehearsal
  return tracks[Number(storyMusic.checked&&story)]
@@ -90,7 +92,8 @@ function syncScene(){
    sceneMix.disabled=true
   }
  }
- for(const channel of tracks)channel.eq?.select(sceneMix.checked?scenePreset(state,!!s?.boss):null)
+ const preset=watchingStory()?'Story':scenePreset(state,!!s?.boss)
+ for(const channel of tracks)channel.eq?.select(sceneMix.checked?preset:null)
 }
 sceneMix.onchange=()=>{
  try{localStorage.setItem('taro.sceneMix',sceneMix.checked?'yes':'no')}catch{}
@@ -123,7 +126,7 @@ function syncAudio(){
  syncScene()
  const silent=muted||away||document.hidden
  const stopped=state==='pause'||silent
- const duck={draft:.38,intro:.58,map:.68,lost:.25,won:.55,recap:.55}[state]??1
+ const duck=watchingStory() ? .68 : ({draft:.38,intro:.58,map:.68,lost:.25,won:.55,recap:.55}[state]??1)
  const target=silent?0:mix.music/100*duck
  const selected=activeTrack()
  for(const track of tracks){
@@ -824,6 +827,11 @@ function draw(){
 function loop(now){
  let dt=max(0,min(.1,(now-last)/1000));last=now
  if(away||document.hidden){requestAnimationFrame(loop);return}
+ if(watchingStory()){
+  tickStorybook(dt)
+  requestAnimationFrame(loop)
+  return
+ }
  sceneTime+=dt
  if(state==='map'){
   if(reduced())Route.skip(route)

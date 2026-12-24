@@ -148,10 +148,22 @@ dialog output{font-size:14px;line-height:1.45}
 <header>
 <strong id="albumTitle">{{ui.title}}</strong>
 <button id="photos" aria-pressed="true">{{ui.album}}</button>
+<button id="storyTab" aria-pressed="false" aria-controls="storybook">{{ui.story}}</button>
 <button id="credits" aria-pressed="false">{{ui.credits}}</button>
 <button id="closeAlbum" aria-label="{{ui.closeAlbum}}">&times;</button>
 </header>
 <div id="albumBody">
+<div id="storybook" hidden>
+<canvas id="storyPhoto" width="800" height="450" aria-hidden="true"></canvas>
+<div id="storyCaption"><canvas id="storyPup" width="68" height="54" aria-hidden="true" hidden></canvas>
+<p id="storyLine" aria-live="polite" aria-atomic="true"></p></div>
+<section>
+<button id="storyPrev" aria-label="{{ui.previousScene}}">&#9664;</button>
+<select id="chapter" aria-label="{{ui.chapter}}"></select>
+<button id="storyNext" aria-label="{{ui.nextScene}}">&#9654;</button>
+<button id="storyPlay">{{ui.play}}</button>
+</section>
+</div>
 <div id="collection">
 <div id="albumSummary"></div>
 <div id="prints"></div>
@@ -248,6 +260,22 @@ footer button:focus-visible,footer select:focus-visible,#leaveRun button:focus-v
 #albumTitle{font: bold 24px Georgia,serif;color:#ffe3a3}
 #album button[aria-pressed=true]{color:#361b32;background:#ffd868}
 #albumBody{overflow:auto;overscroll-behavior:contain}
+#storyPhoto{width:min(100%,max(270px,calc((94svh - 210px)*16/9)));margin:auto;display:block;cursor:default;image-rendering:auto}
+#storyCaption{display:flex;align-items:center;justify-content:center;padding:0 14px;gap:8px;min-height:64px}
+#storyPup{width:54px;height:auto;aspect-ratio:68/54;cursor:default}
+#storyLine{text-align:center;margin:8px 0;font:20px/1.4 Georgia,serif}
+#storybook section{justify-content:center;gap:6px;flex-wrap:nowrap}
+#chapter{min-width:0;max-width:330px;height:42px;background:#512744;color:inherit;font:inherit;border:1px solid #ac7490}
+#storyPlay{width:90px;background:#ffd868;color:#361b32}
+#storybook button:disabled{opacity:.4;cursor:default}
+@media(max-width:540px){
+ #albumTitle{position:absolute;clip-path:inset(50%);width:1px;overflow:hidden}
+ #closeAlbum{margin-left:auto}
+ #storyLine{font-size:17px}
+ #chapter{font-size:13px}
+ #storyPlay{width:64px}
+ #storybook section{padding:6px}
+}
 #collection{padding:16px}
 #albumSummary{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:2px 0 16px;color:#ffdf96}
 #prints{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:15px}

@@ -147,7 +147,7 @@ const Scenes = (() => {
     g.restore();
   }
 
-  function draw(g, sheet, stage, time, phase, reduceMotion) {
+  function draw(g, sheet, stage, time, phase, reduceMotion, photoOnly=false) {
     const ending = phase === "ending";
     const returning = ending || phase === "return";
     const index = ending ? 0 : stage - 1;
@@ -173,6 +173,10 @@ const Scenes = (() => {
       g.restore();
     }
     windowLight(g, t, landmarks[0]);
+    if (photoOnly) {
+      g.restore();
+      return;
+    }
 
     const shade = g.createLinearGradient(0, 303, 0, 450);
     shade.addColorStop(0, "rgba(22,10,19,0)");

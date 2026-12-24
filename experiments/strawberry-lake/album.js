@@ -1,10 +1,75 @@
 'use strict'
 function initAlbum(){
  const album=get('album'),photos=get('photos'),credits=get('credits')
- function tab(showCredits){
-  get('collection').hidden=showCredits
+ const tabStory=get('storyTab'),book=get('storybook'),chapter=get('chapter')
+ const frame=get('storyPhoto').getContext('2d'),play=get('storyPlay')
+ let scene=0,elapsed=0,playing=false
+ const lastScene=()=>clearedStages()*2-1
+ function paint(){
+  const n=Math.floor(scene/2)+1
+  const ending=n===finalStage&&scene%2
+  const phase=ending?'ending':scene%2?'return':'intro'
+  Scenes.draw(frame,ending?kitchen:journey,n,elapsed,phase,reduced(),true)
+  if(n===2&&!reduced())rainOnGlass(frame,elapsed)
+  if(scene===1){
+   const pup=Mochi.create(0)
+   const icon=get('storyPup').getContext('2d')
+   icon.clearRect(0,0,68,54)
+   pup.x=34
+   pup.wag=reduced()?0:elapsed*12
+   Mochi.draw(icon,pup,53)
+  }
+ }
+ function showScene(index,auto=false){
+  scene=Math.max(0,Math.min(lastScene(),index))
+  elapsed=0
+  const n=Math.floor(scene/2)+1
+  chapter.value=String(n)
+  get('storyPup').hidden=scene!==1
+  const entry=campaign.stages[n]
+  get('storyLine').textContent=scene%2?(entry.return??campaign.ending.line):entry.intro
+  get('storyPrev').disabled=scene===0
+  get('storyNext').disabled=scene===lastScene()
+  setPlaying(auto)
+  paint()
+ }
+ function setPlaying(on){
+  playing=on
+  play.textContent=on?ui.pause:scene===lastScene()?ui.replay:ui.play
+ }
+ get('storyPrev').onclick=()=>showScene(scene-1)
+ get('storyNext').onclick=()=>showScene(scene+1)
+ chapter.onchange=()=>showScene((Number(chapter.value)-1)*2)
+ play.onclick=()=>{
+  if(!playing&&scene===lastScene())showScene(0,true)
+  else setPlaying(!playing)
+ }
+ function tick(dt){
+  if(!playing)return
+  elapsed+=dt
+  if(elapsed>=5){
+   if(scene===lastScene())setPlaying(false)
+   else showScene(scene+1,true)
+  }else if(!reduced())paint()
+ }
+ motion.addEventListener('change',()=>{
+  if(album.open&&!book.hidden){
+   if(reduced())setPlaying(false)
+   paint()
+  }
+ })
+ function tab(name){
+  const story=name==='story',showCredits=name==='credits'
+  get('collection').hidden=showCredits||story
+  book.hidden=!story
+  tabStory.setAttribute('aria-pressed',String(story))
+  if(story){
+   chapter.replaceChildren(...levels.slice(1,clearedStages()+1).map((name,i)=>new Option((i+1)+'  '+name,String(i+1))))
+   showScene(0,!reduced())
+  }else setPlaying(false)
+  if(album.open)syncAudio()
   get('byline').hidden=!showCredits
-  photos.setAttribute('aria-pressed',String(!showCredits))
+  photos.setAttribute('aria-pressed',String(!showCredits&&!story))
   credits.setAttribute('aria-pressed',String(showCredits))
   get('albumBody').scrollTop=0
  }
@@ -50,6 +115,7 @@ function initAlbum(){
   postcard.getContext('2d').drawImage(kitchen,0,completed?half:0,kitchen.width,half,0,0,640,360)
   // Settings may be opened over a paused battle or an unfinished restore.
   photos.hidden=get('mixer').open
+  tabStory.hidden=photos.hidden||!cleared
   if(!photos.hidden){
    const total=Mastery.total(cleared,mastery)
    const best=Math.max(...mastery.map(m=>m.chain))
@@ -59,17 +125,25 @@ function initAlbum(){
     textNode('span',msg('collection','best',{chain:best?best+'x':collection.none})))
    get('prints').replaceChildren(...levels.slice(1).map((_,i)=>print(i+1,cleared)))
   }
-  tab(showCredits)
+  tab(showCredits?'credits':'photos')
   album.showModal()
   get('closeAlbum').focus()
  }
- photos.onclick=()=>tab(false)
- credits.onclick=()=>tab(true)
+ photos.onclick=()=>tab('photos')
+ tabStory.onclick=()=>{if(!tabStory.hidden){startAudio();tab('story')}}
+ credits.onclick=()=>tab('credits')
  get('albumButton').onclick=()=>open(false)
  get('aboutGame').onclick=()=>open(true)
  get('closeAlbum').onclick=()=>album.close()
  album.addEventListener('close',()=>{
-  if(!album.open)get('prints').replaceChildren()
+  if(album.open)return
+  get('prints').replaceChildren()
+  if(!book.hidden){
+   book.hidden=true
+   setPlaying(false)
+   syncAudio()
+  }
  })
+ return tick
 }
-initAlbum()
+const tickStorybook=initAlbum()

@@ -23,7 +23,7 @@ function validate(catalog){
  fields('stages',Array.from({length:finalStage},(_,i)=>String(i+1)))
  for(let n=1;n<=finalStage;n++){
   const keys=['title','intro',bossArrival[n]?'boss':'wave']
-  if(n>1&&n<finalStage)keys.push('return')
+  if(n<finalStage)keys.push('return')
   record('stages',n,keys)
  }
  fields('gear',cards.map(card=>card.id))
@@ -89,7 +89,7 @@ function validate(catalog){
  })
  section('ui',`
   startup retry title brand windowTitle saveWarning start back leave practice rehearse exit
-  map album jump room guide equipment settings chainTitle empty mute unmute leaveTitle leaveNote
+  map album story chapter previousScene nextScene jump room guide equipment settings chainTitle empty mute unmute leaveTitle leaveNote
   stay leaveConfirm credits closeAlbum original team artist musicCredit samples archive thanks
   closeBook gear chainLabel charge launch closeMix music effects sceneMix storyMusic bossMusic quiet autoStory save
   export import code cancel copy review replace backpack gifts outfits close pin musicBox badge
