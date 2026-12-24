@@ -1,7 +1,9 @@
-# Strawberry Lake playtest
+# Sugar Fighting | Sugar Journey
 
-Run `node build.cjs` here and open Strawberry-Lake.html offline. The builder
-inlines the sprite sheet, village and sweets. No external dependencies.
+Run `node build.cjs Sugar-Journey.html` here and open Sugar-Journey.html
+offline. The builder embeds art, scripts and the original repository's
+background track and effect files. Verify rights before public distribution.
+Audio has independent music and effect levels plus a master mute.
 
 Move with Left and Right. Tap Space for one shot or hold it to repeat.
 All stages require a keyboard. Old auto-fire preferences are ignored.
@@ -20,9 +22,16 @@ up to two damage to the boss; a direct charged shot deals three.
 
 Clear Strawberry Lake to unlock Candy Waltz. Both stages use the same lake.
 The second stage adds lateral movement and requires 60 seconds of survival.
-Clear Candy Waltz to open Macaron Tower. Survive another minute against
+Clear Candy Waltz to open Macaron Tower. Fight the Macaron Queen alongside
 smaller fast chocolates and macarons with two layers. A charged chain
 breaks both layers at once. Select an unlocked stage in the Stages menu.
+Map opens the walking route. Use arrows to select unlocked stops, Enter
+to enter, or click a marker. Next after a clear walks to the next stop.
+Each location opens on a story frame. Reduced motion skips the dissolve.
+Gummy Forest, Chocolate River, Ice Cream Mountain, Caramel Volcano, Cotton
+Candy Sky, Chocolate Factory and The Sugar King complete the route. Stages
+3, 5, 7 and 10 introduce a boss halfway through the minute. Defeat it
+before time expires. Survive the other non-boss stages for one minute.
 Scores and unlocks use browser storage
 when available. Local file storage may vary by browser and file path.
 
@@ -35,7 +44,10 @@ players whether they can spot the safe route and trigger a chain deliberately.
 
 ## Gear draft
 
-Open Field Guide before a run or while paused to inspect the ten cards.
+Open Field Guide before a run or while paused to inspect the fourteen cards.
+Juicer unlocks at 2, Double Greens at 4, Freeze at 5 and Veggie Storm at 6.
+Candy Magnet widens grazes; Leaf Battery fills the meter; Berry Heart grants
+an extra heart; Leaf Pulse chains to a fifth target.
 Dinner Dash grants +30% movement for the run. Espresso Rush starts on the
 second target of a chain, giving +80% movement and +50% fire rate for
 five seconds of play. A new chain refreshes the timer. Bonuses from Dash
@@ -74,6 +86,9 @@ before integration. The offline game itself needs no npm packages.
 - Boss only: `node --test tests/unit/boss.test.cjs`
 - Companion only: `node --test tests/unit/mochi.test.cjs`
 - Guide and Rush: `node --test tests/browser/guide.test.cjs`
+- Full ten-stage movement replay: `node --test tests/browser/campaign.test.cjs`
+- Map and progression gates: `node --test tests/browser/journey.test.cjs`
+- Audio: `node --test tests/browser/audio.test.cjs`
 - Tower only: `node --test tests/unit/tower.test.cjs`
 - Journey only: `node --test --test-name-pattern='complete all three' tests/browser/slice.test.cjs`
 - All rules: `node --test tests/unit/*.test.cjs`

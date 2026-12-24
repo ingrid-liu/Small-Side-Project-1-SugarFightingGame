@@ -19,8 +19,12 @@ test('Candy Waltz remains a survival stage',()=>{
  assert.equal(outcome(2,{life:0,t:60}),'lost')
 })
 
-test('Macaron Tower rewards survival only when still alive at the deadline',()=>{
- assert.equal(outcome(3,{life:1,t:59.99}),null)
- assert.equal(outcome(3,{life:1,t:60}),'won')
- assert.equal(outcome(3,{life:0,t:60}),'lost')
+test('all later boss stages require a knockout; other stops require survival',()=>{
+ for(const stage of [3,5,7,10]){
+  assert.equal(outcome(stage,{life:1,t:59.99}),null)
+  assert.equal(outcome(stage,{life:1,t:60,boss:{hp:1}}),'lost')
+  assert.equal(outcome(stage,{life:1,t:60,boss:{hp:0}}),'won')
+  assert.equal(outcome(stage,{life:0,t:60,boss:{hp:0}}),'lost')
+ }
+ for(const stage of [4,6,8,9])assert.equal(outcome(stage,{life:1,t:60}),'won')
 })

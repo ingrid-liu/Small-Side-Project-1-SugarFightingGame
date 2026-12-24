@@ -31,6 +31,12 @@ function gearIcon(card){
  return img
 }
 function refreshKit(){
+ for(const id of s.ids){
+  if(s.applied.has(id))continue
+  if(id==='battery')charge(100)
+  if(id==='heart')s.life++
+  s.applied.add(id)
+ }
  poses=classicTaro(s.ids,wearing)
  if(!s.pet&&(stage>1||s.ids.includes('mochi')))s.pet=Mochi.create(s.x)
  const visible=s.pet&&!s.ids.includes('mochi')?[...s.ids,'mochi']:s.ids
@@ -69,7 +75,7 @@ const gearNotes={
 function openGuide(){
  if(!s||!['ready','pause','won','lost'].includes(state))return
  const book=get('book'),pages=get('pages')
- const buttons=Gear.cards.map(card=>{
+ const buttons=[...Gear.cards].sort((a,b)=>Gear.unlockStage(a.id)-Gear.unlockStage(b.id)).map(card=>{
   const btn=document.createElement('button')
   btn.className='card '+card.rarity
   const tier=document.createElement('small'),name=document.createElement('strong')

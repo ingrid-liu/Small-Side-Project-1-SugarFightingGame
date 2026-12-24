@@ -10,7 +10,13 @@ let plate,poses,items,state='ready',s,audio,muted=false,last=0
 const held=new Set()
 const triggers=new Set()
 let stage=1,unlocked=false,musicBox=false,kitchen,sceneTime=0
-const levels=['','Strawberry Lake','Candy Waltz','Macaron Tower']
+const levels=['','Strawberry Lake','Candy Waltz','Macaron Tower','Gummy Forest',
+ 'Chocolate River','Ice Cream Mountain','Caramel Volcano','Cotton Candy Sky',
+ 'Chocolate Factory','The Sugar King']
+const finalStage=levels.length-1
+const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
+let journey,route,stop=1
+let highest=1,completed=false
 const records=levels.map(()=>0)
 let badge=false,wearing=false
 try{
@@ -18,7 +24,11 @@ try{
  musicBox=unlocked&&localStorage.getItem('taro.musicBox')==='yes'
  badge=musicBox&&['taro.badge','taro.crown','taro.trio'].some(key=>localStorage.getItem(key)==='yes')
  wearing=badge&&localStorage.getItem('taro.star')!=='felt'
- for(const n of [1,2,3])records[n]=Number(localStorage.getItem('taro.best.'+n))||0
+ highest=badge?4:musicBox?3:unlocked?2:1
+ const saved=Number(localStorage.getItem('taro.highest'))
+ if(badge&&Number.isInteger(saved)&&saved>highest&&saved<=finalStage)highest=saved
+ completed=highest===finalStage&&localStorage.getItem('taro.completed')==='yes'
+ for(let n=1;n<=finalStage;n++)records[n]=Number(localStorage.getItem('taro.best.'+n))||0
 }catch{}
 function cut(im,x,y,w,h){
  const a=surface(w,h)
@@ -28,17 +38,54 @@ function cut(im,x,y,w,h){
  a.putImageData(pixels,0,0)
  return a.canvas
 }
+const mix={music:22,effects:65}
+let audioStarted=false
+function syncAudio(){
+ const music=get('music')
+ music.volume=muted?0:mix.music/100
+ for(const id of ['coin','loss'])get(id).volume=muted?0:mix.effects/100
+ if(!audioStarted||!music.volume||document.hidden||state==='pause')music.pause()
+ else if(music.paused)music.play().catch(()=>{})
+ get('sound').ariaLabel=get('sound').title=muted?'Unmute':'Mute'
+ get('waves').setAttribute('d',muted?'M16 9l6 6m0-6-6 6':'M15 9q3 3 0 6M18 5q7 7 0 14')
+}
+function soundEffect(id){
+ if(muted||!mix.effects)return
+ const clip=get(id)
+ clip.currentTime=0
+ clip.play().catch(()=>{})
+}
+for(const channel of Object.keys(mix)){
+ const slider=get(channel+'Level')
+ try{slider.value=localStorage.getItem('taro.'+channel)??slider.value}catch{}
+ function read(){
+  mix[channel]=slider.valueAsNumber
+  get(channel+'Value').value=slider.value+'%'
+ }
+ read()
+ slider.oninput=()=>{
+  read()
+  try{localStorage.setItem('taro.'+channel,slider.value)}catch{}
+  syncAudio()
+ }
+}
+try{muted=localStorage.getItem('taro.muted')==='yes'}catch{}
+syncAudio()
+document.addEventListener('visibilitychange',syncAudio)
+get('mix').onclick=()=>get('mixer').showModal()
+get('closeMix').onclick=()=>get('mixer').close()
+get('effectsLevel').onchange=()=>soundEffect('coin')
 function tone(freq,length=.09){
- if(muted||!audio)return
+ if(muted||!audio||!mix.effects)return
  const osc=audio.createOscillator(),gain=audio.createGain()
  osc.type='triangle';osc.frequency.value=freq;osc.connect(gain).connect(audio.destination)
- gain.gain.setValueAtTime(.09,audio.currentTime)
+ gain.gain.setValueAtTime(.09*mix.effects/100,audio.currentTime)
  gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+length)
  osc.start();osc.stop(audio.currentTime+length)
 }
 let checkpoint=[]
-const entries=[[],[],[],[]]
-for(const n of [2,3]){
+const entries=levels.map(()=>[])
+for(let n=2;n<=finalStage;n++){
  try{
   const saved=JSON.parse(localStorage.getItem('taro.entry.'+n))
   if(Array.isArray(saved)&&saved.length<n&&new Set(saved).size===saved.length&&
@@ -48,13 +95,15 @@ for(const n of [2,3]){
 function reset(){
  s={ids:[...checkpoint],used:[],xp:0,picked:false,rush:0,world:0,ice:0,spawned:0,
     x:458,t:0,life:3,score:0,power:0,streak:0,lastKill:0,best:0,dist:0,face:1,moving:false,
-    shot:0,queued:false,flash:0,safe:0,wave:0,next:1.45,rain:6,shots:[],fx:[],links:[],sweets:[]}
+    shot:0,queued:false,flash:0,safe:0,wave:0,next:1.45,rain:6,shots:[],fx:[],links:[],sweets:[],applied:new Set()}
  refreshKit()
  ;[[426,117,0],[627,205,1],[267,296,2],[585,26,2],[202,-34,0]].forEach(([x,y,k])=>spawn(x,y,k))
 }
 function spawn(x,y,kind){
  const candy={x,y,kind,v:87+s.t*1.35,passed:false,origin:x,born:s.world,hp:1}
- if(stage===3)Tower.spawn(candy,s.spawned++)
+ candy.volley=!!s.boss
+ if(stage>=3&&!s.boss)Tower.spawn(candy,s.spawned++)
+ if(stage>3)candy.v*=1+(stage-3)*.04
  s.sweets.push(candy)
 }
 const room=get('home')
@@ -84,9 +133,9 @@ function openRoom(){
  get('carousel').classList.toggle('locked',!musicBox)
  dress()
  get('count').textContent=[unlocked,musicBox,badge].filter(Boolean).length+' / 3'
- get('go').textContent=state==='ready'&&unlocked?levels[musicBox?3:2]:get('start').textContent
+ get('go').textContent=state==='ready'&&unlocked?levels[highest]:get('start').textContent
  room.showModal()
- showToy(state==='won'?stage:musicBox?3:unlocked?2:1,state==='won')
+ showToy(state==='won'?min(stage,3):musicBox?3:unlocked?2:1,state==='won')
 }
 get('pin').onclick=()=>showToy(1,true)
 get('carousel').onclick=()=>showToy(2,true)
@@ -101,27 +150,34 @@ get('wear').onclick=get('badge').onclick=()=>{
 }
 get('room').onclick=openRoom
 get('close').onclick=()=>room.close()
-get('go').onclick=()=>{room.close();toggle(state==='ready'&&unlocked?(musicBox?3:2):0)}
+get('go').onclick=()=>{room.close();toggle(state==='ready'&&unlocked?highest:0)}
 function status(next){
  sceneTime=0
  state=next;held.clear()
+ syncAudio()
+ if(next==='won'||next==='draft')soundEffect('coin')
+ if(next==='lost')soundEffect('loss')
  triggers.clear();s.queued=false
- get('room').hidden=['play','enter','draft'].includes(state)
+ get('room').hidden=['play','enter','draft','intro','map'].includes(state)
+ get('map').hidden=get('room').hidden||state==='pause'
  get('guide').hidden=get('room').hidden
+ get('mix').hidden=get('room').hidden
  get('guide').disabled=false
  get('chain').hidden=!['play','pause','draft'].includes(state)
- canvas.style.imageRendering=state==='ready'||(state==='won'&&stage===1)?'auto':'pixelated'
+ canvas.style.imageRendering=['ready','intro'].includes(state)||(state==='won'&&[1,finalStage].includes(stage))?'auto':'pixelated'
  get('room').disabled=false
  get('room').textContent='Backpack'
  if(next==='won'||next==='lost'){
-  const first=next==='won'&&![false,unlocked,musicBox,badge][stage]
+  const first=next==='won'&&stage<=3&&![false,unlocked,musicBox,badge][stage]
   if(first&&stage===3){
    badge=wearing=true
    refreshKit()
   }
   if(next==='won'&&stage===1)unlocked=true
   if(next==='won'&&stage===2)musicBox=true
-  if(next==='won'&&stage<3){
+  if(next==='won'&&stage===finalStage)completed=true
+  if(next==='won'&&stage<finalStage){
+   highest=max(highest,stage+1)
    entries[stage+1]=[...s.ids]
    try{localStorage.setItem('taro.entry.'+(stage+1),JSON.stringify(s.ids))}catch{}
   }
@@ -133,27 +189,47 @@ function status(next){
    if(unlocked)localStorage.setItem('taro.stage2','yes')
    if(musicBox)localStorage.setItem('taro.musicBox','yes')
    if(badge)localStorage.setItem('taro.badge','yes')
+   localStorage.setItem('taro.highest',highest)
+   if(completed)localStorage.setItem('taro.completed','yes')
   }catch{}
  }
- get('other').hidden=!unlocked||['play','pause','enter','draft'].includes(state)
+ get('other').hidden=!unlocked||get('room').hidden||state==='pause'
  const menu=get('other')
  menu.replaceChildren(new Option('Stages',''))
- for(let i=1;i<=(musicBox?3:unlocked?2:1);i++)menu.add(new Option(i+'  '+levels[i],String(i)))
- get('start').textContent=({ready:'Strawberry Lake',enter:'Skip',play:'Pause',draft:'Pause',pause:'Resume',won:stage<3?'Next':'Replay',lost:'Retry'})[state]
+ for(let i=1;i<=highest;i++)menu.add(new Option(i+'  '+levels[i],String(i)))
+ get('start').textContent=({ready:'Strawberry Lake',map:'Enter',intro:'Play',enter:'Skip',play:'Pause',draft:'Pause',pause:'Resume',won:stage<finalStage?'Next':'Replay',lost:'Retry'})[state]
 }
+function travel(from,to){
+ stop=max(1,min(highest,to))
+ route=Route.create(from,stop)
+ if(reduced())Route.skip(route)
+ status('map')
+}
+function visit(n){
+ stage=n
+ checkpoint=[...entries[n]]
+ reset()
+ status('intro')
+}
+get('map').onclick=()=>travel(state==='ready'?highest:stage,state==='ready'?highest:stage)
+get('other').onchange=e=>{if(e.target.value)visit(Number(e.target.value))}
 function toggle(destination=0){
  if(!plate)return
+ audioStarted=true
  if(!audio&&window.AudioContext)audio=new AudioContext()
  audio?.resume()
- if(state==='ready'&&!destination&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ if(!destination&&state==='won'&&stage<finalStage)return travel(stage,stage+1)
+ if(!destination&&state==='map'){
+  if(route.d!==route.goal){Route.skip(route);return}
+  return visit(stop)
+ }
+ if(!destination&&state==='intro')return status(reduced()?'play':'enter')
+ if(state==='ready'&&!destination&&!reduced()){
   tone(660,.35)
   return status('enter')
  }
  if(destination){
   stage=destination
-  checkpoint=[...entries[stage]]
- }else if(state==='won'&&stage<3){
-  stage++
   checkpoint=[...entries[stage]]
  }
  if(destination||state==='lost'||state==='won')reset()
@@ -222,9 +298,13 @@ function advance(dt){
  s.moving=abs(s.x-prev)>.01
  if(s.moving){s.face=Math.sign(dx);s.dist+=abs(s.x-prev)}
  if(s.pet)Mochi.step(s.pet,dt,s.x)
- if(stage===1&&s.t>=40){
-  if(!s.boss){s.boss=Shortcake.create();tone(220,.35)}
-  if(enemyDt)Shortcake.step(s.boss,enemyDt,spawn)
+ if(bosses[stage]&&s.t>=(stage===1?40:30)){
+  if(!s.boss){
+   s.encounter=stage===1?Shortcake:Foes
+   s.boss=s.encounter.create(stage)
+   tone(220,.35)
+  }
+  if(enemyDt)s.encounter.step(s.boss,enemyDt,spawn)
  }
  if(!s.boss&&s.world>=s.rain){
   spawn(s.x,-33,0)
@@ -243,17 +323,13 @@ function advance(dt){
  }
  s.shot=max(0,s.shot-dt)
  if(!s.shot&&(triggers.size||s.queued))shoot()
- for(const m of s.sweets){
-  m.y+=enemyDt*m.v
-  // Settle into a predictable lane before reaching the character.
-  if(stage===2)m.x=max(30,min(770,m.origin+54*sin(2.4*(s.world-m.born))*min(1,max(0,(269-m.y)/90))))
- }
+ if(enemyDt)for(const m of s.sweets)Waves.move(m,stage,s.world,enemyDt)
  for(const b of s.shots){
   b.y-=dt*b.v
   b.x+=dt*(b.vx||0)
   const m=s.sweets.find(m=>!m.dead&&m!==b.previous&&hypot(m.x-b.x,m.y-b.y)<((m.radius||30)+(b.chain?12:0)))
   if(!m){
-   if(s.boss&&Shortcake.hit(s.boss,b)){
+   if(s.boss&&s.encounter.hit(s.boss,b)){
     b.dead=true
     s.score+=b.chain?300:100
     tone(b.chain?990:530)
@@ -268,7 +344,7 @@ function advance(dt){
   hit(m,1)
   if(b.chain){
    let from=m
-   for(let n=2;n<=4;n++){
+   for(let n=2;n<=(s.ids.includes('pulse')?5:4);n++){
     const distance=o=>hypot(o.x-from.x,o.y-from.y)
     const to=s.sweets.filter(o=>!o.dead&&o.y>0&&o.y<375&&distance(o)<145)
       .sort((a,b)=>distance(a)-distance(b))[0]
@@ -290,8 +366,9 @@ function advance(dt){
    if(s.safe<=0)takeHit()
   }else if(m.y>=331){
    m.passed=true
-   if(gap<87)s.xp++
-   if(gap<87&&s.power<100){
+   const graze=gap<(s.ids.includes('magnet')?117:87)
+   if(graze)s.xp++
+   if(graze&&s.power<100){
     charge(50)
     if(s.power<100)tone(850)
     burst(s.x,242,'GRAZE',gold)
@@ -315,16 +392,33 @@ function label(str,x,y,z,col='white',outline=false){
  g.fillStyle=col;g.fillText(str,x,y)
 }
 function sweet(m){
- if(stage===3&&Tower.draw(g,m))return
+ if(stage>=3&&Tower.draw(g,m))return
  const w=[52,62,50][m.kind],h=[52,36,42][m.kind]
  g.drawImage(items[m.kind],round(m.x-w/2),round(m.y-h/2),w,h)
 }
 function draw(){
- if(state==='ready')return kitchenFrame(false)
+ if(state==='ready'||state==='intro'){
+  Scenes.draw(g,journey,stage,sceneTime,'intro',reduced())
+  if(state==='ready'){
+   box(18,16,189,36,ink)
+   label('SUGAR FIGHTING',112,35,19,gold)
+  }
+  return
+ }
+ if(state==='won'&&stage===finalStage)return Scenes.draw(g,journey,1,sceneTime,'ending',reduced())
+ if(state==='map'){
+  Route.draw(g,route,highest,poses)
+  box(0,400,800,50)
+  label(String(stop).padStart(2,'0')+'  '+levels[stop],400,425,22,gold)
+  label(completed?'ALL CLEAR':highest+' / '+finalStage,716,425,16,pink)
+  get('start').textContent=route.d===route.goal?'Enter':'Skip walk'
+  return
+ }
  if(state==='won'&&stage===1)return kitchenFrame(true)
- g.drawImage(plate,0,0,800,450)
+ if(stage>=4)Worlds.draw(g,stage,s.world)
+ else g.drawImage(plate,0,0,800,450)
  if(stage===3)Tower.background(g)
- if(s.boss)Shortcake.draw(g,s.boss)
+ if(s.boss)s.encounter.draw(g,s.boss)
  const x=round(s.x)
  if(s.rush>0&&s.moving){
   for(let i=0;i<3;i++){
@@ -393,7 +487,7 @@ function draw(){
   label(o.label,o.x,o.y-14-65*o.age,18,o.col,true)
  }
  box(15,14,174,39)
- for(let i=0;i<3;i++)label('♥',40+24*i,34,21,i<s.life?pink:'#83566d')
+ for(let i=0;i<(s.ids.includes('heart')?4:3);i++)label('♥',31+20*i,34,19,i<s.life?pink:'#83566d')
  box(111,29,65,10,'#805669')
  box(111,29,round(65*s.power/100),10,'#cafa69')
  box(608,14,176,39);label('SCORE',650,34,15,pink);label(String(s.score).padStart(6,'0'),730,34,20)
@@ -403,7 +497,7 @@ function draw(){
   label('X',306,420,19)
   label('CHAIN READY!',415,420,20,ink)
  }else{
-  box(285,402,230,34);label('0'+stage+'  '+levels[stage],400,420,17)
+  box(270,402,260,34);label(String(stage).padStart(2,'0')+'  '+levels[stage],400,420,17)
  }
  if(s.rush>0){
   box(630,402,154,34)
@@ -423,8 +517,8 @@ function draw(){
   label(state==='pause'?'Paused':state==='won'?'Stage Clear!':s.life>0?"Time's up!":'Game Over',400,157,34,gold)
   label('Score '+s.score+'   Best chain '+s.best,400,200,19)
   label((s.record?'New record!  ':'Personal best  ')+records[stage],400,231,18,gold)
-  if(state==='won')label(stage===2?'Next: Macaron Tower':'Starlight Badge',400,268,21,pink)
-  if(state==='lost'&&s.boss)label('Shortcake: '+s.boss.hp+' HP left',400,268,21,pink)
+  if(state==='won')label(stage===finalStage?'The Sugar King has fallen!':stage===3?'Starlight Badge':'Next: '+levels[stage+1],400,268,21,pink)
+  if(state==='lost'&&s.boss)label(bosses[stage]+': '+s.boss.hp+' HP left',400,268,21,pink)
   label(get('start').textContent,400,304,18)
  }
  get('chain').textContent=s.power===100?'X  Chain!':'Chain '+s.power+'%'
@@ -434,6 +528,8 @@ function draw(){
 function loop(now){
  let dt=min(.1,(now-last)/1000);last=now
  sceneTime+=dt
+ if(state==='map')Route.step(route,dt)
+ if(state==='intro'&&sceneTime>=3&&!reduced())status('enter')
  if(state==='enter'&&sceneTime>=1.2){status('play');tone(880,.3);dt=0}
  while(state==='play'&&dt>0){advance(min(dt,1/120));dt-=1/120}
  draw()
@@ -441,17 +537,22 @@ function loop(now){
  requestAnimationFrame(loop)
 }
 get('start').onclick=()=>toggle()
-get('other').onchange=e=>{if(e.target.value)toggle(Number(e.target.value))}
 get('chain').onclick=special
 get('sound').onclick=()=>{
- muted=!muted;get('waves').setAttribute('d',muted?'M16 9l6 6m0-6-6 6':'M15 9q3 3 0 6M18 5q7 7 0 14')
- get('sound').ariaLabel=get('sound').title=muted?'Unmute':'Mute'
+ muted=!muted
+ try{localStorage.setItem('taro.muted',muted?'yes':'no')}catch{}
+ syncAudio()
 }
 const keys={ArrowLeft:'left',ArrowRight:'right'}
 window.onkeydown=e=>{
- if(room.open||get('book').open||state==='draft'||e.target===get('other'))return
+ if(room.open||get('book').open||get('mixer').open||state==='draft'||e.target===get('other'))return
  if(!keys[e.code]&&!['Enter','Escape','Space','KeyX'].includes(e.code))return
  e.preventDefault();if(e.repeat)return
+ if(state==='map'&&keys[e.code]){
+  const target=stop+(keys[e.code]==='right'?1:-1)
+  if(route.d===route.goal&&target>=1&&target<=highest)travel(stop,target)
+  return
+ }
  if(keys[e.code]){if(state==='ready')toggle();held.add(keys[e.code])}
  else if(e.code==='Space'&&state==='play')pressFire('key')
  else if(e.code==='KeyX')special()
@@ -462,8 +563,17 @@ window.onkeyup=e=>{
  held.delete(keys[e.code])
 }
 window.onblur=()=>{if(state==='play'||state==='enter')status('pause')}
-canvas.onclick=()=>{if(state!=='play'&&state!=='draft')toggle()}
-Promise.all(['ASSET:village.png','ASSET:items.png','ASSET:kitchen.png'].map(load)).then(([bg,atlas,film])=>{
+canvas.onclick=e=>{
+ if(state==='map'){
+  const rect=canvas.getBoundingClientRect()
+  const n=Route.pick((e.clientX-rect.left)*800/rect.width,(e.clientY-rect.top)*450/rect.height,highest)
+  if(!n||route.d!==route.goal)return
+  return n===stop?visit(stop):travel(stop,n)
+ }
+ if(state!=='play'&&state!=='draft')toggle()
+}
+Promise.all(['ASSET:village.png','ASSET:items.png','ASSET:kitchen.png','ASSET:journey.png'].map(load)).then(([bg,atlas,film,sheet])=>{
+ journey=sheet
  kitchen=film
  const bgCtx=surface(267,150)
  bgCtx.drawImage(bg,2,2,832,466,0,0,267,150)

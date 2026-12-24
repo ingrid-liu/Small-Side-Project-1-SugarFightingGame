@@ -15,6 +15,20 @@ Updated 2026-12-23 · Phase 0, game vision and scope
 | Gameplay and audiovisual tests | In progress | First 60-second browser encounter ready for player feedback. |
 | Playable slice and release | In progress | Kitchen to Strawberry Lake and back playable. Validate difficulty with players. |
 
+## 2026-12-23 | Sugar Journey | Ten playable stages
+
+Connected the walking overworld, ten photographic story panels, pixel
+dissolves, seven later environments and four new bosses with a final
+enraged phase. Stage gates defer the five-shot fan to stage six. Four
+additional gear choices and independent audio settings are integrated.
+The offline prototype uses local legacy WAVs. Verify licensing before
+distributing. No newly generated soundtrack is included.
+
+42 Node and 26 Chromium tests passed. A separate no-HP-edit combat replay
+cleared ten stages using fixed drafts and simulated movement. The final
+boss lasted 9.1 seconds in that replay. Reviewed map, story and battlefield
+screenshots. Human balancing, audio review and delivery testing remain open.
+
 ## 2026-12-23 | Field Guide and Espresso Rush
 
 The guide shows equipped and spent cards. Reduced Dash to 30% and made

@@ -1,16 +1,16 @@
 const Scenes = (() => {
   // Title, tasting note, horizontal and vertical camera travel, window side.
   const stops = [
-    ["Strawberry Lake", "Tiny yarn paws dip into cream. Taro's first bite tastes of summer.", 1, .3, 1],
+    ["Strawberry Lake", "Taro touches the berry. The whole kitchen breaks into pixels!", 1, .3, 1],
     ["Candy Waltz", "Rain taps the study window. Taro crunches a cookie in time.", -.9, .5, -1],
     ["Macaron Tower", "At the French bakery, Taro climbs three tiers for a taste of rose.", .35, -1, 1],
     ["Gummy Forest", "In the sweet shop, one sour gummy makes Taro's ears curl.", -.8, -.6, 1],
     ["Chocolate River", "Taro dips a crumb in the fountain and reels in a chocolate ribbon.", .95, .7, -1],
     ["Ice Cream Mountain", "A spoon makes a fine sled until Taro tastes the sundae.", -.25, 1, -1],
-    ["Caramel Volcano", "Taro pokes the pudding. Warm caramel spills over both paws.", .65, -.8, 1],
-    ["Cotton Candy Sky", "Above the fair, Taro catches a pink cloud on the tip of his tongue.", -.55, -1, -1],
+    ["Caramel Volcano", "Taro pokes the pudding. The table starts to rumble.", .65, -.8, 1],
+    ["Cotton Candy Sky", "Taro grabs a pink cloud. Up she goes, past the Ferris wheel!", -.55, -1, -1],
     ["Chocolate Factory", "A square slips off the line. Taro tastes a hint of strawberry.", 1, -.2, 1],
-    ["The Sugar King", "Taro splits the royal cake and invites the king home for tea.", -.7, .2, -1]
+    ["The Sugar King", "Only the king stands between Taro and the way home.", -.7, .2, -1]
   ];
 
   function windowLight(g, t, side) {
@@ -58,6 +58,7 @@ const Scenes = (() => {
     const spareY = h - h / zoom;
     const pan = (progress - .5) * .76 * (ending ? -1 : 1);
     g.save();
+    g.imageSmoothingEnabled = true;
     g.drawImage(sheet, index % 2 * w + spareX * (.5 + dx * pan),
       Math.floor(index / 2) * h + spareY * (.5 + dy * pan),
       w / zoom, h / zoom, 0, 0, 800, 450);

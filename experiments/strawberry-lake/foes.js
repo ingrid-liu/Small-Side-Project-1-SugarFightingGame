@@ -2,9 +2,9 @@
 const Foes = (() => {
  const styles={
   3:{hp:24,period:2.5,color:'#fb659f',width:68,height:36},
-  5:{hp:28,period:2.25,color:'#ea8452',width:60,height:48},
-  7:{hp:32,period:2.1,color:'#ff5528',width:68,height:40},
-  10:{hp:36,period:2,color:'#ae75ff',width:64,height:44}
+  5:{hp:32,period:2.25,color:'#ea8452',width:60,height:48},
+  7:{hp:42,period:2.1,color:'#ff5528',width:68,height:40},
+  10:{hp:60,period:2,color:'#ae75ff',width:64,height:44}
  }
  const warning=.95
  function create(stage){

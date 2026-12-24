@@ -39,7 +39,7 @@ test('complete all three stages with keyboard controls, carry gear and reopen th
    if(!triggers.size)pressFire('key')
    if(s.power===100)special()
    if(i%12===0){
-    const target=s.boss?400+236*Math.sin((s.boss.time+.45)*.8)+34:400
+    const target=s.boss?s.boss.x+34:400
     const threats=s.sweets.filter(m=>!m.passed&&m.y>180&&m.y<332)
     let best=Infinity,aim=s.x
     for(let x=65;x<=735;x+=10){
@@ -63,6 +63,15 @@ test('complete all three stages with keyboard controls, carry gear and reopen th
  const equipment=await p.evaluate(()=>s.ids)
  assert.equal(equipment.length,1)
  await p.click('#go')
+ const enterNext=async()=>{
+  assert.equal(await p.evaluate(()=>state),'map')
+  await p.waitForFunction(()=>route.d===route.goal)
+  await p.click('#start')
+  assert.equal(await p.evaluate(()=>state),'intro')
+  await p.click('#start')
+  if(await p.evaluate(()=>state==='enter'))await p.click('#start')
+ }
+ await enterNext()
  assert.deepEqual(await p.evaluate(()=>s.ids),equipment)
  assert.deepEqual(await p.evaluate(()=>[stage,state,!!s.boss]),[2,'play',false])
  let towerKit
@@ -71,7 +80,7 @@ test('complete all three stages with keyboard controls, carry gear and reopen th
   assert.equal(run.state,'won',JSON.stringify(run))
   assert.ok(run.pet)
   assert.equal(run.gear.length,n)
-  if(n===2){towerKit=run.gear;await p.click('#start')}
+  if(n===2){towerKit=run.gear;await p.click('#start');await enterNext()}
  }
  await p.reload()
  await p.setViewportSize({width:390,height:844})
@@ -125,6 +134,10 @@ test('selection stops time, ignores Escape and restores the entry kit on retry',
  assert.deepEqual(await p.evaluate(()=>{
   status('won')
   toggle()
+  Route.skip(route)
+  toggle()
+  toggle()
+  if(state==='enter')toggle()
   const saved=s.ids.slice()
   s.xp=8
   advance(.005)
@@ -174,7 +187,7 @@ test('equipment changes all animation frames and Puppy Patrol joins immediately'
   const bare=classicTaro().map(frame=>frame.toDataURL())
   const changed=['dash','shake','rush','double','storm','freeze'].every(id=>
    classicTaro([id]).every((frame,i)=>frame.toDataURL()!==bare[i]))
-  Gear.offer=()=>Gear.cards.slice(-3)
+  Gear.offer=()=>['dash','shield','mochi'].map(id=>Gear.cards.find(c=>c.id===id))
   draft()
   get('choices').lastChild.click()
   draw()

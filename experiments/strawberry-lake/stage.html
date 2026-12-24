@@ -95,10 +95,12 @@ dialog output{font-size:14px;line-height:1.45}
 <canvas width="800" height="450" aria-label="Strawberry Lake. Move with arrows, fire with Space, chain with X, pause with Escape."></canvas>
 <footer>
 <button id="start">Start</button>
+<button id="map" hidden>Map</button>
 <select id="other" aria-label="Jump to stage" hidden></select>
 <button id="room" disabled>Backpack</button>
 <button id="guide" aria-haspopup="dialog" aria-controls="book">Field Guide</button>
 <div id="kit" aria-label="Equipment"></div>
+<button id="mix" hidden>Audio</button>
 <button id="chain" title="Chain shot (X)" aria-keyshortcuts="X" disabled>Chain 0%</button>
 <button id="sound" title="Mute" aria-label="Mute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H3v6h3l5 4z"/><path id="waves" d="M15 9q3 3 0 6M18 5q7 7 0 14"/></svg></button>
 </footer>
@@ -109,6 +111,14 @@ dialog output{font-size:14px;line-height:1.45}
 <output id="gearDetail" aria-live="polite"></output>
 <p><b>Chain:</b> Pop sweets or dodge closely (+50% per near miss). At 100%, press <b>X</b> to hit up to 4 nearby targets.</p>
 </dialog>
+<dialog id="mixer" aria-labelledby="mixTitle">
+<header><strong id="mixTitle">Audio</strong><button id="closeMix" aria-label="Close audio settings">&times;</button></header>
+<label>Music <input id="musicLevel" type="range" min="0" max="100" value="22"><output id="musicValue"></output></label>
+<label>Effects <input id="effectsLevel" type="range" min="0" max="100" value="65"><output id="effectsValue"></output></label>
+</dialog>
+<audio id="music" loop preload="none" src="AUDIO:bgm.wav"></audio>
+<audio id="coin" preload="none" src="AUDIO:get_coin.wav"></audio>
+<audio id="loss" preload="none" src="AUDIO:game_over.wav"></audio>
 <dialog id="home" aria-labelledby="title">
 <header><strong id="title">Taro's Backpack</strong><span id="count"></span><button id="close" aria-label="Close">&times;</button></header>
 <div id="shelf">
@@ -123,6 +133,10 @@ dialog output{font-size:14px;line-height:1.45}
 <style>
 #other{background:#4d3052;color:#fff5e2;font:inherit;height:42px;border:0;padding:0 6px;max-width:160px}
 #chain{min-width:110px}
+#mixer{width:min(420px,94vw);padding-bottom:18px}
+#mixer label{display:grid;grid-template-columns:75px 1fr 48px;align-items:center;gap:12px;padding:12px 16px}
+#mixer input{width:100%;accent-color:#ffd868}
+#mixer output{text-align:right}
 @media(max-width:600px){
  #chain{min-width:80px}
  #kit:not(:empty){order:1;flex-basis:100%;justify-content:center}

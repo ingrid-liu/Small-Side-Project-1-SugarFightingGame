@@ -1,8 +1,9 @@
 'use strict'
+const bosses={1:'Shortcake',3:'Macaron Queen',5:'Truffle',7:'Molten Pudding',10:'Sugar King'}
 function outcome(stage,run){
  if(run.life<=0)return 'lost'
- if(stage===1&&run.boss?.hp===0)return 'won'
- if(run.t>=60)return stage===1?'lost':'won'
+ if(bosses[stage]&&run.boss?.hp===0)return 'won'
+ if(run.t>=60)return bosses[stage]?'lost':'won'
  return null
 }
 
@@ -31,7 +32,7 @@ function pixelDissolve(progress){
  const rows=Math.ceil(cols*9/16)
  mosaic??=surface(800,450)
  mosaic.drawImage(canvas,0,0,cols,rows)
- kitchenFrame(false,1+mix*.65)
+ Scenes.draw(g,journey,stage,sceneTime+3,'intro',false)
  mosaic.globalAlpha=1-mix
  mosaic.drawImage(canvas,0,0,cols,rows)
  mosaic.globalAlpha=1

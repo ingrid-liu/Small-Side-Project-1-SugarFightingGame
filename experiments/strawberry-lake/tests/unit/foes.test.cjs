@@ -62,7 +62,8 @@ test('half-health King honors pending lanes then increases speed and density',()
  Foes.step(b,1.5,assert.fail)
  const pending=b.lanes.map(drop=>({...drop})),drops=[]
  const spawn=(x,y,kind)=>drops.push({x,y,kind})
- for(let i=0;i<5;i++)Foes.hit(b,{...b,chain:true})
+ const half=b.hp/2
+ while(b.hp>half+3)Foes.hit(b,{...b,chain:true})
  assert.equal(b.enraged,false)
  Foes.hit(b,{...b,chain:true})
  assert.equal(b.enraged,true)
