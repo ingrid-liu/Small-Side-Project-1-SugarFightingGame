@@ -15,6 +15,12 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | A loose thread in the kitchen
+
+The first title screen now shows the lake prologue. The thread unwinds from the felt star into the title without delaying play. The live region includes the opening objective, every campaign return and Home Again, excluding boss drills. 27 opening and campaign tests plus seven return and recap tests passed. Inspected the title render and verified local HTTP and offline campaigns and Mac bundle. Native launch and real screen reader playback not tested here.
+
+Balance finding: a stationary sustained-fire simulation with Storm, Dash, Magnet, Rush, Shake, Pierce and Parry cleared both stages 8 and 9 without damage. Test telegraphed movement pressure before weakening a rare weapon.
+
 ## 2026-12-23 | Chain contact performance
 
 Reject vertical misses before computing radial distance. An in-memory Node 25.9 M5 comparison across 7,689 simulated frames matched predicted routes; busy preview p95 fell from 1.20–1.50 ms to 0.32–0.56 ms, excluding rendering. Six contact and browser chain tests passed. Both local campaigns and Mac bundle validation passed; native launch not rerun.

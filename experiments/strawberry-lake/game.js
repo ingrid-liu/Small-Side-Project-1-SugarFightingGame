@@ -221,8 +221,14 @@ function status(next,restoring=false){
  canvas.setAttribute('aria-label',s.rehearsal?msg('ui','bossPractice',{title}):state==='recap'?recapSummary():title)
  if(!['pause','draft'].includes(state)&&!(state==='play'&&resuming))get('encounter').textContent=state==='intro'?
   title+'. '+campaign.stages[stage].intro+' '+objective(stage)+'. '+forecast(stage)+'.':''
- if(next==='won'&&stage===1&&!s.rehearsal){
-  get('encounter').textContent=hud.clear+' '+hud.mochi+' '+msg('hud','next',{level:levels[2]})
+ if(next==='won'&&!s.rehearsal&&!s.practice){
+  const beat=stage===1?hud.mochi:campaign.stages[stage].return
+  get('encounter').textContent=stage===finalStage?
+   campaign.ending.title+'. '+campaign.ending.line:
+   hud.clear+' '+beat+' '+msg('hud','next',{level:levels[stage+1]})
+ }
+ if(next==='ready'&&!unlocked){
+  get('encounter').textContent=campaign.stages[1].intro+' '+levels[1]+'. '+objective(1)+'. '+forecast(1)+'.'
  }
  effects?.clear()
  for(const id of clips)get(id).pause()
@@ -567,7 +573,7 @@ function sweet(m){
 }
 function titleFrame(time){
  const destination=completed?campaign.ending.title:String(highest).padStart(2,'0')+'  '+levels[highest]
- Opening.draw(g,kitchen,time,reduced(),destination)
+ Opening.draw(g,kitchen,time,reduced(),destination,!unlocked&&campaign.stages[1].intro)
  if(!unlocked){
   box(579,16,203,57,'#36152ce6')
   label(objective(1),680,34,16,gold)

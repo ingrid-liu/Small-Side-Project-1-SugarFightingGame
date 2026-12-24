@@ -115,7 +115,7 @@ const Opening=(()=>{
   g.restore()
  }
 
- function draw(g,image,time,still,destination){
+ function draw(g,image,time,still,destination,prologue){
   const p=pose(time,still)
   g.save()
   g.imageSmoothingEnabled=true
@@ -136,11 +136,15 @@ const Opening=(()=>{
   g.fillText(English.ui.brand,556,350,445)
   if(p.thread>0){
    g.beginPath()
-   g.moveTo(347,369)
+   if(prologue){
+    g.moveTo(382,232)
+    g.bezierCurveTo(414,275,309,299,316,345)
+    g.quadraticCurveTo(318,372,347,369)
+   }else g.moveTo(347,369)
    g.bezierCurveTo(452,356,614,381,716,366)
    g.bezierCurveTo(772,358,743,340,734,356)
    g.bezierCurveTo(725,371,756,379,778,359)
-   g.setLineDash([500*p.thread,550])
+   g.setLineDash([(prologue?680:500)*p.thread,700])
    g.lineCap='round'
    for(const [color,width] of [['#47182d',7],['#f54365',4],['#ffb194',1]]){
     g.strokeStyle=color;g.lineWidth=width;g.stroke()
@@ -151,6 +155,19 @@ const Opening=(()=>{
   g.shadowColor='#2b0a15'
   g.shadowBlur=5
   g.fillText(destination,556,408,435)
+  if(prologue){
+   g.font='italic bold 20px Georgia,serif'
+   g.shadowBlur=4
+   g.lineWidth=3
+   g.strokeStyle='#371627'
+   g.setLineDash([])
+   const lines=prologue.split(/(?<=\.) /)
+   lines.forEach((line,i)=>{
+    const y=431-(lines.length-1-i)*25
+    g.strokeText(line,167,y,300)
+    g.fillText(line,167,y,300)
+   })
+  }
   g.restore()
  }
  function returnToKitchen(g,image,time,still){

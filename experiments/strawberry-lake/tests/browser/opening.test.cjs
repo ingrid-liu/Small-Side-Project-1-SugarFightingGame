@@ -2,6 +2,34 @@ const {test}=require('node:test')
 const assert=require('node:assert/strict')
 const page=require('./game-fixture.cjs').useGame()
 
+test('the first kitchen scene tells the lake story without delaying Start',async()=>{
+ const p=page()
+ await p.emulateMedia({reducedMotion:'reduce'})
+ const result=await p.evaluate(()=>{
+  const story=campaign.stages[1].intro
+  const announcement=get('encounter').textContent
+  const paint=g.fillText
+  const captions=[]
+  g.fillText=function(str,...args){
+   if(story.includes(str))captions.push(str)
+   paint.call(this,str,...args)
+  }
+  try{
+   draw()
+   const lines=captions.splice(0)
+   toggle()
+   const started=state
+   unlocked=true
+   highest=2
+   status('ready')
+   draw()
+   return [announcement.includes(story),lines.length,lines.join(' ')===story,
+    started,captions.length,get('encounter').textContent.includes(story)]
+  }finally{g.fillText=paint}
+ })
+ assert.deepEqual(result,[true,2,true,'play',0,false])
+})
+
 test('kitchen props stay fixed while Taro reaches and the title stitches in',async()=>{
  const p=page()
  const result=await p.evaluate(()=>{
