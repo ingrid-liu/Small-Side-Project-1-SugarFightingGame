@@ -19,12 +19,21 @@ test('misses, regular and charged hits, defeat and new run',()=>{
  assert.equal(boss.hit(b,{x:0,y:b.y}),false)
  assert.equal(boss.hit(b,{...b,y:300}),false)
  assert.ok(boss.hit(b,b))
- assert.equal(b.hp,8)
- for(const hp of [5,2,0]){
+ assert.equal(b.hp,17)
+ for(const hp of [14,11,8,5,2,0]){
   assert.ok(boss.hit(b,{...b,chain:true}))
   assert.equal(b.hp,hp)
  }
  assert.equal(boss.hit(b,b),false)
  boss.step(b,3,()=>assert.fail('dead boss attacked'))
- assert.equal(boss.create().hp,9)
+ assert.equal(boss.create().hp,18)
+})
+
+test('a fan can land two hits per volley without blocking other attacks',()=>{
+ const b=boss.create(),volley={hits:0}
+ for(let i=0;i<5;i++)assert.equal(boss.hit(b,{x:b.x,y:b.y,volley}),i<2)
+ assert.equal(b.hp,16)
+ assert.ok(boss.hit(b,{x:b.x,y:b.y,volley:{hits:0}}))
+ assert.ok(boss.hit(b,{x:b.x,y:b.y,chain:true}))
+ assert.equal(b.hp,12)
 })

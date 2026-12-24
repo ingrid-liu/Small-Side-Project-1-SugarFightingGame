@@ -11,7 +11,8 @@ Regular shots have a 320 ms cooldown. Protein Shake increases the rate by
 including shots from Double Greens and Veggie Storm.
 Escape pauses or resumes. Start in the kitchen; skip the dissolve with Enter.
 After 40 seconds, track Shortcake and avoid the marked lanes. Defeat it
-before the minute ends. A direct charged shot deals three damage.
+before the minute ends. Shortcake has 18 HP. A regular volley can deal
+up to two damage to the boss; a direct charged shot deals three.
 
 Clear Strawberry Lake to unlock Candy Waltz. Both stages use the same lake.
 The second stage adds lateral movement and requires 60 seconds of survival.
@@ -42,7 +43,8 @@ If browser storage is blocked, snapshots only survive in the open tab.
 Puppy Patrol can bring Mochi into the first stage as a Purple pick. Mochi
 automatically joins from stage two onward, even on a direct stage start.
 Mochi assists a regular shot at most once every two seconds, aiming at
-the closest eligible candy or the boss. Contact neither deals nor blocks
+the closest eligible candy or the boss. The black collar's yellow charm
+lights when the two-second cooldown ends. Contact neither deals nor blocks
 damage. Fiber Shield shows three orbiting leaves but blocks only one hit.
 Drafting clears combat inputs. Space and Enter cannot confirm a card.
 Taro's gear layers follow each stride; the shield and extra heart vanish

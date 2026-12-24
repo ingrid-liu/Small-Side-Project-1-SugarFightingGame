@@ -168,8 +168,9 @@ function shoot(){
  s.queued=false
  s.shot=Gear.cooldown(s.ids)
  s.flash=.1
+ const volley={hits:0}
  for(const vx of Gear.volley(s.ids)){
-  s.shots.push({x:s.x+(s.moving?s.face:-1)*34,y:282,v:328,vx,chain:false,pierce:s.ids.includes('pierce')})
+  s.shots.push({x:s.x+(s.moving?s.face:-1)*34,y:282,v:328,vx,volley,chain:false,pierce:s.ids.includes('pierce')})
  }
 }
 function pressFire(source){

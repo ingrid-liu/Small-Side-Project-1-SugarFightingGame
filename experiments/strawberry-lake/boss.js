@@ -1,6 +1,6 @@
 'use strict'
 const Shortcake = (() => {
- const health = 9
+ const health = 18
  function create(){
   return {x:400,y:126,hp:health,time:0,flash:0,next:2,lanes:[]}
  }
@@ -16,11 +16,15 @@ const Shortcake = (() => {
   if(b.time>=b.next){
    b.lanes.forEach((x,i)=>spawn(x,162,i))
    b.lanes=[]
-   b.next+=b.hp<=4?1.75:2.3
+   b.next+=b.hp<=health/2?1.75:2.3
   }
  }
  function hit(b,shot){
   if(!b.hp||Math.abs(shot.x-b.x)>76||Math.abs(shot.y-b.y)>44)return false
+  if(shot.volley){
+   if(shot.volley.hits>=2)return false
+   shot.volley.hits++
+  }
   b.hp=Math.max(0,b.hp-(shot.chain?3:1))
   b.flash=.12
   return true

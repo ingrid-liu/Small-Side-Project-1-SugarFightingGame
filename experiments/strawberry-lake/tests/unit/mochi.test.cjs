@@ -68,7 +68,7 @@ test('idle sprite is pixel aligned and planted at the lake foot line',()=>{
   translate(a,b){x+=a*sx;y+=b*sy},
   scale(a,b){sx*=a;sy*=b},
   fillRect(a,b,w,h){
-   assert.ok(['#000000','#ffffff'].includes(this.fillStyle))
+   assert.ok(['#000000','#ffffff','#ffda20'].includes(this.fillStyle))
    pixels.push([x+a*sx,y+b*sy,x+(a+w)*sx,y+(b+h)*sy])
   }
  },p)
@@ -78,4 +78,20 @@ test('idle sprite is pixel aligned and planted at the lake foot line',()=>{
  assert.equal(Math.max(...xs)-Math.min(...xs),62)
  assert.equal(Math.max(...ys),376)
  assert.equal(Math.min(...ys),326)
+})
+
+test('one yellow pixel signals a ready assist and goes dark during cooldown',()=>{
+ const p=Mochi.create(400)
+ function count(){
+  let yellow=0
+  Mochi.draw({save(){},restore(){},translate(){},scale(){},
+   fillRect(x,y,w,h){if(this.fillStyle==='#ffda20')yellow+=w*h}
+  },p)
+  return yellow
+ }
+ assert.equal(count(),1)
+ Mochi.assist(p,[{x:p.x,y:100}])
+ assert.equal(count(),0)
+ Mochi.step(p,2,400)
+ assert.equal(count(),1)
 })

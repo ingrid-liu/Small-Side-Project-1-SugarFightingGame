@@ -110,9 +110,13 @@ const Mochi = (() => {
   stamp(4,stride?12:13,coat)
   stamp(5+stride,21-(stride>0?2:0),paw)
   stamp(17+stride,21-(stride<0?2:0),paw)
-  stamp(11,14-bob,['..kkkkkkkkkkkkk','kkffrrrrrrrrrfk','kfrkkkrrrfyykk','krk...kkkkyyk','.k........kk'])
   g.translate(12,-bob)
   stamp(0,0,head)
+  stamp(0,16,['.kkkkkkkkkkkkk','..kkkkkkkkkkk','.......kkk','.......kkk','.......kkk'])
+  if(p.cooldown<=0){
+   g.fillStyle='#ffda20'
+   g.fillRect(8,19,1,1)
+  }
   const eye=happy?['.kk.','k..k']:p.time%3.7>3.55?['.kk.']:['.kk.','.wk.','.kk.']
   stamp(3,9,eye)
   stamp(13,9,eye)

@@ -15,6 +15,16 @@ Updated 2026-12-23 · Phase 0, game vision and scope
 | Gameplay and audiovisual tests | In progress | First 60-second browser encounter ready for player feedback. |
 | Playable slice and release | In progress | Kitchen to Strawberry Lake and back playable. Validate difficulty with players. |
 
+## 2026-12-23 | Shortcake and Mochi feedback
+
+Raised Shortcake from 9 to 18 HP and capped ordinary boss damage at two
+per volley. Kept charged shots and wave damage unchanged. A scripted
+120 Hz replay starting at 40 seconds with a clear field, held fire and
+predictive tracking took 3.27 to 6.19 seconds with the base gun and 0.63
+to 2.92 seconds with Storm (before and after). Not human playtest times.
+Mochi now wears a black collar with one yellow pixel when ready. Verified
+26 unit tests, 16 Chromium flows and a stage-two screenshot.
+
 ## 2026-12-23 | Keyboard combat and deliberate card selection
 
 Reproduced Space accepting the focused draft button and traced idle shots
