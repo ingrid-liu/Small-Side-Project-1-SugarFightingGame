@@ -2,9 +2,9 @@
 const Gear = (() => {
  const weights = {Common:60, Silver:25, Gold:12, Purple:3}
  const cards = [
-  {id:'dash', name:'Dinner Dash', rarity:'Common', effect:'+50% speed'},
+  {id:'dash', name:'Dinner Dash', rarity:'Common', effect:'+30% speed'},
   {id:'shield', name:'Fiber Shield', rarity:'Common', effect:'Block 1 hit per stage'},
-  {id:'rush', name:'Espresso Rush', rarity:'Silver', effect:'Chain: +50% speed for 3s'},
+  {id:'rush', name:'Espresso Rush', rarity:'Silver', effect:'Chain: 5s speed + fire boost'},
   {id:'shake', name:'Protein Shake', rarity:'Silver', effect:'+30% fire rate'},
   {id:'pierce', name:'Juicer', rarity:'Silver', effect:'Hit 2 targets per shot'},
   {id:'revive', name:'Second Chance', rarity:'Gold', effect:'Survive 1 fatal hit per stage'},
@@ -34,13 +34,15 @@ const Gear = (() => {
  }
 
  function speed(ids, rushSeconds) {
-  const dash = ids.includes('dash') ? .5 : 0
-  const rush = ids.includes('rush') && rushSeconds > 0 ? .5 : 0
-  return 335 * (1 + dash + rush)
+  const dash = ids.includes('dash') ? 30 : 0
+  const rush = ids.includes('rush') && rushSeconds > 0 ? 80 : 0
+  return 335 * (100 + dash + rush) / 100
  }
 
- function cooldown(ids) {
-  return ids.includes('shake') ? .32 / 1.3 : .32
+ function cooldown(ids, rushSeconds = 0) {
+  const shake = ids.includes('shake') ? .3 : 0
+  const rush = ids.includes('rush') && rushSeconds > 0 ? .5 : 0
+  return .32 / (1 + shake + rush)
  }
 
  function volley(ids) {

@@ -60,7 +60,7 @@ dialog output{font-size:14px;line-height:1.45}
  .card strong{font-size:13px}.card small,.card span{font-size:11px;overflow-wrap:anywhere}
  #draft h2{font-size:18px;margin-bottom:10px}#kit img{width:22px;height:22px}
 }
-#room[hidden]+#guide{display:none}
+#pages{grid-auto-rows:max-content}
 #book{width:min(940px,96vw);max-height:94svh;border:3px solid #ac6082;background:#321c36}
 #book[open]{display:flex;flex-direction:column}
 #book header{background:#532944;color:#ffdf8a;font-size:20px}
@@ -104,7 +104,7 @@ dialog output{font-size:14px;line-height:1.45}
 </footer>
 </main>
 <dialog id="book" aria-labelledby="bookTitle">
-<header><strong id="bookTitle">Field Guide</strong><button id="closeBook" aria-label="Close Field Guide" autofocus>&times;</button></header>
+<header><strong id="bookTitle" tabindex="-1" autofocus>Field Guide</strong><button id="closeBook" aria-label="Close Field Guide">&times;</button></header>
 <div id="pages" role="group" aria-label="Gear"></div>
 <output id="gearDetail" aria-live="polite"></output>
 <p><b>Chain:</b> Pop sweets or dodge closely (+50% per near miss). At 100%, press <b>X</b> to hit up to 4 nearby targets.</p>

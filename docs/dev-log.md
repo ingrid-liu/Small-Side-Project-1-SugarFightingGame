@@ -15,6 +15,15 @@ Updated 2026-12-23 · Phase 0, game vision and scope
 | Gameplay and audiovisual tests | In progress | First 60-second browser encounter ready for player feedback. |
 | Playable slice and release | In progress | Kitchen to Strawberry Lake and back playable. Validate difficulty with players. |
 
+## 2026-12-23 | Field Guide and Espresso Rush
+
+The guide shows equipped and spent cards. Reduced Dash to 30% and made
+Rush a five-second chain reward with movement and fire bonuses. Checked
+27 unit and 20 Chromium tests; the old movement-only replay died at 59.9s
+in the tower. The updated replay uses available chains. Checked desktop
+and narrow screens. Sound generated a music take but local saving and
+the permitted recovery failed. No new music has been embedded yet.
+
 ## 2026-12-23 | Discoverable manual chains
 
 Keep manual release on X. Kills, quick triples and grazes fill the meter.

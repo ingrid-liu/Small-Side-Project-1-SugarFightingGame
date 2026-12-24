@@ -55,9 +55,17 @@ test('relax the Purple cap to fill an offer, then stop at exhaustion', () => {
 test('Rush adds to Dash only while its timer is positive', () => {
  assert.equal(Gear.speed([], 3), 335)
  assert.equal(Gear.speed(['rush'], 0), 335)
- assert.equal(Gear.speed(['rush'], 3), 502.5)
- assert.equal(Gear.speed(['dash','rush'], 1), 670)
- assert.equal(Gear.speed(['dash','rush'], -1), 502.5)
+ assert.equal(Gear.speed(['rush'], 3), 603)
+ assert.equal(Gear.speed(['dash','rush'], 1), 703.5)
+ assert.equal(Gear.speed(['dash','rush'], -1), 435.5)
+})
+
+test('Rush adds fire rate only during the active window',()=>{
+ assert.equal(Gear.cooldown([],5),.32)
+ assert.equal(Gear.cooldown(['rush'],0),.32)
+ assert.equal(Gear.cooldown(['rush'],5),.32/1.5)
+ assert.equal(Gear.cooldown(['rush','shake'],1),.32/1.8)
+ assert.equal(Gear.cooldown(['rush','shake'],0),.32/1.3)
 })
 
 test('Shake increases shots per second by 30%', () => {

@@ -107,6 +107,8 @@ function status(next){
  state=next;held.clear()
  triggers.clear();s.queued=false
  get('room').hidden=['play','enter','draft'].includes(state)
+ get('guide').hidden=get('room').hidden
+ get('guide').disabled=false
  get('chain').hidden=!['play','pause','draft'].includes(state)
  canvas.style.imageRendering=state==='ready'||(state==='won'&&stage===1)?'auto':'pixelated'
  get('room').disabled=false
@@ -166,7 +168,7 @@ function shoot(){
   if(assist)s.shots.push(assist)
  }
  s.queued=false
- s.shot=Gear.cooldown(s.ids)
+ s.shot=Gear.cooldown(s.ids,s.rush)
  s.flash=.1
  const volley={hits:0}
  for(const vx of Gear.volley(s.ids)){
@@ -200,13 +202,16 @@ function hit(m,n){
   charge(30)
  }else charge(10)
  s.xp+=n>1?2:1
- if(n>1)s.rush=3
+ if(n===2&&s.ids.includes('rush')){
+  s.rush=5
+  s.shot=min(s.shot,Gear.cooldown(s.ids,s.rush))
+ }
  m.dead=true;s.score+=100*n;tone(430*1.26**n)
  burst(m.x,m.y,n===1?'+100':n+'x CHAIN',n===1?'white':gold)
  if(n>1)s.best=max(s.best,n)
 }
 function advance(dt){
- s.t+=dt;s.safe-=dt;s.flash-=dt;s.rush-=dt
+ s.t+=dt;s.safe-=dt;s.flash-=dt;s.rush=max(0,s.rush-dt)
  s.ice+=dt
  const enemyDt=Gear.frozen(s.ids,s.ice)?0:dt
  s.world+=enemyDt
@@ -321,6 +326,12 @@ function draw(){
  if(stage===3)Tower.background(g)
  if(s.boss)Shortcake.draw(g,s.boss)
  const x=round(s.x)
+ if(s.rush>0&&s.moving){
+  for(let i=0;i<3;i++){
+   const tail=round(43+((s.dist+15*i)%45))
+   box(x-s.face*tail-9,336+i*12,18,3,i===1?gold:'#fff8d1')
+  }
+ }
  g.fillStyle='#561b4350';g.beginPath();g.ellipse(x,376,54,7,0,0,PI*2);g.fill()
  // 42 native rows at integer 3x scale. Anchor the soles at y=376.
  const frame=s.moving?Math.floor(s.dist/16)%8:s.t%3.4>3.25?10:8+Math.floor(s.t*2)%2
@@ -394,7 +405,11 @@ function draw(){
  }else{
   box(285,402,230,34);label('0'+stage+'  '+levels[stage],400,420,17)
  }
- if(!s.picked){
+ if(s.rush>0){
+  box(630,402,154,34)
+  label('RUSH '+s.rush.toFixed(1)+'s',707,416,16,gold)
+  box(638,428,round(138*s.rush/5),4,pink)
+ }else if(!s.picked){
   box(630,402,154,34)
   label('XP',657,420,16,gold)
   for(let i=0;i<8;i++)box(680+12*i,413,10,12,s.xp>i?'#cafa69':'#805669')
@@ -434,7 +449,7 @@ get('sound').onclick=()=>{
 }
 const keys={ArrowLeft:'left',ArrowRight:'right'}
 window.onkeydown=e=>{
- if(room.open||state==='draft'||e.target===get('other'))return
+ if(room.open||get('book').open||state==='draft'||e.target===get('other'))return
  if(!keys[e.code]&&!['Enter','Escape','Space','KeyX'].includes(e.code))return
  e.preventDefault();if(e.repeat)return
  if(keys[e.code]){if(state==='ready')toggle();held.add(keys[e.code])}

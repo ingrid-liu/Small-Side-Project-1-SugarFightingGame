@@ -35,6 +35,12 @@ players whether they can spot the safe route and trigger a chain deliberately.
 
 ## Gear draft
 
+Open Field Guide before a run or while paused to inspect the ten cards.
+Dinner Dash grants +30% movement for the run. Espresso Rush starts on the
+second target of a chain, giving +80% movement and +50% fire rate for
+five seconds of play. A new chain refreshes the timer. Bonuses from Dash
+and Protein Shake add to Rush; each applies to its own stat.
+
 Earn 8 XP to stop time and choose one of three cards with a click, tap
 or keys 1 through 3. A graze or kill earns one point; each extra chain
 target earns two instead. One pick per stage. Next carries gear forward.
@@ -67,6 +73,7 @@ before integration. The offline game itself needs no npm packages.
 
 - Boss only: `node --test tests/unit/boss.test.cjs`
 - Companion only: `node --test tests/unit/mochi.test.cjs`
+- Guide and Rush: `node --test tests/browser/guide.test.cjs`
 - Tower only: `node --test tests/unit/tower.test.cjs`
 - Journey only: `node --test --test-name-pattern='complete all three' tests/browser/slice.test.cjs`
 - All rules: `node --test tests/unit/*.test.cjs`

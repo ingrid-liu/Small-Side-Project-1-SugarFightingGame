@@ -1,33 +1,8 @@
-const {test,before,after,beforeEach}=require('node:test')
+const {test,beforeEach}=require('node:test')
 const assert=require('node:assert/strict')
-const {chromium}=require('playwright')
-const fs=require('node:fs')
-const path=require('node:path')
-const {pathToFileURL}=require('node:url')
-const {execFileSync}=require('node:child_process')
-const temp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'lake-'))
-const file=path.join(temp,'lake.html')
-const errors=[]
-let browser,p
-before(async()=>{
- execFileSync(process.execPath,[path.resolve(__dirname,'../../build.cjs'),file])
- browser=await chromium.launch({args:['--single-process','--disable-gpu']})
- p=await browser.newPage({viewport:{width:1200,height:800},reducedMotion:'no-preference'})
- p.on('pageerror',e=>errors.push(e.message))
- await p.goto(pathToFileURL(file).href)
-})
-beforeEach(async()=>{
- await p.evaluate(()=>localStorage.clear())
- await p.setViewportSize({width:1200,height:800})
- await p.emulateMedia({reducedMotion:'no-preference'})
- await p.reload()
- await p.waitForSelector('#room:enabled')
-})
-after(async()=>{
- await browser?.close()
- fs.rmSync(temp,{recursive:true,force:true})
- assert.deepEqual(errors,[])
-})
+const page=require('./game-fixture.cjs').useGame()
+let p
+beforeEach(()=>{p=page()})
 
 test('opening, pixel transition, pause, timeout and clean retry',async()=>{
  await p.click('#start')
@@ -62,6 +37,7 @@ test('complete all three stages with keyboard controls, carry gear and reopen th
     pick.click()
    }
    if(!triggers.size)pressFire('key')
+   if(s.power===100)special()
    if(i%12===0){
     const target=s.boss?400+236*Math.sin((s.boss.time+.45)*.8)+34:400
     const threats=s.sweets.filter(m=>!m.passed&&m.y>180&&m.y<332)
