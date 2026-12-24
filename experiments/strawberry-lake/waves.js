@@ -1,6 +1,10 @@
 'use strict'
 const Waves=(()=>{
  const gap=45,left=62,right=738
+ function candy(x,y,kind,stage,t,world,volley){
+  const v=(87+t*1.35)*(stage>3?1+(stage-3)*.04:1)
+  return {x,y,kind,v,passed:false,origin:x,born:world,hp:1,volley}
+ }
  // Merge overlapping danger zones before looking for room between them.
  function warning(lanes){
   const centers=lanes.map(l=>typeof l==='number'?l:l.x).sort((a,b)=>a-b)
@@ -93,6 +97,6 @@ const Waves=(()=>{
   }
   g.restore()
  }
- return {move,crystal,warning,strike,resolveStrike,gap,left,right}
+ return {candy,move,crystal,warning,strike,resolveStrike,gap,left,right}
 })()
 if(typeof module!=='undefined')module.exports=Waves

@@ -61,6 +61,7 @@ function validate(catalog){
  section('hud','heal counter triple crack close parry graze lightning press crown vent freeze score berry ready xp over blocked saved goalClear goalChain goalClean master stars clear complete perfect allClear thread',{
   star:['amount'],
   chain:['count'],
+  direct:['damage'],
   rush:['seconds'],
   run:['chain','score'],
   record:['score'],

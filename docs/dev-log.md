@@ -15,6 +15,12 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-24 | Charged boss aim
+
+- Show predicted direct damage in the charged prompt and mark that portion of the boss bar in gold. Bracket a single visible blocker. No damage or difficulty changes.
+- Model imminent volleys, boss arrival, freeze, boss defeat and time limits. The prediction assumes no future player inputs.
+- Passed 143 targeted tests including live comparisons across all five bosses. Replayed all ten stages on Mac Chromium offline and over both loopback formats with restart and recap.
+
 ## 2026-12-24 | Private web export and on-demand sound
 
 - Added a separate HTTP build with verified, cacheable media, retaining the self-contained desktop archive. Muted starts defer effect downloads until sound is enabled.

@@ -297,7 +297,7 @@ function dangerLanes(b,{centers,bands,opening}){
   box(x-9,378,18,2,'white')
  }
 }
-function encounterHud(){
+function encounterHud(damage=0){
  const b=s.boss
  if(!b){
   const left=countdown(stage,s.t)
@@ -311,7 +311,13 @@ function encounterHud(){
  label(b.enraged?battleText('rage',stage):campaign.stages[stage].boss,352,22,16,b.enraged?gold:'white',false,210)
  label(battleText('health',stage,{remaining:b.hp,total:b.maxHp}),508,22,15,gold,false,88)
  box(245,33,310,7,'#805669')
- box(245,33,Math.ceil(310*b.hp/b.maxHp),7,color)
+ const width=Math.ceil(310*b.hp/b.maxHp)
+ box(245,33,width,7,color)
+ if(damage){
+  const loss=Math.min(width,Math.ceil(310*damage/b.maxHp))
+  box(245+width-loss,33,loss,7,gold)
+  box(245+width-loss,31,2,11,'white')
+ }
 }
 function storyFrame(time,still){
  journeyPhoto(g,stage,time,'intro',still)

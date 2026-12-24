@@ -13,6 +13,9 @@ place and play in one tab so you can find your progress again.
   The shot jumps between nearby sweets. Space never spends your charge.
   When a dotted line connects sweets, the number beside X estimates the
   chain if you fire now. Moving targets and new shots can change the result.
+  A gold segment on the boss health bar and **BOSS -3 HP** (or the
+  predicted amount) signal a direct hit. A bracket around just one sweet
+  means it will intercept the shot without starting a chain.
 - **Thread Combo**: graze, then fire X within two seconds and link at least
   three sweets. Watch the red thread under the ready meter. The launch time
   counts, not the last hit. This flourish changes neither points nor stars.

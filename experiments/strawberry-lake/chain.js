@@ -3,6 +3,11 @@ const Chain=(()=>{
  const gear=typeof module==='undefined'?Gear:require('./gear.js')
  const waves=typeof module==='undefined'?Waves:require('./waves.js')
  const tower=typeof module==='undefined'?Tower:require('./tower.js')
+ const arrivals=typeof module==='undefined'?bossArrival:require('./story.js').bossArrival
+ function encounterFor(stage){
+  if(typeof module==='undefined')return stage===1?Shortcake:Foes
+  return stage===1?require('./boss.js'):require('./foes.js')
+ }
  const threadSeconds=2
  function threaded(run){return run.threadUntil!=null&&run.t<=run.threadUntil}
  function launch(x){return {x,y:261,v:460,chain:true}}
@@ -31,22 +36,31 @@ const Chain=(()=>{
   return targets
  }
 
- // Predict only the visible field, not future inputs or newly spawned waves.
- function preview(s,stage){
-  if(s.power!==100||s.sweets.length<2)return []
+ // Replay existing shots and imminent boss volleys on copies of the field.
+ function aim(s,stage){
+  const miss={route:[],damage:0}
+  if(s.power!==100||(!s.boss&&s.sweets.length<2))return miss
   const sweets=s.sweets.map(source=>({...source,source}))
   const volleys=new Map()
   const shots=s.shots.map(b=>{
    if(b.volley&&!volleys.has(b.volley))volleys.set(b.volley,{...b.volley})
    return {...b,volley:volleys.get(b.volley),previous:sweets.find(m=>m.source===b.previous)}
   })
-  const probe=launch(s.x),dt=1/120
-  const boss=s.boss&&{...s.boss,lanes:s.boss.lanes.slice()}
-  let world=s.world
-  for(let i=1;probe.y>0;i++){
-   if(!gear.frozen(s.ids,s.ice+i*dt)){
+  const probe={...launch(s.x),parry:s.parry,stitch:s.ids.includes('stitch')},dt=1/120
+  let boss=s.boss&&{...s.boss,lanes:s.boss.lanes.slice()}
+  let encounter=s.encounter,world=s.world,t=s.t??0,ice=s.ice
+  while(probe.y>0){
+   t+=dt
+   ice+=dt
+   if(!boss&&t>=arrivals[stage]){
+    encounter=encounterFor(stage)
+    boss=encounter.create(stage)
+   }
+   if(!gear.frozen(s.ids,ice)){
     world+=dt
-    if(boss)s.encounter.step(boss,dt,()=>{})
+    if(boss)encounter.step(boss,dt,(x,y,kind)=>{
+     sweets.push(waves.candy(x,y,kind,stage,t,world,true))
+    },s.x)
     for(const m of sweets)if(!m.dead)waves.move(m,stage,world,dt)
    }
    for(const b of shots){
@@ -55,7 +69,7 @@ const Chain=(()=>{
     b.x+=dt*(b.vx||0)
     const m=contact(sweets,b)
     if(!m){
-     if(boss&&s.encounter.hit(boss,b))b.dead=true
+     if(boss&&encounter.hit(boss,b))b.dead=true
      continue
     }
     if(b.pierce){b.pierce=false;b.previous=m}
@@ -67,17 +81,23 @@ const Chain=(()=>{
    const first=contact(sweets,probe)
    if(first){
     const route=path(first,sweets,s.ids)
-    if(route.length<2||route.some(m=>m.source.y<0))return []
-    return route.map(m=>m.source)
+    if(route.some(m=>!m.source||m.source.y<0))return miss
+    if(route.length<2)return boss?{...miss,blocker:first.source}:miss
+    return {route:route.map(m=>m.source),damage:0}
    }
-   if(boss&&s.encounter.hit(boss,probe))break
+   if(boss){
+    const hp=boss.hp
+    if(encounter.hit(boss,probe))return s.boss?{route:[],damage:hp-boss.hp}:miss
+   }
+   if(boss?.hp===0||t>=60)return miss
    for(const m of sweets){
     if(!m.passed&&m.y>=269&&m.y<370&&Math.abs(s.x-m.x)<(m.gap||waves.gap))m.dead=true
     if(m.y>=331)m.passed=true
    }
   }
-  return []
+  return miss
  }
- return {launch,contact,path,preview,threadSeconds,threaded}
+ function preview(s,stage){return aim(s,stage).route}
+ return {launch,contact,path,preview,aim,encounterFor,threadSeconds,threaded}
 })()
 if(typeof module!=='undefined')module.exports=Chain

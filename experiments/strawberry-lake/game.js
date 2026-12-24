@@ -268,10 +268,8 @@ function reset(kit=checkpoint){
  ;[[426,117,0],[627,205,1],[267,296,2],[585,26,2],[202,-34,0]].forEach(([x,y,k])=>spawn(x,y,k))
 }
 function spawn(x,y,kind){
- const candy={x,y,kind,v:87+s.t*1.35,passed:false,origin:x,born:s.world,hp:1}
- candy.volley=!!s.boss
+ const candy=Waves.candy(x,y,kind,stage,s.t,s.world,!!s.boss)
  if(stage>=3&&!s.boss)Tower.spawn(candy,s.spawned++)
- if(stage>3)candy.v*=1+(stage-3)*.04
  s.sweets.push(candy)
 }
 const {room,clearedStages,outfit,selectedClothes}=initBackpack(initial.outfit)
@@ -545,7 +543,7 @@ function advance(dt){
  if(stage===7&&s.impact&&s.world>=s.impact.until)s.impact=null
  if(!s.practice&&s.t>=bossArrival[stage]){
   if(!s.boss){
-   s.encounter=stage===1?Shortcake:Foes
+   s.encounter=Chain.encounterFor(stage)
    s.boss=s.encounter.create(stage)
    if(bossMusic.checked)get('rushTrack').currentTime=0
    syncAudio()
@@ -742,8 +740,9 @@ function draw(){
   box(start,168,end-start,212,'#ff164929')
  }
  if(s.boss)s.encounter.draw(g,steady&&s.boss.flash?{...s.boss,flash:0}:s.boss,reduced())
- const aim=state==='play'&&!s.practice?Chain.preview(s,stage):[]
+ const {route:aim,damage,blocker}=state==='play'&&!s.practice?Chain.aim(s,stage):{route:[],damage:0}
  if(aim.length)drawAim(aim)
+ if(blocker)drawAim([blocker])
  const x=round(s.x)
  if(!still&&s.rush>0&&s.moving){
   for(let i=0;i<3;i++){
@@ -848,7 +847,7 @@ function draw(){
  if(s.practice)return Practice.hud()
  if(ventLane)ventBubbles(s.boss)
  if(warning)dangerLanes(s.hazard||s.boss,warning)
- encounterHud()
+ encounterHud(damage)
  box(15,14,174,39)
  for(let i=0;i<maxLife();i++)label('♥',31+20*i,34,19,i<s.life?pink:'#83566d')
  box(111,29,65,10,'#805669')
@@ -861,7 +860,8 @@ function draw(){
   box(285,402,230,34,s.parry?pink:'#cafa69')
   box(293,407,27,24)
   label('X',306,420,19)
-  const prompt=aim.length&&!s.parry?msg('hud','chain',{count:aim.length}):s.parry?hud.berry:hud.ready
+  const prompt=damage?msg('hud','direct',{damage}):
+   aim.length&&!s.parry?msg('hud','chain',{count:aim.length}):s.parry?hud.berry:hud.ready
   label(prompt,415,420,20,ink)
   if(Chain.threaded(s)){
    box(285,436,230,8,ink)

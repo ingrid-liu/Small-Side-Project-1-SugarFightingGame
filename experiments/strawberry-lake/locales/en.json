@@ -205,6 +205,7 @@
     "vent": "Caramel vent! Move out of the striped lane.",
     "freeze": "FREEZE",
     "chain": "{count}x CHAIN",
+    "direct": "BOSS -{damage} HP",
     "score": "SCORE",
     "berry": "BERRY PARRY 2x",
     "ready": "CHAIN READY!",
