@@ -309,7 +309,7 @@ function advance(dt){
  s.moving=abs(s.x-prev)>.01
  if(s.moving){s.face=Math.sign(dx);s.dist+=abs(s.x-prev)}
  if(s.pet)Mochi.step(s.pet,dt,s.x)
- if(!s.practice&&bosses[stage]&&s.t>=(stage===1?40:30)){
+ if(!s.practice&&s.t>=bossArrival[stage]){
   if(!s.boss){
    s.encounter=stage===1?Shortcake:Foes
    s.boss=s.encounter.create(stage)
@@ -410,9 +410,11 @@ function label(str,x,y,z,col='white',outline=false){
  g.fillStyle=col;g.fillText(str,x,y)
 }
 function sweet(m){
- if(stage>=3&&Tower.draw(g,m))return
- const w=[52,62,50][m.kind],h=[52,36,42][m.kind]
- g.drawImage(items[m.kind],round(m.x-w/2),round(m.y-h/2),w,h)
+ if(stage<3||!Tower.draw(g,m)){
+  const w=[52,62,50][m.kind],h=[52,36,42][m.kind]
+  g.drawImage(items[m.kind],round(m.x-w/2),round(m.y-h/2),w,h)
+ }
+ if(m.iced)Waves.crystal(g,round(m.x),round(m.y))
 }
 function draw(){
  if(state==='ready'||state==='intro'){

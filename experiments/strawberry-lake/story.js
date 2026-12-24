@@ -1,5 +1,6 @@
 'use strict'
 const bosses={1:'Shortcake',3:'Macaron Queen',5:'Truffle',7:'Molten Pudding',10:'Sugar King'}
+const bossArrival={1:40,3:30,5:30,7:21,10:30}
 function outcome(stage,run){
  if(run.life<=0)return 'lost'
  if(bosses[stage]&&run.boss?.hp===0)return 'won'

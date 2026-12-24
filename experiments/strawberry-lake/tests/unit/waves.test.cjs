@@ -16,8 +16,10 @@ test('all stages respect final lanes and boss warnings',()=>{
 test('ice stops then releases and factory candies change lanes',()=>{
  const m={x:200,origin:200,y:0,born:0,v:100}
  move(m,6,.7,.01)
+ assert.equal(m.iced,true)
  assert.equal(m.y,0)
  move(m,6,1.1,.01)
+ assert.equal(m.iced,false)
  assert.ok(m.y>1)
  move(m,9,.9,.01)
  assert.equal(m.x,271)
