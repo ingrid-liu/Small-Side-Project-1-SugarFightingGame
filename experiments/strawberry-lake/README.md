@@ -51,7 +51,10 @@ Candy Sky, Chocolate Factory and The Sugar King complete the route. Stages
 before time expires. Survive the other non-boss stages for one minute.
 Follow the red stitches to the final battle. Defeating the king brings
 Taro back to the kitchen with the last fight's score and longest chain.
-Continue restores the story for the highest unlocked stage. The stage
+Choose Journey after the final win to review all ten sets of stars.
+Home Again reopens that recap from a completed save. View map points to
+the earliest stop missing a star, or the final stop with all thirty stars.
+Before completion, Continue restores the highest unlocked story. The stage
 selector lets you revisit earlier stops. Entry gear is checked against
 unlock stages on load. Scores and unlocks use browser storage
 when available. Local file storage may vary by browser and file path.
@@ -171,7 +174,7 @@ The optional playtest starts offline with a disposable browser profile.
 It checks keyboard movement and audio, replays all ten stages with fixed
 draft rolls, selects two cosmetics, exits the browser, replaces the files
 at the same path and reopens the same profile. It verifies the full save,
-settings and Continue. Run it only on trusted project builds. To test an
+settings, recap and final-stage gear. Run it only on trusted project builds. To test an
 upgrade from an older compatible preview instead of a reinstall:
 
 ```sh

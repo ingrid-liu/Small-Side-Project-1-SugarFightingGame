@@ -61,7 +61,7 @@ function cardFace(card,i){
   return btn
 }
 function openGuide(){
- if(!s||!['ready','pause','won','lost'].includes(state))return
+ if(!s||!['ready','pause','won','lost','recap'].includes(state))return
  const book=get('book'),pages=get('pages')
  const buttons=[...Gear.cards].sort((a,b)=>Gear.unlockStage(a.id)-Gear.unlockStage(b.id)).map(card=>{
   const btn=document.createElement('button')

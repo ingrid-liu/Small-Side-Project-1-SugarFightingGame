@@ -96,7 +96,7 @@ function syncAudio(){
  const music=get('music')
  const silent=muted||away||document.hidden
  const stopped=state==='pause'||silent
- const duck={draft:.38,intro:.58,map:.68,lost:.25,won:.55}[state]??1
+ const duck={draft:.38,intro:.58,map:.68,lost:.25,won:.55,recap:.55}[state]??1
  const target=silent?0:mix.music/100*duck
  fadeMusic(target,stopped)
  effects?.level(stopped?0:mix.effects/100)
@@ -187,7 +187,7 @@ function status(next){
  const resuming=state==='pause'||state==='draft'
  state=next;held.clear()
  const title=s.practice?'Chain practice':state==='ready'?'Sugar Journey':state==='map'?'Journey map':levels[stage]
- canvas.setAttribute('aria-label',title)
+ canvas.setAttribute('aria-label',state==='recap'?recapSummary():title)
  if(!['pause','draft'].includes(state)&&!(state==='play'&&resuming))get('encounter').textContent=state==='intro'?
   title+'. '+objective(stage)+'. '+forecast(stage)+'.':''
  effects?.clear()
@@ -196,18 +196,19 @@ function status(next){
  if(next==='won'||next==='draft')soundEffect('coin')
  if(next==='lost')soundEffect('loss')
  triggers.clear();s.queued=false
- get('back').hidden=!['intro','map'].includes(state)
- get('back').textContent=state==='intro'?'Back to map':'Title'
+ const finale=state==='won'&&stage===finalStage
+ get('back').hidden=!finale&&!['intro','map','recap'].includes(state)
+ get('back').textContent=finale?'Journey':state==='intro'?'Back to map':'Title'
  get('leave').hidden=state!=='pause'||!!s.practice
  get('practice').hidden=state!=='ready'&&!s.practice
  get('practice').textContent=s.practice?'Exit practice':'Practice'
  get('room').hidden=!!s.practice||['play','enter','draft','intro','map'].includes(state)
- get('map').hidden=get('room').hidden||state==='pause'
+ get('map').hidden=get('room').hidden||state==='pause'||state==='recap'
  get('guide').hidden=get('room').hidden
  get('mix').hidden=get('room').hidden
  get('guide').disabled=false
  get('chain').hidden=!['play','pause','draft'].includes(state)
- canvas.style.imageRendering=['ready','intro','won'].includes(state)?'auto':'pixelated'
+ canvas.style.imageRendering=['ready','intro','won','recap'].includes(state)?'auto':'pixelated'
  get('room').disabled=false
  get('room').textContent='Backpack'
  if(!s.practice&&(next==='won'||next==='lost')){
@@ -244,11 +245,11 @@ function status(next){
   saveProgress()
  }
  get('other').hidden=!unlocked||get('room').hidden||state==='pause'
- get('albumButton').hidden=!unlocked||!['won','ready','lost'].includes(state)
+ get('albumButton').hidden=!unlocked||!['won','ready','lost','recap'].includes(state)
  const menu=get('other')
  menu.replaceChildren(new Option('Stages',''))
  for(let i=1;i<=highest;i++)menu.add(new Option(i+'  '+levels[i],String(i)))
- get('start').textContent=({practiced:'Again',ready:unlocked?'Continue':levels[1],map:'Enter',intro:'Play',enter:'Skip',play:'Pause',draft:'Pause',pause:'Resume',won:stage<finalStage?'Next':'Replay',lost:'Retry'})[state]
+ get('start').textContent=({practiced:'Again',ready:completed?'Home Again':unlocked?'Continue':levels[1],recap:'View map',map:'Enter',intro:'Play',enter:'Skip',play:'Pause',draft:'Pause',pause:'Resume',won:stage<finalStage?'Next':'Replay',lost:'Retry'})[state]
 }
 function travel(from,to){
  stop=max(1,min(highest,to))
@@ -277,6 +278,11 @@ function toggle(destination=0){
  if(!plate)return
  startAudio()
  if(state==='practiced')return Practice.start()
+ if(!destination&&state==='ready'&&completed){
+  stage=finalStage
+  return status('recap')
+ }
+ if(!destination&&state==='recap')return travel(finalStage,nextChallenge()||finalStage)
  if(!destination&&state==='ready'&&unlocked)return visit(highest)
  if(!destination&&state==='won'&&stage<finalStage)return travel(stage,stage+1)
  if(!destination&&state==='map'){
@@ -497,7 +503,7 @@ function sweet(m){
  if(m.iced)Waves.crystal(g,round(m.x),round(m.y))
 }
 function titleFrame(time){
- const destination=String(highest).padStart(2,'0')+'  '+levels[highest]
+ const destination=completed?campaign.ending.title:String(highest).padStart(2,'0')+'  '+levels[highest]
  Opening.draw(g,kitchen,time,reduced(),destination)
  if(!unlocked){
   box(579,16,203,57,'#36152ce6')
@@ -525,6 +531,7 @@ function drawLink({from,to,age,delay,parry,done},steady){
 }
 function draw(){
  if(state==='ready')return titleFrame(sceneTime)
+ if(state==='recap')return recapFrame()
  if(state==='intro')return storyFrame(sceneTime,reduced())
  if(state==='won')return victoryFrame()
  if(state==='map'){
@@ -681,8 +688,9 @@ function loop(now){
 }
 get('start').onclick=()=>toggle()
 function back(){
+ if(state==='won'&&stage===finalStage)return status('recap')
  if(state==='intro')return travel(stage,stage)
- if(state==='map'){
+ if(state==='map'||state==='recap'){
   stage=1
   checkpoint=[]
   reset()
@@ -728,7 +736,7 @@ window.onkeydown=e=>{
  }
  if(!keys[e.code]&&!['Enter','Escape','Space','KeyX'].includes(e.code))return
  e.preventDefault();if(e.repeat)return
- if(e.code==='Escape'&&['intro','map'].includes(state))return back()
+ if(e.code==='Escape'&&(['intro','map','recap'].includes(state)||state==='won'&&stage===finalStage))return back()
  if(state==='map'&&keys[e.code]){
   const target=stop+(keys[e.code]==='right'?1:-1)
   if(route.d===route.goal&&target>=1&&target<=highest)travel(stop,target)

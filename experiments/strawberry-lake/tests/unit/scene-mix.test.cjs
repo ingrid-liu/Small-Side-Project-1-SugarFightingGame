@@ -10,7 +10,7 @@ test('play, pause and draft keep the encounter preset',()=>{
 })
 
 test('story scenes ignore boss presence',()=>{
- for(const state of ['intro','enter','map','won']){
+ for(const state of ['intro','enter','map','won','recap']){
   assert.equal(scenePreset(state,false),'Story',state)
   assert.equal(scenePreset(state,true),'Story',state)
  }

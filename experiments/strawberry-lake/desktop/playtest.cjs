@@ -72,6 +72,9 @@ async function main(){
    assert.deepEqual(await p.evaluate(()=>snapshot()),saved)
    assert.deepEqual(await p.evaluate(()=>[mix.music,muted,quiet.checked]),[17,true,true])
    await p.click('#start')
+   assert.equal(await p.evaluate(()=>state),'recap')
+   assert.deepEqual(await p.evaluate(()=>snapshot()),saved)
+   await p.selectOption('#other','10')
    assert.deepEqual(await p.evaluate(()=>[state,stage,s.ids]),['intro',10,saved.entries[9]])
    await p.click('#start')
    assert.equal(await p.evaluate(()=>get('music').paused),true)
@@ -82,7 +85,7 @@ async function main(){
    assert.equal(await p.evaluate(()=>state),'pause')
   })
   console.log(process.platform,process.arch,previous===zip?'reinstall':'upgrade',
-   'offline archive: campaign, restart, in-place replacement and Continue passed.')
+   'offline archive: campaign, restart, in-place replacement and recap passed.')
  }finally{
   fs.rmSync(root,{recursive:true,force:true,maxRetries:4,retryDelay:250})
  }

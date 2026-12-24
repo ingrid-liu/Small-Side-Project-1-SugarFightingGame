@@ -87,6 +87,31 @@ function victoryFrame(){
  }
 }
 
+function nextChallenge(){
+ return mastery.findIndex(record=>!record.clean||record.chain<3)+1
+}
+function recapSummary(){
+ const total=Mastery.total(finalStage,mastery)
+ const best=Math.max(...mastery.map(m=>m.chain))
+ return campaign.ending.title+'. '+total+' of 30 stars. Best chain: '+best+'.'
+}
+function recapFrame(){
+ Scenes.draw(g,kitchen,finalStage,sceneTime,'ending',reduced())
+ const target=nextChallenge()
+ const x=610
+ box(435,34,350,240,'#36152cee')
+ label(target?'Journey complete':'A Perfect Journey',x,66,25,gold)
+ const total=Mastery.total(finalStage,mastery)
+ const best=Math.max(...mastery.map(m=>m.chain))
+ label(total+' / 30 stars    Chain '+best+'x',x,99,17)
+ mastery.forEach((record,i)=>{
+  const col=x+67*(i%5-2),row=139+57*Math.floor(i/5)
+  label(String(i+1).padStart(2,'0'),col,row,15,target===i+1?pink:'white')
+  Mastery.row(g,col,row+20,Mastery.marks(true,record))
+ })
+ label(target?'Next: '+levels[target]:'STAR MASTER',x,252,17,gold)
+}
+
 function homecoming(){
  const still=reduced()
  Scenes.draw(g,kitchen,stage,sceneTime,'ending',still)

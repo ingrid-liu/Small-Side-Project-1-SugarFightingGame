@@ -85,7 +85,7 @@ function initBackpack(selection){
   dress()
   updateOutfit()
   shelfPage(state==='won'&&stage>=4)
-  get('go').textContent=state==='ready'&&unlocked?levels[highest]:get('start').textContent
+  get('go').textContent=state==='ready'&&unlocked&&!completed?levels[highest]:get('start').textContent
   room.showModal()
  }
  get('pin').onclick=()=>showToy(1,true)

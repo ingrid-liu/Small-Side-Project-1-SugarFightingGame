@@ -81,7 +81,7 @@ function musicFader(clip){
 const sceneGains={Story:[1,-2,-5],Menu:[-2,0,2],Battle:[-3,-3,1],Boss:[3,-1,-2]}
 function scenePreset(state,hasBoss){
  if(['play','pause','draft'].includes(state))return hasBoss?'Boss':'Battle'
- return ['intro','enter','map','won'].includes(state)?'Story':'Menu'
+ return ['intro','enter','map','won','recap'].includes(state)?'Story':'Menu'
 }
 
 function sceneEQ(context,track,output=context.destination){

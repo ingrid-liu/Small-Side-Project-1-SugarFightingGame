@@ -15,6 +15,10 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | Home Again
+
+Journey opens a read-only recap from the final victory. Completed profiles can return from the title and backpack without restarting stage ten. View map targets the first missing star. The ending resolves the red thread. Verified 76 unit cases, 87 browser cases at concurrency five, and offline campaign reinstall with gear restored. One startup retry timed out at default concurrency and passed both in isolation and in the limited suite.
+
 ## 2026-12-23 | Protect the finale and offer scene EQ
 
 Reproduced a fresh Space press resetting the final boss immediately after victory. Keep the ending until explicit Replay, drop inherited button focus, and prevent fire from advancing results. Tested a real last shot, repeat input, taps, persistence and explicit replay in both motion modes. Optional Scene music mix shares the lab presets; offline Chromium signal, mute and routing failure checks passed.

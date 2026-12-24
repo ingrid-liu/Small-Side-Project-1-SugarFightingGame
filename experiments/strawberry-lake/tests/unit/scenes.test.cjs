@@ -84,5 +84,5 @@ test("ending pulls back inside the lower kitchen shot", () => {
   const [x, y, w, h] = end.crop;
   assert.ok(x >= 0 && x + w <= 1600 && y >= 1125 && y + h <= 2250);
   assert.ok(w > start.crop[2]);
-  assert.match(end.captions[1], /Taro is home/);
+  assert.match(end.captions[1], /red thread tugs Taro home/);
 });
