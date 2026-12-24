@@ -74,16 +74,11 @@ function validate(catalog){
   personal:['score'],
   mapBest:['chain','score'],
   newStars:['count'],
-  result:['chain','score'],
-  best:['score'],
   next:['level'],
   mochi:[],
   gift:['name'],
   recap:['chain','total'],
-  summary:['chain','title','total'],
-  bestChain:['chain'],
-  newRecord:['score'],
-  bestScore:['score']
+  summary:['chain','title','total']
  })
  section('retryTips','title trade fire direct finish lead volley strike bolt shell chocolate ice shift chain graze move',{})
  section('rush','title exit restart next win lost clear',{

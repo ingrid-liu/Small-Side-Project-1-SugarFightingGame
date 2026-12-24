@@ -911,7 +911,7 @@ function draw(){
  drawCombat()
 }
 function drawCombat(finishing=false){
- const slam=stage===9&&!quiet.checked&&!reduced()&&s.slam!=null?max(0,1-(s.t-s.slam)/.24):0
+ const slam=!finishing&&stage===9&&!quiet.checked&&!reduced()&&s.slam!=null?max(0,1-(s.t-s.slam)/.24):0
  g.save()
  if(slam){
   const offset=round(6*slam*sin(slam*19))
@@ -921,8 +921,8 @@ function drawCombat(finishing=false){
  if(stage===2||stage>=4)Worlds.draw(g,stage,s.world,reduced())
  else g.drawImage(plate,0,0,800,450)
  if(stage===3)Tower.background(g)
- if(stage===8)stormWeather()
- const still=reduced(),steady=quiet.checked||still
+ if(stage===8&&!finishing)stormWeather()
+ const still=finishing||reduced(),steady=quiet.checked||still
  if(s.practice)Practice.lanes()
  const warning=finishing?null:s.hazard?Waves.warning(s.hazard.centers):s.boss?.lanes.length?Waves.warning(s.boss.lanes):null
  const ventLane=!finishing&&stage===7&&s.boss?.lanes[0]?.vent
@@ -955,9 +955,10 @@ function drawCombat(finishing=false){
  }
  g.fillStyle='#561b4350';g.beginPath();g.ellipse(x,376,54,7,0,0,PI*2);g.fill()
  // 42 native rows at integer 3x scale. Anchor the soles at y=376.
- const frame=s.moving?Math.floor(s.dist/16)%8:still?8:s.t%3.4>3.25?10:8+Math.floor(s.t*2)%2
- g.save();g.translate(x,376-round(19*sin(PI*slam)));g.scale(s.moving?-s.face:1,1)
- if(s.safe>0)g.globalAlpha=steady ? .65 : Math.floor(s.safe*10)%2 ? .45 : 1
+ const running=s.moving&&!finishing
+ const frame=running?Math.floor(s.dist/16)%8:still?8:s.t%3.4>3.25?10:8+Math.floor(s.t*2)%2
+ g.save();g.translate(x,376-round(19*sin(PI*slam)));g.scale(running?-s.face:1,1)
+ if(!finishing&&s.safe>0)g.globalAlpha=steady ? .65 : Math.floor(s.safe*10)%2 ? .45 : 1
  const kick=steady?0:s.flash>.13?3:s.flash>.06?2:s.flash>0?1:0
  const sprite=kick?poses.kicks[kick-1]:poses
  g.drawImage(sprite[frame],-72,-138,144,144)

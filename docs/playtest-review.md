@@ -1,6 +1,6 @@
 # Sugar Journey | Private playtest review
 
-Build `aabba63d875b` | 2026-12-24 | [Player guide](../experiments/strawberry-lake/PLAYER.md)
+Build `cd90b3a61c9e` | 2026-12-24 | [Player guide](../experiments/strawberry-lake/PLAYER.md)
 
 ## What to verify
 

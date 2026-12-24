@@ -29,6 +29,48 @@ test('a survival clear waits for Continue, keeps combat input out and saves befo
  assert.equal(await p.evaluate(()=>state),'map')
 })
 
+test('three stars settle before Continue; the return keeps the next stop, not another score panel',async()=>{
+ const p=page()
+ const result=await p.evaluate(()=>{
+  toggle(3)
+  records[3]=20000
+  s.t=35;s.score=16500;s.best=5;s.sweets=[]
+  advance(.001)
+  s.boss.hp=0
+  advance(.001)
+  const disabled=[]
+  for(const t of [.65,.98,1.2]){
+   sceneTime=t;draw()
+   disabled.push(get('clearContinue').disabled)
+  }
+  const summary=get('clearScore').textContent
+  get('clearContinue').click()
+  const labels=[]
+  const text=g.fillText
+  g.fillText=function(line,...args){labels.push(line);text.call(this,line,...args)}
+  sceneTime=2;draw()
+  g.fillText=text
+  return {disabled,summary,labels}
+ })
+ assert.deepEqual(result.disabled,[true,true,false])
+ assert.match(result.summary,/16500.*Personal best.*20000/)
+ assert.match(result.labels.join(' '),/Next: Gummy Forest/)
+ assert.doesNotMatch(result.labels.join(' '),/16500|20000|Stage Clear/)
+})
+
+test('a finishing pose clears transient damage, movement, recoil and press shake',async()=>{
+ const same=await page().evaluate(()=>{
+  toggle(9)
+  s.sweets=[]
+  s.t=60
+  const sample=()=>{drawCombat(true);return g.getImageData(360,230,200,150).data.join()}
+  const still=sample()
+  Object.assign(s,{moving:true,dist:48,face:1,flash:.16,safe:.5,slam:59.9,rush:1})
+  return still===sample()
+ })
+ assert.ok(same)
+})
+
 test('boss celebration follows shatter, uses one sound per star and grades this attempt only',async()=>{
  const p=page()
  const result=await p.evaluate(()=>{

@@ -104,11 +104,7 @@ function lakeClear(){
  journeyPhoto(g,1,sceneTime,'return',reduced())
  box(15,397,416,35,'#36152cef')
  label(campaign.stages[1].return,223,415,15,'white',false,396)
- box(447,265,334,96,'#36152cef')
- resultStars(614,247)
- label(hud.clear,614,288,27,gold)
- label(msg('hud','result',{score:s.score,chain:s.best}),614,319,17,'white',false,310)
- label(msg('hud',s.record?'record':'best',{score:records[1]}),614,343,16)
+ resultStars(614,341)
  box(447,364,334,68,ink)
  label(msg('hud','next',{level:levels[2]}),575,386,17,pink,false,240)
  label(hud.mochi,575,410,15,'white',false,240)
@@ -172,7 +168,13 @@ function showClear(){
   span.setAttribute('aria-label',title+': '+(marks[i]?hud.goalMet:hud.goalMiss))
   return span
  }))
- get('clearScore').textContent=s.record?msg('hud','record',{score:s.score}):hud.score+'  '+s.score
+ const score=get('clearScore')
+ score.textContent=s.record?msg('hud','record',{score:s.score}):hud.score+'  '+s.score
+ if(!s.record&&records[stage]>0){
+  const best=document.createElement('small')
+  best.textContent=msg('hud','personal',{score:records[stage]})
+  score.append(best)
+ }
  get('clearStats').replaceChildren(...[[hud.topChain,s.best],[hud.dodges,s.grazes],[hud.hearts,s.life+' / '+maxLife()]].map(([title,value])=>{
   const span=document.createElement('span'),b=document.createElement('b')
   span.textContent=title
@@ -206,7 +208,7 @@ function drawClear(){
  if(!still&&!quiet.checked&&s.shards)scatterBoss(s.shards,s.boss,sceneTime/.52)
  if(t<0)return
  modal.classList.remove('waiting')
- if(button.disabled&&sceneTime>=.65){
+ if(button.disabled&&sceneTime>=.65&&t>=(s.clearCount-1)*.2+.18){
   button.disabled=false
   button.focus({preventScroll:true})
  }
@@ -248,11 +250,8 @@ function victoryFrame(){
   g.save()
   g.translate(0,-12)
   resultStars(629,249)
-  box(469,267,320,80,'#36152cef')
-  label(hud.clear,548,282,17,gold,false,146)
-  label(msg('hud',s.record?'record':'best',{score:records[stage]}),706,282,15,'white',false,150)
-  label(msg('hud','result',{score:s.score,chain:s.best}),629,307,16,'white',false,302)
-  label(msg('hud','next',{level:levels[stage+1]}),629,332,15,pink,false,302)
+  box(469,267,320,38,'#36152cef')
+  label(msg('hud','next',{level:levels[stage+1]}),629,286,17,pink,false,302)
   if(s.gift){
    box(469,195,320,34,'#36152cef')
    label(msg('hud','gift',{name:s.gift.name}),629,212,16,gold,false,302)
@@ -262,15 +261,12 @@ function victoryFrame(){
  else{
   journeyPhoto(g,stage,sceneTime,'return',still)
   const x=stage===3?170:630
-  box(x-148,54,296,148,'#36152cef')
+  box(x-148,54,296,40,'#36152cef')
   resultStars(x,36)
-  label(hud.clear,x,80,24,gold)
-  label(msg('hud','result',{score:s.score,chain:s.best}),x,112,17,'white',false,276)
-  label(msg('hud',s.record?'record':'best',{score:records[stage]}),x,142,16)
-  label(msg('hud','next',{level:levels[stage+1]}),x,177,16,pink,false,276)
+  label(msg('hud','next',{level:levels[stage+1]}),x,74,17,pink,false,276)
   if(s.gift||stage===3){
-   box(x-148,207,296,36,'#36152cef')
-   label(s.gift?msg('hud','gift',{name:s.gift.name}):ui.badge,x,225,17,gold,false,276)
+   box(x-148,98,296,36,'#36152cef')
+   label(s.gift?msg('hud','gift',{name:s.gift.name}):ui.badge,x,116,17,gold,false,276)
   }
  }
  if(!still&&s.lastFrame&&sceneTime<1.2){
@@ -327,15 +323,12 @@ function recapFrame(){
 function homecoming(){
  const still=reduced()
  Scenes.draw(g,kitchen,stage,sceneTime,'ending',still)
- box(479,54,300,147,'#36152ce6')
+ box(479,54,300,52,'#36152ce6')
  resultStars(629,36)
  label(Mastery.total(clearedStages(),mastery)===finalStage*3?hud.perfect:hud.allClear,629,80,22,gold)
- label(campaign.stages[stage].boss+'  '+s.score,629,115,19,'white',false,280)
- label(msg('hud','bestChain',{chain:s.best}),629,144,18)
- label(msg('hud',s.record?'newRecord':'bestScore',{score:records[stage]}),629,173,17,pink)
  if(s.gift){
-  box(479,206,300,36,'#36152ce6')
-  label(msg('hud','gift',{name:s.gift.name}),629,224,16,gold,false,280)
+  box(479,110,300,36,'#36152ce6')
+  label(msg('hud','gift',{name:s.gift.name}),629,128,16,gold,false,280)
  }
 }
 

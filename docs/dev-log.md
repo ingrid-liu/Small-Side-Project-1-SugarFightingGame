@@ -15,6 +15,12 @@ Updated 2026-12-24 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-24 | One score panel and last-heart forecasts | cd90b3a61c9e
+
+- Keep personal best and current score in the clear dialog. Enable Continue only after all earned stars settle. The return photograph keeps cumulative mastery, unlocks, story and destination without repeating the score. The frozen player pose no longer retains a hit flash, recoil or press shake.
+- Chain previews now account for lethal contact, locked strikes, vents, existing immunity, unused defenses and pending Mint Patch healing. Same-tick hits still score. This remains a stationary forecast, not a guarantee about future spawns or movement.
+- Verified the packaged browser replay, restart and recap for local and HTTP installs. Checked four return scenes at gameplay scale.
+
 ## 2026-12-24 | Stage celebrations | aabba63d875b
 
 - Every campaign win now saves the settled score, holds the arena and waits for Continue. The final five seconds of survival use a gold timer. Boss fragments settle before the result appears. Story returns and the final homecoming still follow the summary.

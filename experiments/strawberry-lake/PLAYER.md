@@ -18,7 +18,9 @@ place and play in one tab so you can find your progress again.
   It can link 12 sweets, or 16 with Leaf Pulse. From stage 3, watch
   for a tight group of twelve. A charged hit breaks all armor layers.
   When a dotted line connects sweets, the number beside X estimates the
-  chain if you fire now. Moving targets and new shots can change the result.
+  chain if you fire now. The preview assumes you stay in place. On your last
+  heart it hides a route if a known hit would end the run before impact.
+  Stepping away, new spawns and additional shots can change the result.
   Berry Parry shows its double-score bonus instead of the count.
   A gold segment on the boss health bar and **BOSS -3 HP** (or the
   predicted amount) signal a direct hit. A bracket around just one sweet
@@ -98,7 +100,8 @@ walking skips to the selected stop without starting the stage.
 
 When the timer turns gold, five seconds remain in a survival stage.
 **Stage Clear!** holds the last frame until you choose **Continue** or
-press Enter. The stars grade this run: finish, chain three or more, and
+press Enter after the stars settle. A replay shows your personal best
+unless you set a new record. The stars grade this run: finish, chain three or more, and
 lose no HP. The map keeps each goal across separate clears. Your score
 and stage progress are saved before the celebration.
 

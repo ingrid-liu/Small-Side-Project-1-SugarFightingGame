@@ -305,8 +305,6 @@
     "hearts": "Hearts left",
     "goalMet": "Earned",
     "goalMiss": "Not earned",
-    "result": "Score {score}   Chain {chain}",
-    "best": "Best  {score}",
     "next": "Next: {level}",
     "mochi": "Mochi fires alongside you!",
     "gift": "New: {name}",
@@ -314,10 +312,7 @@
     "perfect": "A Perfect Journey",
     "allClear": "10 / 10  ALL CLEAR",
     "recap": "{total} / 30 stars    Chain {chain}x",
-    "summary": "{title}. {total} of 30 stars. Best chain: {chain}.",
-    "bestChain": "Best chain  {chain}",
-    "newRecord": "New record  {score}",
-    "bestScore": "Best score  {score}"
+    "summary": "{title}. {total} of 30 stars. Best chain: {chain}."
   },
   "stages": {
     "1": {
