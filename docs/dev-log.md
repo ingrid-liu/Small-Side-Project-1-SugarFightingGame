@@ -15,6 +15,10 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | Grounded launcher recoil
+
+Taro folds the launcher and hand inward on shots, including Double and Storm. Chain fire has a stronger kick. Boots, clasp and face stay anchored. Reduced motion or reduced flashes disable recoil. All 187 tests passed at concurrency four. HTTP and offline archive campaigns, restart, recap and Mac bundle checks passed; native launch not verified.
+
 ## 2026-12-23 | Boss lane warning cue
 
 Play one 160 ms excerpt from the original loss recording when a boss marks danger lanes. Preserve the voice cap by preferentially replacing a shot. Verified five encounters, freeze, pause, muted visual markers and voice priority. 105 checks plus HTTP and offline campaign reinstall passed. The Warning pad in Sound Lab is ready for human listening; cue choice and loudness remain provisional.

@@ -48,7 +48,7 @@ function initBackpack(selection){
     selection=Wardrobe.toggle(selection,item.stage,clearedStages())
     temporary=!saveProgress()
     updateOutfit()
-    poses=classicTaro(s.ids,wearing,Wardrobe.outfit(selection))
+    poses=playerSprites(s.ids,wearing,Wardrobe.outfit(selection))
    }
    showOutfit(item)
   }
@@ -102,7 +102,7 @@ function initBackpack(selection){
    wearing=!wearing
    temporary=!saveProgress()
    dress()
-   poses=classicTaro(s.ids,wearing,Wardrobe.outfit(selection))
+   poses=playerSprites(s.ids,wearing,Wardrobe.outfit(selection))
   }
   showToy(3)
  }

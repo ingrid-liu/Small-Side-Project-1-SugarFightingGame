@@ -45,7 +45,7 @@ const portrait = [
   '.......bbbbbbbb.....bbbbbbbb.......',
 ]
 
-function classicTaro(ids=[],wearing=false,outfit={}) {
+function classicTaro(ids=[],wearing=false,outfit={},kick=0) {
  const frames=[]
  const dash=ids.includes('dash')
  const boots=outfit.boots||(dash?{edge:'#126466',fill:'#6cfbec'}:{edge:'b',fill:'r'})
@@ -73,9 +73,17 @@ function classicTaro(ids=[],wearing=false,outfit={}) {
     dot(col,y+dy,shoe)
    }
   }
+  // Separate the launcher and grip from the portrait. Refill the narrow
+  // strip of hair and sleeve that becomes visible when the arm folds.
+  const arm=[]
   for(let y=0;y<35;y++)for(let x=0;x<35;x++){
    let key=portrait[y][x]
    if(key==='.')continue
+   if(y>=15&&y<=29&&x<=14&&'gdlyf'.includes(key)&&!(x>=13&&y<20)){
+    arm.push([x,y,key])
+    if(x>=5)dot(x,y+bob,x<11||y<22?'h':y<28?'m':'p')
+    continue
+   }
    if(frame===10&&y>=12&&y<=15&&x>=14&&x<=23){
     key=y===15&&((x>=14&&x<=16)||(x>=21&&x<=23))?'e':'f'
    }
@@ -96,11 +104,13 @@ function classicTaro(ids=[],wearing=false,outfit={}) {
   if(ids.includes('rush')){
    layer(24,4,['.ppp..','pwwwpp','pggg.p','.pppp.'],{p:'#ee98bf',w:'#fff9ef',g:'#8c4822'})
   }
+  const dx=Math.ceil(kick/2)
+  for(const [x,y,key] of arm)dot(x+dx,y+bob+kick,key)
   if(ids.includes('double')){
-   layer(-2,20,['.ddd..','dyygd.','dygggd','.ddggg','...ddd'],colors)
+   layer(-2+dx,20+kick,['.ddd..','dyygd.','dygggd','.ddggg','...ddd'],colors)
   }
   if(ids.includes('storm')){
-   layer(3,17,['..y..','yywyy','.ywy.','y...y'],{y:'#ffc2ff',w:'#9b36fb'})
+   layer(3+dx,17+kick,['..y..','yywyy','.ywy.','y...y'],{y:'#ffc2ff',w:'#9b36fb'})
   }
   if(ids.includes('freeze')){
    layer(5,2,['b.b.b','.bwb.','bbwbb','.bwb.','b.b.b'],{b:'#66edff',w:'#ffffff'})
@@ -116,4 +126,11 @@ function classicTaro(ids=[],wearing=false,outfit={}) {
   frames.push(c.canvas)
  }
  return frames
+}
+
+// Cache the three kick distances for the current outfit, outside the render loop.
+function playerSprites(ids,wearing,outfit){
+ const base=classicTaro(ids,wearing,outfit)
+ base.kicks=[1,2,3].map(kick=>classicTaro(ids,wearing,outfit,kick))
+ return base
 }

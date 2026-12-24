@@ -41,7 +41,7 @@ function refreshKit(){
   if(id==='heart')s.life++
   s.applied.add(id)
  }
- poses=classicTaro(s.ids,wearing,outfit())
+ poses=playerSprites(s.ids,wearing,outfit())
  if(!s.pet&&(stage>1||s.ids.includes('mochi')))s.pet=Mochi.create(s.x)
  const visible=s.pet&&!s.ids.includes('mochi')?[...s.ids,'mochi']:s.ids
  get('kit').replaceChildren(...visible.map(id=>{

@@ -326,7 +326,7 @@ function shoot(){
  }
  s.queued=false
  s.shot=Gear.cooldown(s.ids,s.rush)
- s.flash=.1
+ s.flash=max(s.flash,.1)
  const volley={hits:0}
  for(const vx of Gear.volley(s.ids)){
   s.shots.push({x:s.x+(s.moving?s.face:-1)*34,y:282,v:328,vx,volley,chain:false,pierce:s.ids.includes('pierce')})
@@ -580,9 +580,11 @@ function draw(){
  const frame=s.moving?Math.floor(s.dist/16)%8:s.t%3.4>3.25?10:8+Math.floor(s.t*2)%2
  g.save();g.translate(x,376);g.scale(s.moving?-s.face:1,1)
  if(s.safe>0)g.globalAlpha=steady ? .65 : Math.floor(s.safe*10)%2 ? .45 : 1
- g.drawImage(poses[frame],-72,-138+(s.flash>0?3:0),144,144)
+ const kick=steady?0:s.flash>.13?3:s.flash>.06?2:s.flash>0?1:0
+ const sprite=kick?poses.kicks[kick-1]:poses
+ g.drawImage(sprite[frame],-72,-138,144,144)
  if(wearing&&!steady&&s.t%1.7<.28){
-  const y=-57+(s.flash>0?3:0)
+  const y=-57
   box(8,y-5,2,12,'white')
   box(4,y,10,2,'white')
  }
