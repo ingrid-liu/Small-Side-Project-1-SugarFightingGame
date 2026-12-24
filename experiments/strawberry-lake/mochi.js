@@ -86,7 +86,7 @@ const Mochi = (() => {
  ]
  const tail=['..kk..','.kcck.','kccsok','kshook','.kbook','..kbok','...kk.']
  const paw=['kbook','kccck','kscck','.kkk.']
- function draw(g,p,ground=feet,scale=2){
+ function draw(g,p,ground=feet,scale=2,still=false){
   function stamp(x,y,rows){
    rows.forEach((row,j)=>{
     for(let i=0;i<row.length;i++){
@@ -97,14 +97,14 @@ const Mochi = (() => {
    })
   }
   const happy=p.cheer>0
-  const hop=Math.round(4*Math.sin(Math.PI*p.cheer/cheerTime))
+  const hop=still?0:Math.round(4*Math.sin(Math.PI*p.cheer/cheerTime))
   const stride=p.running?Math.sign(Math.sin(p.wag)):0
-  const bob=stride?1:Math.sin(p.time*3)>0?1:0
+  const bob=still?0:stride?1:Math.sin(p.time*3)>0?1:0
   g.save()
   g.translate(Math.round(p.x),ground)
   g.scale(scale*p.face,scale)
   g.translate(-15,-25-hop)
-  stamp(0,10+Math.round(2*Math.sin(p.wag)),tail)
+  stamp(0,still?10:10+Math.round(2*Math.sin(p.wag)),tail)
   stamp(9-stride,20,paw)
   stamp(20-stride,20,paw)
   stamp(4,stride?12:13,coat)
@@ -117,7 +117,7 @@ const Mochi = (() => {
    g.fillStyle='#ffda20'
    g.fillRect(8,19,1,1)
   }
-  const eye=happy?['.kk.','k..k']:p.time%3.7>3.55?['.kk.']:['.kk.','.wk.','.kk.']
+  const eye=happy?['.kk.','k..k']:!still&&p.time%3.7>3.55?['.kk.']:['.kk.','.wk.','.kk.']
   stamp(3,9,eye)
   stamp(13,9,eye)
   if(happy)stamp(8,14,['kppk','kffk','.kk.'])

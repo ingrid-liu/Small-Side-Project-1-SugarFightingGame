@@ -111,13 +111,15 @@ Reduced motion starts the viewer paused. Closing it returns to your game.
 In **Settings**, adjust music and effects separately or turn on **Reduce
 flashes**. Use the sound button during play to mute everything.
 **Story soundtrack** plays Red Thread on the map, during stories and on
-victory. Regular combat keeps Ingrid's original recording. **Boss soundtrack**
+victory. **Battle music** offers Berry Bounce or Ingrid's original recording.
+**Boss soundtrack**
 starts Sugar Rush at each boss arrival, including practice. Turn both
-soundtrack switches off to hear the original throughout. **Scene music mix** optionally changes
+soundtrack switches off to hear your battle selection throughout. **Scene music mix** optionally changes
 the tone of the active track between scenes.
-**Auto-play after story** starts the fight after five seconds. Your
-system's reduced-motion setting overrides auto-play, skips the transition
-and stills decorative scenery.
+**Auto-play after story** starts the fight after five seconds. **Reduce
+motion** skips the walk and transition, stops story auto-play and stills
+decorative scenery. Your system's reduced-motion preference takes priority
+without changing your saved settings. Attack warnings and timers stay live.
 
 ## Back up and restore
 

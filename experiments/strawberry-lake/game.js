@@ -18,7 +18,10 @@ autoStory.onchange=()=>{
 }
 const levels=['',...Array.from({length:finalStage},(_,i)=>English.stages[i+1].title)]
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
-const reduced=()=>motion.matches
+const reduceMotion=get('reduceMotion')
+let preferStill=false
+try{preferStill=localStorage.getItem('taro.reduceMotion')==='yes'}catch{}
+const reduced=()=>motion.matches||preferStill
 const quiet=get('quiet')
 let frozenDrawn=false
 canvas.addEventListener('contextrestored',()=>{
@@ -34,8 +37,22 @@ quiet.onchange=()=>{
  try{localStorage.setItem('taro.quiet',quiet.checked?'yes':'no')}catch{}
  syncFlashes()
 }
-motion.addEventListener('change',syncFlashes)
-syncFlashes()
+function syncMotion(){
+ // A temporary OS override must not replace the player's own setting.
+ reduceMotion.disabled=motion.matches
+ reduceMotion.checked=reduced()
+ autoStory.disabled=reduced()
+ document.body.classList.toggle('still',reduced())
+ syncFlashes()
+ document.dispatchEvent(new Event('motionchange'))
+}
+reduceMotion.onchange=()=>{
+ preferStill=reduceMotion.checked
+ try{localStorage.setItem('taro.reduceMotion',preferStill?'yes':'no')}catch{}
+ syncMotion()
+}
+motion.addEventListener('change',syncMotion)
+syncMotion()
 let journey,route,stop=1
 const saves=saveSystem(Gear,Wardrobe,finalStage,()=>localStorage)
 const initial=saves.load()
@@ -696,7 +713,7 @@ function draw(){
  if(stage===2||stage>=4)Worlds.draw(g,stage,s.world,reduced())
  else g.drawImage(plate,0,0,800,450)
  if(stage===3)Tower.background(g)
- const steady=quiet.checked||reduced()
+ const still=reduced(),steady=quiet.checked||still
  if(s.practice)Practice.lanes()
  const warning=s.hazard?Waves.warning(s.hazard.centers):s.boss?.lanes.length?Waves.warning(s.boss.lanes):null
  const ventLane=stage===7&&s.boss?.lanes[0]?.vent
@@ -709,7 +726,7 @@ function draw(){
  const aim=state==='play'&&!s.practice?Chain.preview(s,stage):[]
  if(aim.length)drawAim(aim)
  const x=round(s.x)
- if(s.rush>0&&s.moving){
+ if(!still&&s.rush>0&&s.moving){
   for(let i=0;i<3;i++){
    const tail=round(43+((s.dist+15*i)%45))
    box(x-s.face*tail-9,336+i*12,18,3,i===1?gold:'#fff8d1')
@@ -717,7 +734,7 @@ function draw(){
  }
  g.fillStyle='#561b4350';g.beginPath();g.ellipse(x,376,54,7,0,0,PI*2);g.fill()
  // 42 native rows at integer 3x scale. Anchor the soles at y=376.
- const frame=s.moving?Math.floor(s.dist/16)%8:s.t%3.4>3.25?10:8+Math.floor(s.t*2)%2
+ const frame=s.moving?Math.floor(s.dist/16)%8:still?8:s.t%3.4>3.25?10:8+Math.floor(s.t*2)%2
  g.save();g.translate(x,376);g.scale(s.moving?-s.face:1,1)
  if(s.safe>0)g.globalAlpha=steady ? .65 : Math.floor(s.safe*10)%2 ? .45 : 1
  const kick=steady?0:s.flash>.13?3:s.flash>.06?2:s.flash>0?1:0
@@ -729,11 +746,11 @@ function draw(){
   box(4,y,10,2,'white')
  }
  g.restore()
- if(s.pet)Mochi.draw(g,s.pet)
+ if(s.pet)Mochi.draw(g,s.pet,376,2,still)
  if(s.ids.includes('shield')&&!s.used.includes('shield')){
   for(let i=0;i<3;i++){
-   const a=i*2*PI/3+s.t*3.6
-   for(let j=5;j>0;j--){
+   const a=i*2*PI/3+(still?0:s.t*3.6)
+   for(let j=still?0:5;j>0;j--){
     const t=a-j*.095
     box(x+round(65*cos(t)),308+round(72*sin(t)),7-j,7-j,j>2?'#6ac759':'#cdff75')
    }
@@ -780,12 +797,12 @@ function draw(){
  }
  for(const link of s.links)drawLink(link,steady)
  for(const o of s.fx){
-  for(let i=0;i<9;i++){
+  if(!still)for(let i=0;i<9;i++){
    const r=10+o.age*83
    box(round(o.x+r*cos(i*.7)),round(o.y+r*sin(i*.7)),4,4,i%2?gold:pink)
   }
   const inset=textWidth(o.label,18)/2+4
-  const y=o.y-14-65*o.age
+  const y=o.y-14-(still?0:65*o.age)
   const nearSign=ventLane&&y>188&&y<243&&abs(o.x-s.boss.lanes[0].x)<inset+15
   label(o.label,max(inset,min(800-inset,o.x)),nearSign?y-56:y,18,o.col,true)
  }

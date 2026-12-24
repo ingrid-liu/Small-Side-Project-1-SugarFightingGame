@@ -51,7 +51,7 @@ function initAlbum(){
    else showScene(scene+1,true)
   }else if(!reduced())paint()
  }
- motion.addEventListener('change',()=>{
+ document.addEventListener('motionchange',()=>{
   if(album.open&&!book.hidden){
    if(reduced())setPlaying(false)
    paint()

@@ -18,7 +18,7 @@ Scene music mix optionally applies the lab EQ presets to each active
 track without changing the effects bus.
 After the final boss, the ending stays on screen. Click Replay or focus
 it and press Enter to fight again. Space does not advance win or loss screens.
-Master mute is available during play. System reduced motion also suppresses
+Master mute is available during play. Game or system reduced motion also suppresses
 hit flashes and freezes decorative world animation.
 
 Move with Left and Right. Tap Space for one shot or hold it to repeat.

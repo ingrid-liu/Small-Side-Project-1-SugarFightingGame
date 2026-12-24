@@ -199,6 +199,7 @@ dialog output{font-size:14px;line-height:1.45}
 <label class="comfort">{{ui.bossMusic}} <input id="bossMusic" type="checkbox" checked></label>
 <label class="comfort">{{ui.sceneMix}} <input id="sceneMix" type="checkbox"></label>
 <label class="comfort">{{ui.quiet}} <input id="quiet" type="checkbox"></label>
+<label class="comfort">{{ui.reduceMotion}} <input id="reduceMotion" type="checkbox"></label>
 <label class="comfort">{{ui.autoStory}} <input id="autoStory" type="checkbox"></label>
 <button id="aboutGame" aria-haspopup="dialog" aria-controls="album">{{ui.credits}}</button>
 <section id="saveMenu">
@@ -328,6 +329,7 @@ footer button:focus-visible,footer select:focus-visible,#leaveRun button:focus-v
 #confirmSave:disabled{background:#715667;color:#f6d9db;cursor:not-allowed}
 #saveMenu[hidden]{display:none}
 body.quiet .card::after,body.quiet #chest::after{animation:none;display:none}
+body.still .card,body.still #pages .card{transform:none}
 @media(max-width:600px){
  #chain{min-width:80px}
  #kit:not(:empty){order:1;flex-basis:100%;justify-content:center}

@@ -15,6 +15,16 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-24 | Player-controlled reduced motion
+
+Settings now remembers Reduce motion independently of Reduce flashes and
+story auto-play. A system request takes precedence without overwriting the
+player preference. Suppress idle movement, orbit trails, particles and
+card lifts while keeping aim, warnings, damage, movement and timing intact.
+Checked 140 unit and browser cases, then four comfort cases including the
+new card focus regression. Verified narrow settings layout and both browser
+archive campaign paths. Mac bundle verified without a native launch.
+
 ## 2026-12-24 | Motion in the real-world scenes
 
 Added localized movement to the tea steam, macaron stack, chocolate drip
