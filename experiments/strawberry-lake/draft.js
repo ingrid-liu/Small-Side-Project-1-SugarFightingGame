@@ -121,6 +121,8 @@ function draft(){
  get('choices').replaceChildren(...buttons)
  modal.oncancel=e=>e.preventDefault()
  modal.onkeydown=e=>{
+  // Focus may still be on the heading for a frame after a keyboard pick.
+  if(!modal.open)return
   e.stopPropagation()
   if(e.code==='Tab')return
   e.preventDefault()

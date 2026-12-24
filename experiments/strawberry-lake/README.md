@@ -1,15 +1,16 @@
 # Sugar Fighting | Sugar Journey
 
 Private audio review: run `node sound-lab.cjs Sugar-Sound-Lab.html` and open
-the file offline. Select Battle or Red Thread. A bypasses EQ. B applies the selected scene EQ to the same
+the file offline. Select Battle, Red Thread or Sugar Rush. A bypasses EQ. B applies the selected scene EQ to the same
 recording. Compare Original combat and New combat separately with the
 Shot, Hit and Chain pads. The game uses New combat by default.
 
 Run `node build.cjs Sugar-Journey.html` here and open Sugar-Journey.html
-offline. The builder embeds art, scripts, two instrumental tracks and
+offline. The builder embeds art, scripts, three instrumental tracks and
 effect files. Verify rights before public distribution.
 Settings includes separate music and effect levels and Reduce flashes.
 Story soundtrack crossfades between Red Thread and the battle recording.
+Boss soundtrack switches to Sugar Rush at each boss arrival, including drills.
 Scene music mix optionally applies the lab EQ presets to each active
 track without changing the effects bus.
 After the final boss, the ending stays on screen. Click Replay or focus

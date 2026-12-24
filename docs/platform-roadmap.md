@@ -14,10 +14,11 @@ on every supported platform.
 
 These are targets. The [private previews](../experiments/strawberry-lake/README.md#private-desktop-previews)
 include an offline browser archive and an Apple silicon application.
-[Desktop checks](https://github.com/ingrid-liu/Small-Side-Project-1-SugarFightingGame/actions/runs/51519072593)
+[Desktop checks at 838b83c](https://github.com/ingrid-liu/Small-Side-Project-1-SugarFightingGame/actions/runs/51529498768)
 passed ten stages, restart and reinstall in Windows Edge and Mac Chromium,
 both offline and over loopback. The Mac application passed isolated WebKit
-startup and controls, not a visible Finder launch or native full playthrough.
+startup, controls, ten stages, ending, reload and recap. This does not
+verify visible Finder launch or native storage across process restarts.
 Clean-machine usability and public hosting remain open. Mobile has no
 committed version or date.
 

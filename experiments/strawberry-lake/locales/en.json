@@ -46,6 +46,7 @@
     "effects": "Effects",
     "sceneMix": "Scene music mix",
     "storyMusic": "Story soundtrack",
+    "bossMusic": "Boss soundtrack",
     "quiet": "Reduce flashes",
     "autoStory": "Auto-play after story",
     "save": "Save data",

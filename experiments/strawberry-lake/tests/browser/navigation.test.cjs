@@ -86,6 +86,19 @@ test('cancel preserves a paused run, confirm discards only that attempt',async()
  assert.equal(await p.evaluate(()=>localStorage.getItem('taro.journey')),before)
 })
 
+test('a closed draft does not swallow the next pause before focus settles',async()=>{
+ const p=page()
+ const result=await p.evaluate(()=>{
+  toggle(1)
+  draft()
+  const heading=get('choose')
+  heading.dispatchEvent(new KeyboardEvent('keydown',{key:'1',code:'Digit1',bubbles:true}))
+  heading.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',code:'Escape',bubbles:true}))
+  return [state,s.ids.length,get('draft').open]
+ })
+ assert.deepEqual(result,['pause',1,false])
+})
+
 test('a composing or modified digit never spends a draft pick',async()=>{
  const p=page()
  await p.evaluate(()=>toggle(1))

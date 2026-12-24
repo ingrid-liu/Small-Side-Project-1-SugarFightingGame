@@ -29,6 +29,10 @@ The [embedded WAV](audio/red_thread.wav) uses 32 kHz stereo PCM, 3 dB
 gain and short boundary fades. The original battle recording is unchanged.
 The story track is optional and does not require an online connection.
 
+Sugar Rush (7ea7b5f) is a 30-second instrumental generated with Sound.
+The [boss track](audio/sugar_rush.wav) uses 32 kHz stereo PCM, -2 dB gain
+and short boundary fades. It is independent of the story soundtrack.
+
 Leaf shot, candy pop and link spark (c009617) are separate Sound effects.
 The original point clip remains available for the charged launch and
 comparison in Sound Lab.

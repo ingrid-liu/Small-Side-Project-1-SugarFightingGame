@@ -63,6 +63,16 @@
     "permission": null
   },
   {
+    "file": "sugar_rush.wav",
+    "localAudio": true,
+    "role": "Boss fight music",
+    "origin": "7ea7b5f",
+    "sha256": "8b522394a906a78dbd2fa78f39d9592012340ba975e4aea754071b01e2a2222f",
+    "scope": "game",
+    "credit": "Sugar Rush generated with Sound",
+    "permission": null
+  },
+  {
     "file": "red_thread.wav",
     "localAudio": true,
     "role": "Story and map music",

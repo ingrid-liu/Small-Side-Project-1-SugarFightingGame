@@ -15,6 +15,12 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | Sugar Rush boss soundtrack and draft focus
+
+Boss fights and drills have an independent soundtrack switch. Sugar Rush starts at arrival, loops, ducks for drafts, resumes after pauses and falls back to the original battle track if playback fails. Included in Sound Lab. Measured levels and playback only; a listening review is pending. Fixed a stale draft key handler swallowing Escape immediately after a pick. Eight rapid input probes and 32 regression tests passed after the fix; both local packaged campaigns and Mac bundle checks passed.
+
+Earlier [838b83c hosted run](https://github.com/ingrid-liu/Small-Side-Project-1-SugarFightingGame/actions/runs/51529498768) passed both Windows Edge and Mac including isolated native WebKit through the ending, reload and recap. That run predates the new track.
+
 ## 2026-12-23 | New Journey after the ending
 
 Completed saves can start again from the title, recap or victory settings. The old journey moves to Previous save, while settings stay on the device. New journeys and imports require separate consent to replace an existing recovery point. Identical imports cannot rotate it. Fixed unresolved transfer labels in offline builds. Verified 29 targeted tests, including cancellation, replay, restore, storage errors and compact layout, and both local packaged campaigns and Mac bundle validation. Native launch not repeated.

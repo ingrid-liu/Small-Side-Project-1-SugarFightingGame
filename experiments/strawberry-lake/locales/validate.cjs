@@ -91,7 +91,7 @@ function validate(catalog){
   startup retry title brand windowTitle saveWarning start back leave practice rehearse exit
   map album jump room guide equipment settings chainTitle empty mute unmute leaveTitle leaveNote
   stay leaveConfirm credits closeAlbum original team artist musicCredit samples archive thanks
-  closeBook gear chainLabel charge launch closeMix music effects sceneMix storyMusic quiet autoStory save
+  closeBook gear chainLabel charge launch closeMix music effects sceneMix storyMusic bossMusic quiet autoStory save
   export import code cancel copy review replace backpack gifts outfits close pin musicBox badge
   swap play pick journey backMap home newGift stages again continue viewMap enter skip pause
   resume next replay repeatDrill skipWalk chainPractice journeyMap readyChain

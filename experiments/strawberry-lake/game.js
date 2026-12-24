@@ -52,23 +52,27 @@ const mix={music:22,effects:65}
 const ui=English.ui
 const collection=English.collection
 const hud=English.hud
-const storyMusic=get('storyMusic')
-try{storyMusic.checked=localStorage.getItem('taro.storyMusic')!=='no'}catch{}
-storyMusic.onchange=()=>{
- try{localStorage.setItem('taro.storyMusic',storyMusic.checked?'yes':'no')}catch{}
- syncAudio()
-}
-const tracks=['music','thread'].map(id=>{
+const storyMusic=get('storyMusic'),bossMusic=get('bossMusic')
+const tracks=['music','thread','rushTrack'].map(id=>{
  const clip=get(id)
  clip.volume=0
  return {clip,fade:musicFader(clip)}
 })
-get('thread').onerror=()=>{
- storyMusic.checked=false
- storyMusic.disabled=true
- syncAudio()
+for(const [setting,clip] of [[storyMusic,get('thread')],[bossMusic,get('rushTrack')]]){
+ const key='taro.'+setting.id
+ try{setting.checked=localStorage.getItem(key)!=='no'}catch{}
+ setting.onchange=()=>{
+  try{localStorage.setItem(key,setting.checked?'yes':'no')}catch{}
+  syncAudio()
+ }
+ clip.onerror=()=>{
+  setting.checked=false
+  setting.disabled=true
+  syncAudio()
+ }
 }
 function activeTrack(){
+ if(bossMusic.checked&&s?.boss&&['play','draft','pause'].includes(state))return tracks[2]
  const story=['ready','intro','map','won','recap'].includes(state)&&!s?.rehearsal
  return tracks[Number(storyMusic.checked&&story)]
 }
@@ -128,7 +132,10 @@ function syncAudio(){
    fade(0,true)
    clip.pause()
   }else if(track===selected){
-   if(clip.paused)clip.play().catch(()=>{})
+   if(clip.paused)clip.play().catch(error=>{
+    // A quick pause or a scene change can interrupt a valid play request.
+    if(error.name!=='AbortError'&&activeTrack()===track&&track!==tracks[0])clip.onerror()
+   })
    fade(target)
   }else fade(0,false,()=>clip.pause())
  }
@@ -476,7 +483,8 @@ function advance(dt){
   if(!s.boss){
    s.encounter=stage===1?Shortcake:Foes
    s.boss=s.encounter.create(stage)
-   syncScene()
+   if(bossMusic.checked)get('rushTrack').currentTime=0
+   syncAudio()
    get('encounter').textContent=battleText('arrived',stage,{health:s.boss.hp})
    soundEffect('arrival')
   }
