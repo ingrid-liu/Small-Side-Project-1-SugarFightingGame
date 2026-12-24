@@ -15,6 +15,14 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-24 | Check native relaunch separately from reload
+
+Added isolated macOS 14+ WebKit profile checks with separate restore and
+cleanup processes. macOS 13 keeps the in-process smoke test. Reconcile
+system motion preferences after missed notifications. 262 local checks
+passed plus both browser package paths and native compilation. Hosted
+Windows passed on 8f591f1; the new cross-process check needs a Mac runner.
+
 ## 2026-12-24 | Finish replacing legacy gameplay effects
 
 Six new Sound effects distinguish a graze, full charge, launch, portal,

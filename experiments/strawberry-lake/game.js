@@ -37,7 +37,9 @@ quiet.onchange=()=>{
  try{localStorage.setItem('taro.quiet',quiet.checked?'yes':'no')}catch{}
  syncFlashes()
 }
+let lastSystemMotion
 function syncMotion(){
+ lastSystemMotion=motion.matches
  // A temporary OS override must not replace the player's own setting.
  reduceMotion.disabled=motion.matches
  reduceMotion.checked=reduced()
@@ -51,7 +53,7 @@ reduceMotion.onchange=()=>{
  try{localStorage.setItem('taro.reduceMotion',preferStill?'yes':'no')}catch{}
  syncMotion()
 }
-motion.addEventListener('change',syncMotion)
+motion.addEventListener('change',()=>{if(lastSystemMotion!==motion.matches)syncMotion()})
 syncMotion()
 let journey,route,stop=1
 const saves=saveSystem(Gear,Wardrobe,finalStage,()=>localStorage)
@@ -878,6 +880,8 @@ function draw(){
 function loop(now){
  let dt=max(0,min(.1,(now-last)/1000));last=now
  if(away||document.hidden){requestAnimationFrame(loop);return}
+ // Reconcile media-query changes even if a background tab missed the event.
+ if(lastSystemMotion!==motion.matches)syncMotion()
  if(watchingStory()){
   tickStorybook(dt)
   requestAnimationFrame(loop)

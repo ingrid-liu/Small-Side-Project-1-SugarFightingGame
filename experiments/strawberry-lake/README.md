@@ -180,8 +180,11 @@ node desktop/verify.cjs dist --launch
 
 The last command needs a graphical Mac session. It launches the extracted
 app with a temporary WebKit store and checks rendering, controls, card
-selection, retry, all ten stages, ending, reload and recap. This is an
-automated replay, not a visible Finder launch or a cross-process save test.
+selection, retry, all ten stages, ending, reload and recap. On macOS 14+
+it also exits, starts a second process with the same isolated profile,
+compares the entire campaign and mute preference and removes that profile.
+macOS 13 runs only the in-process check. Neither checks a visible Finder
+launch, default profile or reinstall at a different path.
 An archive check alone does not validate app launch.
 Use `--browser-only` after the output directory to omit native packaging
 and checks. The browser archive has no OS-specific launcher. See

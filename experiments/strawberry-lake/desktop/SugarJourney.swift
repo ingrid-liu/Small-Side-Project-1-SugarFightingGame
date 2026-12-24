@@ -9,6 +9,7 @@ final class Journey: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     private let smoke = CommandLine.arguments.contains("--smoke-test")
     private var tries = 0
     private var savedCampaign: String?
+    private var restoring = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         guard let url = Bundle.main.url(forResource: "Sugar-Journey", withExtension: "html") else {
@@ -35,7 +36,23 @@ final class Journey: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         let width = min(1152, frame.width * 0.94, (frame.height - 132) * 16 / 9)
         let bounds = NSRect(x: 0, y: 0, width: width, height: width * 9 / 16 + 75)
         let config = WKWebViewConfiguration()
-        if smoke { config.websiteDataStore = .nonPersistent() }
+        if smoke {
+            config.websiteDataStore = .nonPersistent()
+            if let profile = ProcessInfo.processInfo.environment["SUGAR_QA_PROFILE"] {
+                guard #available(macOS 14.0, *), let id = UUID(uuidString: profile),
+                      id.uuidString.hasPrefix("53465141-") else { return fail("Invalid QA profile.") }
+                if CommandLine.arguments.contains("--cleanup") {
+                    WKWebsiteDataStore.remove(forIdentifier: id) { error in
+                        if let error { return self.fail(error.localizedDescription) }
+                        print("WebKit: QA profile removed.")
+                        NSApp.terminate(nil)
+                    }
+                    return
+                }
+                restoring = CommandLine.arguments.contains("--restore")
+                config.websiteDataStore = WKWebsiteDataStore(forIdentifier: id)
+            }
+        }
         view = WKWebView(frame: bounds, configuration: config)
         view.navigationDelegate = self
         view.underPageBackgroundColor = .black
@@ -84,13 +101,15 @@ final class Journey: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         (() => {
           if (!document.getElementById('startup')?.hidden) return 'game assets failed to load'
           if (document.getElementById('room')?.disabled !== false) return 'loading'
-          if (\(savedCampaign != nil ? "true" : "false")) {
+          if (\(savedCampaign != nil || restoring ? "true" : "false")) {
             if (!completed || highest !== 10) return 'progress not restored'
+            if (!muted || localStorage.getItem('preview') !== 'ok') return 'preferences not restored'
             get('start').click()
             draw()
             if (state !== 'recap') return 'recap failed'
             return JSON.stringify(snapshot())
           }
+          if (highest !== 1 || completed || localStorage.length) return 'expected a clean QA profile'
           localStorage.setItem('preview', 'ok')
           if (localStorage.getItem('preview') !== 'ok') return 'storage failed'
           get('sound').click()
@@ -122,7 +141,7 @@ final class Journey: NSObject, NSApplicationDelegate, WKNavigationDelegate {
           if (!completed || stage !== finalStage || !get('encounter').textContent.includes(campaign.ending.line))
             return 'ending failed'
           const save = snapshot()
-          if (save.entries[9].length !== 9 || !save.records.every(score => score > 0)) return 'incomplete campaign'
+          if (!get('saveWarning').hidden || save.entries[9].length !== 9 || !save.records.every(score => score > 0)) return 'incomplete campaign'
           return JSON.stringify(save)
         })()
         """
@@ -136,7 +155,11 @@ final class Journey: NSObject, NSApplicationDelegate, WKNavigationDelegate {
             if result == "loading", self.tries < 75 {
                 self.tries += 1
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { self.check() }
+            } else if self.restoring && result.hasPrefix("{") {
+                print("Restored: " + result)
+                NSApp.terminate(nil)
             } else if let expected = self.savedCampaign, result == expected {
+                print("Saved: " + result)
                 print("WebKit: rendering, controls, retry, ten stages, ending, reload and recap passed.")
                 NSApp.terminate(nil)
             } else if self.savedCampaign == nil, result.hasPrefix("{") {

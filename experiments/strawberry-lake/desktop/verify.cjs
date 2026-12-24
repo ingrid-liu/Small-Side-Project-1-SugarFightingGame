@@ -56,9 +56,9 @@ try{
   assert.ok(fs.readFileSync(path.join(contents,'Resources',game)).equals(html))
   console.log('Mac signature, bundle and embedded game passed.')
   if(process.argv.includes('--launch')){
-   const log=run(executable,['--smoke-test'],{encoding:'utf8',timeout:75000})
-   assert.match(log,/WebKit: .*ten stages, ending, reload and recap passed\./)
-   console.log(log.trim())
+   const {checkRelaunch}=require('./relaunch.cjs')
+   const major=Number(run('sw_vers',['-productVersion'],{encoding:'utf8'}).split('.')[0])
+   console.log(checkRelaunch(executable,major))
   }else console.log('Launch not tested. Run with --launch from a Mac desktop session.')
  }
 }finally{
