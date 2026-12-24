@@ -204,6 +204,8 @@ victory. **Battle music** offers Berry Bounce or Ingrid's original recording.
 starts Sugar Rush at each boss arrival, including practice. Turn both
 soundtrack switches off to hear your battle selection throughout. **Scene music mix** optionally changes
 the tone of the active track between scenes.
+**Lower music for warnings** briefly halves the music under a danger cue
+without raising the effects volume. It is off by default.
 **Auto-play after story** starts the fight after five seconds. **Reduce
 motion** skips the walk and transition, stops story auto-play and stills
 decorative scenery. Your system's reduced-motion preference takes priority

@@ -15,6 +15,12 @@ Updated 2026-12-24 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-24 | Optional warning mix | 55af6e0985ef
+
+- Added an opt-in warning dip in Settings and Sound Lab. A playing warning halves the music briefly without restarting it. Retriggers refresh the release instead of stacking. Muting, changing tracks or opening a draft cancels recovery.
+- Covered accepted and rejected cues, playback recovery, preference persistence and offline track changes. Replayed the browser archive and both web layouts through all ten stages locally. Mac bundle verification passed without an app launch.
+- Compare Sugar Rush with and without the dip before deciding whether to change the default. Automated volume checks cannot assess listening comfort.
+
 ## 2026-12-24 | Gummy Forest approach timing | e1b846e75404
 
 - Stage 4 keeps its bounce above the field but settles into the landing lane by y=170 instead of y=269. No changes to HP, shots, armor or rewards.

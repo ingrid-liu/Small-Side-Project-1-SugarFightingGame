@@ -1,6 +1,6 @@
 # Sugar Journey | Private playtest review
 
-Build `e1b846e75404` | 2026-12-24 | [Player guide](../experiments/strawberry-lake/PLAYER.md)
+Build `55af6e0985ef` | 2026-12-24 | [Player guide](../experiments/strawberry-lake/PLAYER.md)
 
 ## What to verify
 
@@ -11,6 +11,12 @@ Build `e1b846e75404` | 2026-12-24 | [Player guide](../experiments/strawberry-lak
 | Are saves portable? | [Transfer checks](../experiments/strawberry-lake/tests/browser/transfer.test.cjs) cover manual copy, replacement and recovery. | Move a real save between Windows and Mac. Never share the code as feedback. |
 | Does the game sound right? | [Sound Lab](../experiments/strawberry-lake/README.md) and mixer tests cover cue selection and controls. | Listen for fatigue, loop seams and warning audibility with the owner. |
 | Is distribution ready? | [Platform roadmap](platform-roadmap.md) separates local preview tests from shipping. | Verify the current build on clean machines, review [asset permissions](../experiments/strawberry-lake/ASSETS.md), sign and notarize native packages, and obtain release approval before hosting. |
+
+## Warning mix comparison
+
+Play Sugar Rush in Sound Lab. Trigger Warning with Lower music for warnings
+off, then on, without changing either volume slider. Try two close warnings.
+Can you hear the cue over the music? Does the recovery feel distracting?
 
 ## Forest follow-up
 

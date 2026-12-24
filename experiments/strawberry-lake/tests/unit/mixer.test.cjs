@@ -137,6 +137,55 @@ test('a late media start cannot stop a replacement or revive a muted cue',async 
  assert.equal(media.pauses,3)
 })
 
+test('only an audible media warning requests music focus',async()=>{
+ const bus=effectBus(null)
+ let starts=0
+ const onStart=()=>starts++
+ const clip={pause(){},play:()=>Promise.reject(Error('denied'))}
+ bus.fallback('warning',clip,onStart)
+ await Promise.resolve()
+ assert.equal(starts,0)
+ bus.clear()
+ clip.play=()=>Promise.resolve()
+ bus.fallback('warning',clip,onStart)
+ bus.clear()
+ await Promise.resolve()
+ assert.equal(starts,0)
+ bus.fallback('warning',clip,onStart)
+ await Promise.resolve()
+ bus.fallback('warning',clip,onStart)
+ assert.equal(starts,1)
+ bus.clear()
+})
+
+test('overlapping warnings share one release without compounding the dip',t=>{
+ const {warningMix,cues}=require('../../mixer.js')
+ const pending=new Map(),levels=[]
+ let id=0
+ t.mock.method(global,'setTimeout',(fn,ms)=>{
+  assert.equal(ms,cues.warning[3]*1000)
+  pending.set(++id,fn)
+  return id
+ })
+ t.mock.method(global,'clearTimeout',key=>pending.delete(key))
+ const track={clip:{paused:false,volume:.4},fade(volume,_,callback,duration){
+  levels.push([volume,duration])
+  track.clip.volume=volume
+ }}
+ const focus=warningMix()
+ focus.dip(track,.4)
+ focus.dip(track,.4)
+ assert.equal(pending.size,1)
+ pending.get(id)()
+ assert.deepEqual(levels,[[.2,40],[.2,40],[.4,260]])
+ pending.clear()
+ focus.dip(track,.4)
+ focus.cancel()
+ track.clip.paused=true
+ focus.dip(track,.4)
+ assert.equal(pending.size,0)
+})
+
 test('mute cancels a pending transition without restoring the old volume',t=>{
  const pending=new Map()
  let id=0

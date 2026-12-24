@@ -17,6 +17,7 @@ button:hover,button:active{background:#ffdf94}
 button[aria-pressed=true],#play{background:#491932;color:white;border-color:#491932}
 #play{flex:none;width:48px;border-radius:50%}
 input{flex:1;min-width:0}
+#warningFocus{flex:none;width:20px;height:20px;margin:0}
 time{font:16px monospace}
 label{font-weight:600}
 span{width:70px}
@@ -29,7 +30,7 @@ section{margin-top:26px;padding-top:8px;border-top:1px solid #d9bec4}
 <header></header>
 <main>
 <h1>Sugar Sound Lab</h1>
-<p>Battle by Ingrid / Red Thread generated with Sound</p>
+<p>Original music by Ingrid. Berry Bounce, Red Thread and Sugar Rush generated with Sound.</p>
 <select id="trackChoice" aria-label="Soundtrack">
 <option value="battle">Berry Bounce</option>
 <option value="original">Original music</option>
@@ -55,6 +56,7 @@ section{margin-top:26px;padding-top:8px;border-top:1px solid #d9bec4}
 <label><span>Music</span><input id="music" type="range" value="45"></label>
 <section>
 <label><span>Effects</span><input id="effects" type="range" value="65"></label>
+<label><input type="checkbox" id="warningFocus">Lower music for warnings</label>
 <div>
 <button id="classic" aria-pressed="false">Original combat</button>
 <button id="fresh" aria-pressed="true">New combat</button>
@@ -67,6 +69,16 @@ section{margin-top:26px;padding-top:8px;border-top:1px solid #d9bec4}
 /* MIXER */
 const el=id=>document.getElementById(id)
 let track=el('battle')
+const focusMix=warningMix()
+let channel={clip:track,fade:musicFader(track)}
+function resetFocus(){
+ focusMix.cancel()
+ channel.fade(1,true)
+}
+el('warningFocus').onchange=resetFocus
+function focusWarning(){
+ if(el('warningFocus').checked)focusMix.dip(channel,1)
+}
 const clips={point:'AUDIO:point_get.flac',charm:'AUDIO:mochi_charm.wav',
  graze:'AUDIO:close_whisk.wav',charge:'AUDIO:leaf_ready.wav',launch:'AUDIO:leaf_blast.wav',transition:'AUDIO:thread_portal.wav',deal:'AUDIO:card_fan.wav',coin:'AUDIO:star_reward.wav',
  warning:'AUDIO:lane_alert.wav',damage:'AUDIO:felt_bump.wav',arrival:'AUDIO:boss_stamp.wav',loss:'AUDIO:thread_snap.wav',
@@ -89,6 +101,7 @@ function mix(active){
  eq?.select(active?el('scene').value:null)
 }
 function volumes(){
+ resetFocus()
  if(!ctx)return
  level.gain.setTargetAtTime(el('music').value*.006,ctx.currentTime,.01)
  bus.level(el('effects').value*.01)
@@ -114,7 +127,7 @@ el('play').onclick=async()=>{
  try{
   await start()
   if(track.paused)await track.play()
-  else track.pause()
+  else{resetFocus();track.pause()}
  }catch(error){fail(error)}
 }
 function showPlayback(){
@@ -134,8 +147,10 @@ for(const audio of document.querySelectorAll('audio')){
 }
 el('trackChoice').onchange=async()=>{
  const playing=!track.paused
+ resetFocus()
  track.pause()
  track=el(el('trackChoice').value)
+ channel={clip:track,fade:musicFader(track)}
  showTime()
  showPlayback()
  if(!ctx)return
@@ -158,7 +173,7 @@ for(const [key,title] of Object.entries({
    const id=bank[key][0]
    buffers[id]??=fetch(clips[id]).then(r=>r.arrayBuffer()).then(data=>ctx.decodeAudioData(data))
    const clip=await buffers[id]
-   if(bank[key][0]===id)bus.play(key,clip)
+   if(bank[key][0]===id)bus.play(key,clip,key==='warning'?focusWarning:undefined)
   }catch(error){fail(error)}
  }
  el('pads').append(button)

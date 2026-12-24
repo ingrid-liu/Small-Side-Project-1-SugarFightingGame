@@ -7,6 +7,9 @@ Shot, Hit and Chain pads. The game uses New combat by default.
 The original comparison recording is exclusive to Sound Lab. Compare
 Graze, Charged and Launch for the three steps of a close-dodge counter.
 Card reveal and Reward distinguish drafting from a clear.
+Play Sugar Rush and compare the Warning pad with **Lower music for warnings**
+off and on. This uses the game's music envelope without changing the slider
+or restarting the track. The lab switch does not change the game preference.
 
 Run `node build.cjs Sugar-Journey.html` here and open Sugar-Journey.html
 offline. The builder embeds art, scripts, four instrumental tracks and

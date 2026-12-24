@@ -88,6 +88,12 @@ const tracks=['music','thread','rushTrack','originalTrack'].map(id=>{
  return {clip,fade:musicFader(clip)}
 })
 const [berryTrack,storyTrack,bossTrack,originalTrack]=tracks
+const warningFocus=get('warningFocus'),warnings=warningMix()
+try{warningFocus.checked=localStorage.getItem('taro.warningFocus')==='yes'}catch{}
+warningFocus.onchange=()=>{
+ try{localStorage.setItem('taro.warningFocus',warningFocus.checked?'yes':'no')}catch{}
+ syncAudio()
+}
 try{if(localStorage.getItem('taro.battleMusic')==='original')battleMusic.value='original'}catch{}
 battleMusic.onchange=()=>{
  try{localStorage.setItem('taro.battleMusic',battleMusic.value)}catch{}
@@ -182,6 +188,7 @@ function startAudio(){
  audio?.resume().then(syncScene).catch(()=>{})
 }
 function syncAudio(){
+ warnings.cancel()
  syncScene()
  const silent=muted||away||document.hidden
  const stopped=state==='pause'||silent
@@ -211,11 +218,15 @@ function syncAudio(){
  get('sound').ariaLabel=get('sound').title=muted?ui.unmute:ui.mute
  get('waves').setAttribute('d',muted?'M16 9l6 6m0-6-6 6':'M15 9q3 3 0 6M18 5q7 7 0 14')
 }
+function focusWarning(){
+ if(state==='play'&&warningFocus.checked&&!silentEffects())warnings.dip(activeTrack(),mix.music/100)
+}
 function soundEffect(key){
  if(silentEffects())return
  const [id]=cues[key]
- if(samples[id]&&audio?.state==='running')return effects.play(key,samples[id])
- effects?.fallback(key,get(id))
+ const onStart=key==='warning'?focusWarning:undefined
+ if(samples[id]&&audio?.state==='running')effects.play(key,samples[id],onStart)
+ else effects?.fallback(key,get(id),onStart)
 }
 for(const channel of Object.keys(mix)){
  const slider=get(channel+'Level')

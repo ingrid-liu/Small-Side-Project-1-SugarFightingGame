@@ -85,7 +85,7 @@ function effectBus(context,bank=cues,clock=()=>performance.now()/1000){
   voice.onended=()=>active.delete(voice)
   voice.connect(envelope).connect(output)
  }
- function play(key,buffer){
+ function play(key,buffer,onStart){
   if(!buffer)return
   const [,gain,offset,limit,rate=1]=bank[key]
   const duration=Math.min(limit,buffer.duration-offset)
@@ -101,8 +101,9 @@ function effectBus(context,bank=cues,clock=()=>performance.now()/1000){
   volume.gain.linearRampToValueAtTime(0,now+end)
   connect(voice,volume,key)
   voice.start(now,offset,duration)
+  onStart?.()
  }
- function fallback(key,media){
+ function fallback(key,media,onStart){
   // Reuse one element per recording. A stale play promise must never
   // pause a newer cue using the same element (notably portal and vent).
   const [,gain,offset,duration,rate=1]=bank[key]
@@ -116,6 +117,7 @@ function effectBus(context,bank=cues,clock=()=>performance.now()/1000){
   media.play().then(()=>{
    if(!active.has(voice))return
    const left=Math.max(0,offset+duration-media.currentTime)
+   if(left>0)onStart?.()
    voice.timer=setTimeout(()=>stop(voice),left*1000/rate)
   },()=>active.delete(voice))
  }
@@ -125,7 +127,7 @@ function effectBus(context,bank=cues,clock=()=>performance.now()/1000){
 // Ease the existing backing track under story beats and card decisions.
 function musicFader(clip){
  let pending
- return function set(volume,immediate=false,onSilent){
+ return function set(volume,immediate=false,onSilent,duration=320){
   cancelAnimationFrame(pending)
   if(immediate||(!volume&&!onSilent)||clip.paused||clip.volume===volume){
    clip.volume=volume
@@ -134,13 +136,32 @@ function musicFader(clip){
   }
   const from=clip.volume,start=performance.now()
   function tick(now){
-   const fraction=Math.min(1,Math.max(0,(now-start)/320))
+   const fraction=Math.min(1,Math.max(0,(now-start)/duration))
    clip.volume=fraction===1?volume:from+(volume-from)*fraction
    if(fraction<1)pending=requestAnimationFrame(tick)
    else if(!volume)onSilent?.()
   }
   pending=requestAnimationFrame(tick)
  }
+}
+// The temporary dip never changes the player's saved volume. A scene
+// change cancels the release before the next track takes over.
+function warningMix(){
+ let release
+ function cancel(){
+  clearTimeout(release)
+  release=undefined
+ }
+ function dip(track,volume){
+  cancel()
+  if(!volume||track.clip.paused)return
+  track.fade(volume*.5,false,null,40)
+  release=setTimeout(()=>{
+   release=undefined
+   if(!track.clip.paused)track.fade(volume,false,null,260)
+  },cues.warning[3]*1000)
+ }
+ return {dip,cancel}
 }
 const sceneGains={Story:[1,-2,-5],Menu:[-2,0,2],Battle:[-3,-3,1],Boss:[3,-1,-2]}
 function scenePreset(state,hasBoss){
@@ -171,4 +192,4 @@ function sceneEQ(context,track,output=context.destination){
  }
  return {select,filters}
 }
-if(typeof module!=='undefined')module.exports={effectBus,musicFader,cues,scenePreset,sceneGains,sceneEQ}
+if(typeof module!=='undefined')module.exports={effectBus,musicFader,warningMix,cues,scenePreset,sceneGains,sceneEQ}
