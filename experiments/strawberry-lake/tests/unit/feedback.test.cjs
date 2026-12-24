@@ -58,6 +58,18 @@ test('ricochet reverses at a wall and floor, re-arms at the top and then exits',
  assert.ok(m.y>490)
 })
 
+test('wall splits stay visibly separate throughout the collision band',()=>{
+ for(const x of [30,35,54,55,745,746,765,770]){
+  const field=[{...Waves.candy(x,118,1,8,0,0,false),role:'spitter',cast:0}]
+  Waves.tick(field,8,0,0)
+  const [,a,b]=field
+  for(let tick=1;tick<=170;tick++){
+   Waves.tick(field,8,tick/120,1/120)
+   if(a.y>=269)assert.ok(Math.abs(a.x-b.x)>=34)
+  }
+ }
+})
+
 test('a live caster releases only one pair after warning; destroying it cancels both',()=>{
  for(const dead of [true,false]){
   const caster={...Waves.candy(300,60,1,8,0,0,false),role:'spitter'}

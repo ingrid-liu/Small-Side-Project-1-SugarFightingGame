@@ -45,6 +45,11 @@ module.exports=function replay(deliberate){
  }
  result.push([stage,state,s.t.toFixed(1),s.life,s.ids.at(-1),s.boss?.hp])
  if(state!=='won')break
+ if(!get('celebrate').open)throw Error('Missing stage summary '+stage)
+ sceneTime=2
+ draw()
+ get('clearContinue').click()
+ if(get('celebrate').open)throw Error('Summary stuck '+stage)
  }
  return result
 }

@@ -137,6 +137,30 @@ dialog output{font-size:14px;line-height:1.45}
  #gearDetail{padding:6px 12px}
 }
 @media(max-height:400px){#book[open]{display:block;overflow:auto}#book header{position:sticky;top:0;z-index:1}}
+#celebrate{width:min(92vw,480px);max-height:95svh;overflow:auto;text-align:center;background:#381c39;border:4px solid #ffcd63;box-shadow:0 0 0 5px #31152c,0 10px 0 5px #241327;padding:15px 20px 20px}
+#celebrate::backdrop{background:#230d2f55}
+#celebrate.waiting,#celebrate.waiting::backdrop{opacity:0}
+#celebrate h2{font-size:32px;color:#ffe376;margin:4px auto;text-shadow:0 3px #ad384f}
+#clearLevel{color:#ffafc5;font-size:15px}
+#clearArt{image-rendering:pixelated;aspect-ratio:4;cursor:default}
+#clearGoals,#clearStats{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;font-size:14px}
+#clearGoals span{color:#e2bed6}
+#clearGoals .earned{color:#bdf99c}
+#clearScore{margin:16px 0 10px;background:#ffeed5;color:#391832;padding:9px;font-size:23px;box-shadow:0 4px #ba5963}
+#clearStats{margin:16px 0;color:#ffb5cf}
+#clearStats b{display:block;color:white;font-size:22px;margin-top:4px}
+#clearContinue{background:#ffdb68;color:#36152c;min-width:60%;box-shadow:0 4px #ca6741;font-size:17px}
+#clearContinue:focus-visible{outline:2px solid white;outline-offset:4px}
+#clearContinue:hover{background:#fff3b0}
+@media(max-width:500px),(max-height:490px){
+ #celebrate{padding:8px 9px 13px;font-size:13px}
+ #celebrate h2{font-size:23px}
+ #clearGoals,#clearStats{font-size:12px}
+ #clearArt{max-width:300px;margin:auto}
+ #clearScore,#clearStats{margin:9px 0;font-size:17px}
+ #clearStats{font-size:12px}
+ #clearStats b{font-size:16px}
+}
 </style>
 <main>
 <section id="startup" role="alert" hidden>
@@ -168,6 +192,16 @@ dialog output{font-size:14px;line-height:1.45}
 <button id="sound" title="{{ui.mute}}" aria-label="{{ui.mute}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H3v6h3l5 4z"/><path id="waves" d="M15 9q3 3 0 6M18 5q7 7 0 14"/></svg></button>
 </footer>
 </main>
+<dialog id="celebrate" aria-labelledby="clearTitle clearLevel" aria-describedby="clearObjective clearGoals clearScore clearStats">
+<div id="clearLevel"></div>
+<h2 id="clearTitle"></h2>
+<div id="clearObjective"></div>
+<canvas id="clearArt" width="432" height="108" role="img"></canvas>
+<div id="clearGoals"></div>
+<div id="clearScore"></div>
+<div id="clearStats"></div>
+<button id="clearContinue">{{ui.continue}}</button>
+</dialog>
 <dialog id="leaveRun" aria-labelledby="leaveTitle" aria-describedby="leaveNote">
 <header><strong id="leaveTitle">{{ui.leaveTitle}}</strong></header>
 <p id="leaveNote">{{ui.leaveNote}}</p>

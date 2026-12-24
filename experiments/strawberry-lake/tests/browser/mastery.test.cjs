@@ -36,6 +36,8 @@ test('a last-frame chain scores each locked target before saving the clear',asyn
   return [state,s.score,s.best,mastery[1],s.newStars]
  })
  assert.deepEqual(result,['won',600,3,{chain:3,clean:true},3])
+ assert.match(await p.textContent('#clearScore'),/600/)
+ assert.equal(await p.locator('#clearGoals .earned').count(),3)
 })
 
 test('healing cannot hide damage; shield and retries preserve stars across reloads',async()=>{

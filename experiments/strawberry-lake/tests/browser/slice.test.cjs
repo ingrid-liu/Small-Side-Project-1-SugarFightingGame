@@ -60,6 +60,7 @@ test('complete all three stages with keyboard controls, carry gear and reopen th
   return window.playStage()
  })
  assert.equal(result.state,'won',JSON.stringify(result))
+ await p.click('#clearContinue')
  await p.click('#room')
  assert.equal(await p.textContent('#count'),'1 / 3')
  const equipment=await p.evaluate(()=>s.ids)
@@ -80,6 +81,7 @@ test('complete all three stages with keyboard controls, carry gear and reopen th
  for(const n of [2,3]){
   const run=await p.evaluate(()=>({...window.playStage(),pet:!!s.pet,gear:s.ids}))
   assert.equal(run.state,'won',JSON.stringify(run))
+  await p.click('#clearContinue')
   assert.ok(run.pet)
   assert.equal(run.gear.length,n)
   if(n===2){towerKit=run.gear;await p.click('#start');await enterNext()}

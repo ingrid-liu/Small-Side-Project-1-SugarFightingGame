@@ -63,6 +63,7 @@ test('the last shot cannot restart the finale, even after pausing or tapping fir
   await p.keyboard.down('Space')
   await p.keyboard.up('Space')
   const score=await p.evaluate(()=>s.score)
+  await p.click('#clearContinue')
   for(const key of ['Space','ArrowRight','x','Space','Enter'])await p.keyboard.press(key)
   await p.locator('main canvas').click()
   await p.focus('#start')

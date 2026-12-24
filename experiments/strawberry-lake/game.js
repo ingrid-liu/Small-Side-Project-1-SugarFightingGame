@@ -331,6 +331,7 @@ function openRecap(){
  if(document.activeElement===get('back'))get('start').focus({preventScroll:true})
 }
 function status(next,restoring=false){
+ if(get('celebrate').open)get('celebrate').close()
  holdIntro=next==='intro'&&restoring
  frozenDrawn=false
  if(next==='enter'){
@@ -359,7 +360,7 @@ function status(next,restoring=false){
  for(const id of clips)get(id).pause()
  syncAudio()
  if(next==='enter')soundEffect('transition')
- if(next==='won')soundEffect('coin')
+ if(next==='won')soundEffect(s.celebrating?'deal':'coin')
  if(next==='draft')soundEffect('deal')
  if(next==='lost'&&!restoring)soundEffect('loss')
  if(next==='lost'&&!s.rehearsal){
@@ -418,12 +419,12 @@ function status(next,restoring=false){
     refreshKit()
     get('encounter').textContent+=' '+msg('hud','gift',{name:collection.opal})
    }
-   if(!reduced()){
+   if(!reduced()||s.celebrating){
     if(s.boss?.hp===0&&s.encounter){
      // Render the settled score and empty health bar, not the previous tick.
      drawCombat(true)
-     s.shards=bossShards(s.encounter,s.boss)
-    }
+     if(!reduced())s.shards=bossShards(s.encounter,s.boss)
+    }else if(s.celebrating)drawCombat(true)
     const frame=surface(800,450)
     frame.drawImage(canvas,0,0)
     s.lastFrame=frame.canvas
@@ -769,7 +770,9 @@ function advance(dt){
   // Targets disappear on lock. Credit the delayed hits before saving the score.
   s.links.forEach(resolveLink)
   if(s.rushRun)BossRush.finish()
+  s.celebrating=result==='won'&&!s.rehearsal&&!s.rushRun
   status(result)
+  if(s.celebrating)showClear()
  }else if(!s.picked&&s.xp>=8&&!s.links.some(link=>!link.done))draft()
 }
 function box(x,y,w,h,col=ink){g.fillStyle=col;g.fillRect(x,y,w,h)}
@@ -1090,7 +1093,9 @@ function drawCombat(finishing=false){
  }
  if(state!=='ready'){
   const remaining=max(0,Math.ceil(60-s.t))
-  box(15,402,72,34);label(remaining===60?'1:00':'0:'+String(remaining).padStart(2,'0'),51,420,18)
+  const finalSeconds=!bossArrival[stage]&&!s.practice&&remaining<=5
+  box(15,402,72,34,finalSeconds?gold:ink)
+  label(remaining===60?'1:00':'0:'+String(remaining).padStart(2,'0'),51,420,finalSeconds?22:18,finalSeconds?ink:'white')
  }
  if(s.rushRun)return BossRush.hud()
  if(s.rehearsal)return Rehearsal.hud()
@@ -1132,7 +1137,8 @@ function loop(now){
     document.activeElement!==get('rehearse'))status('enter')
  if(state==='enter'&&(reduced()||sceneTime>=1.2)){status('play');dt=0}
  simulateFrame(dt)
- const frozen=state==='pause'||state==='draft'||state==='lost'||state==='practiced'||(state==='won'&&s.rehearsal)
+ const frozen=state==='pause'||state==='draft'||state==='lost'||state==='practiced'||
+  (state==='won'&&(s.rehearsal||s.celebrating&&sceneTime>=2.1))
  if(!frozen||!frozenDrawn)draw()
  frozenDrawn=!!frozen
  if(state==='enter')pixelDissolve(sceneTime/1.2,()=>{
@@ -1180,6 +1186,7 @@ get('sound').onclick=()=>{
 }
 const keys={ArrowLeft:'left',ArrowRight:'right'}
 window.onkeydown=e=>{
+ if(!plate)return
  if(document.querySelector('dialog[open]')||e.target===get('other'))return
  if(e.altKey||e.metaKey||e.ctrlKey||e.isComposing)return
  const button=e.target instanceof HTMLButtonElement

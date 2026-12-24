@@ -96,6 +96,12 @@ choose an unlocked stop and **Enter** to visit it. Change destinations
 mid-walk with the arrows or click another unlocked stop. **Enter** while
 walking skips to the selected stop without starting the stage.
 
+When the timer turns gold, five seconds remain in a survival stage.
+**Stage Clear!** holds the last frame until you choose **Continue** or
+press Enter. The stars grade this run: finish, chain three or more, and
+lose no HP. The map keeps each goal across separate clears. Your score
+and stage progress are saved before the celebration.
+
 Keep at least one heart. Survive for 60 seconds on survival stages.
 On boss stages, defeat the boss by the end of the minute.
 Striped bars underfoot mark the incoming volley. Gold meters fill until

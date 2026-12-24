@@ -18,10 +18,12 @@ test('each campaign boss breaks apart at its last position without changing the 
    const sample=t=>{sceneTime=t;draw();return area(g)}
    const initial=sample(0),middle=sample(.24),gone=sample(.54)
    const base=area(s.lastFrame.getContext('2d'))
+   const held=sample(1.2)===base&&get('celebrate').open
+   get('clearContinue').click()
    const end=sample(1.2)
    const win=state
    toggle()
-   return [win,initial!==middle,middle!==base,gone===base,end!==base,
+   return [win,initial!==middle,middle!==base,gone===base,held&&end!==base,
     saved===localStorage.getItem('taro.journey'),state!=='won']
   })
  })
@@ -46,7 +48,7 @@ test('comfort modes skip fragments, with no shards for survival or practice',asy
   reduceMotion.click()
   const immediate=center(.2)===center(2)
   defeat()
-  const noCapture=!s.shards&&!s.lastFrame
+  const staticBackdrop=!s.shards&&!!s.lastFrame&&get('celebrate').open
   reduceMotion.click()
   toggle(2)
   status('won')
@@ -57,7 +59,7 @@ test('comfort modes skip fragments, with no shards for survival or practice',asy
   Rehearsal.start()
   s.boss.hp=0
   advance(.01)
-  return [staticBoss,immediate,noCapture,survival,state,s.rehearsal,!s.shards]
+  return [staticBoss,immediate,staticBackdrop,survival,state,s.rehearsal,!s.shards]
  })
  assert.deepEqual(result,[true,true,true,true,'won',true,true])
 })

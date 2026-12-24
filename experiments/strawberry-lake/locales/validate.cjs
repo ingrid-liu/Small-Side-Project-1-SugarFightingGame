@@ -63,6 +63,8 @@ function validate(catalog){
  })
  section('hud','heal counter triple crack close parry graze lightning cannon guards press crown vent freeze score berry ready xp over blocked saved goalClear goalChain goalClean threeStars master stars clear complete perfect allClear thread pair queenSplit queenLock',{
   missing:['goals'],
+  survived:[],defeated:['boss','seconds'],thisRun:['count'],
+  dodges:[],topChain:[],hearts:[],goalMet:[],goalMiss:[],
   star:['amount'],
   chain:['count'],
   direct:['damage'],

@@ -154,7 +154,92 @@ function scatterBoss(sprite,boss,t){
  g.restore()
 }
 
+function showClear(){
+ const modal=get('celebrate'),button=get('clearContinue')
+ const marks=Mastery.marks(true,{chain:s.best,clean:s.damage===0})
+ const count=Mastery.count(marks)
+ s.clearCount=count
+ s.clearBeat=0
+ get('clearLevel').textContent=String(stage).padStart(2,'0')+' / '+levels[stage]
+ get('clearTitle').textContent=hud.clear
+ get('clearObjective').textContent=bossArrival[stage]?
+  msg('hud','defeated',{boss:campaign.stages[stage].boss,seconds:min(60,s.t).toFixed(1)}):hud.survived
+ get('clearArt').setAttribute('aria-label',msg('hud','thisRun',{count}))
+ get('clearGoals').replaceChildren(...[hud.goalClear,hud.goalChain,hud.goalClean].map((title,i)=>{
+  const span=document.createElement('span')
+  span.className=marks[i]?'earned':''
+  span.textContent=(marks[i]?'\u2713 ':'\u2013 ')+title
+  span.setAttribute('aria-label',title+': '+(marks[i]?hud.goalMet:hud.goalMiss))
+  return span
+ }))
+ get('clearScore').textContent=s.record?msg('hud','record',{score:s.score}):hud.score+'  '+s.score
+ get('clearStats').replaceChildren(...[[hud.topChain,s.best],[hud.dodges,s.grazes],[hud.hearts,s.life+' / '+maxLife()]].map(([title,value])=>{
+  const span=document.createElement('span'),b=document.createElement('b')
+  span.textContent=title
+  b.textContent=value
+  span.append(b)
+  return span
+ }))
+ modal.oncancel=e=>e.preventDefault()
+ modal.onkeydown=e=>{
+  if(e.code==='Space'||e.repeat)e.preventDefault()
+ }
+ button.onclick=()=>{
+  if(button.disabled)return
+  modal.close()
+  s.celebrating=false
+  s.shards=null
+  sceneTime=0
+  get('start').blur()
+  draw()
+ }
+ button.disabled=true
+ modal.classList.add('waiting')
+ modal.showModal()
+ drawClear()
+}
+
+function drawClear(){
+ const still=reduced(),modal=get('celebrate'),button=get('clearContinue')
+ const t=sceneTime-(still?0:s.shards ? .56 : .18)
+ g.drawImage(s.lastFrame,0,0)
+ if(!still&&!quiet.checked&&s.shards)scatterBoss(s.shards,s.boss,sceneTime/.52)
+ if(t<0)return
+ modal.classList.remove('waiting')
+ if(button.disabled&&sceneTime>=.65){
+  button.disabled=false
+  button.focus({preventScroll:true})
+ }
+ const art=get('clearArt').getContext('2d')
+ art.clearRect(0,0,432,108)
+ art.imageSmoothingEnabled=false
+ const beat=min(s.clearCount,1+Math.floor(t/.2))
+ if(beat>s.clearBeat){
+  soundEffect(beat===1?'coin':'chain')
+  s.clearBeat=beat
+ }
+ const visible=still?s.clearCount:beat
+ for(let i=0;i<3;i++){
+  const age=t-i*.2
+  const pop=!still&&i<visible&&age<.18?1:0
+  Mastery.star(art,212+(i-1)*74,i===1?41:56,i<visible,(i===1?9:7)+pop)
+ }
+ const hop=still||t>.6?0:round(10*sin(t*PI/.6))
+ art.drawImage(poses[8],0,10-hop,96,96)
+ const dog=Mochi.create(0)
+ dog.x=382;dog.wag=still?0:min(t,1.5)*12
+ Mochi.draw(art,dog,88,2,still,scarf)
+ if(!quiet.checked&&!still&&t<1.5){
+  for(let i=0;i<44;i++){
+   const y=round(116-((i*37)%85+80)*t*2+120*t*t)
+   art.fillStyle=[gold,pink,'#8cf9dd','#faf2ff'][i%4]
+   art.fillRect(round((i*97+36*sin(i+4*t))%432),y,5,7)
+  }
+ }
+}
+
 function victoryFrame(){
+ if(s.celebrating)return drawClear()
  const still=reduced()
  if(stage===1)lakeClear()
  else if(stage===finalStage)homecoming()

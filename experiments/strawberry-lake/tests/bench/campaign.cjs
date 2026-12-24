@@ -51,6 +51,7 @@ function replay({seed,priority,hz}){
    advance(1/120)
   }
   if(!['won','lost'].includes(state))throw Error('Unfinished stage '+stage)
+  if(state==='won'){sceneTime=2;draw();get('clearContinue').click()}
   fights.push({stage,state,damage:s.damage,best:s.best,spent:s.used,remaining:Math.max(0,60-s.t),
    loss:state==='lost'?(s.fatal||'timeout'):null,
    bossSeconds:s.arrival==null?null:+(s.t-s.arrival).toFixed(2)})

@@ -203,8 +203,10 @@ const Waves=(()=>{
    m.cast??=now+.72
    if(now<m.cast)continue
    m.fired=true
-   for(const sign of [-1,1]){
-    sweets.push({...candy(m.x,m.y,1,stage,0,now,false),role:'drop',v:185,vx:sign*104,radius:17,gap:32})
+   // Near a wall the outward shot would reflect onto its sibling.
+   const speeds=m.x<55?[38,104]:m.x>745?[-104,-38]:[-104,104]
+   for(const vx of speeds){
+    sweets.push({...candy(m.x,m.y,1,stage,0,now,false),role:'drop',v:185,vx,radius:17,gap:32})
    }
   }
   return locked

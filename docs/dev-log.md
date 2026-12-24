@@ -15,6 +15,13 @@ Updated 2026-12-24 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-24 | Stage celebrations | aabba63d875b
+
+- Every campaign win now saves the settled score, holds the arena and waits for Continue. The final five seconds of survival use a gold timer. Boss fragments settle before the result appears. Story returns and the final homecoming still follow the summary.
+- Award contiguous stars for this attempt only. Show the objective, score, personal record, chain, close dodges, health and individual goals. Use the existing Sound card, reward and spark recordings with the effects setting. No new audio files.
+- Special enemies can occupy any formation slot. Concurrent cannon and ground warnings expire independently. Split sweets near walls fan inward instead of hiding a projectile behind its sibling.
+- The packaged offline and HTTP campaigns passed locally. Hosted Windows and Mac WebKit passed on the prior warning mix build (4760323); the new celebration still needs hosted verification.
+
 ## 2026-12-24 | Optional warning mix | 55af6e0985ef
 
 - Added an opt-in warning dip in Settings and Sound Lab. A playing warning halves the music briefly without restarting it. Retriggers refresh the release instead of stacking. Muting, changing tracks or opening a draft cancels recovery.

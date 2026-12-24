@@ -1,6 +1,6 @@
 # Sugar Journey | Private playtest review
 
-Build `55af6e0985ef` | 2026-12-24 | [Player guide](../experiments/strawberry-lake/PLAYER.md)
+Build `aabba63d875b` | 2026-12-24 | [Player guide](../experiments/strawberry-lake/PLAYER.md)
 
 ## What to verify
 
@@ -11,6 +11,13 @@ Build `55af6e0985ef` | 2026-12-24 | [Player guide](../experiments/strawberry-lak
 | Are saves portable? | [Transfer checks](../experiments/strawberry-lake/tests/browser/transfer.test.cjs) cover manual copy, replacement and recovery. | Move a real save between Windows and Mac. Never share the code as feedback. |
 | Does the game sound right? | [Sound Lab](../experiments/strawberry-lake/README.md) and mixer tests cover cue selection and controls. | Listen for fatigue, loop seams and warning audibility with the owner. |
 | Is distribution ready? | [Platform roadmap](platform-roadmap.md) separates local preview tests from shipping. | Verify the current build on clean machines, review [asset permissions](../experiments/strawberry-lake/ASSETS.md), sign and notarize native packages, and obtain release approval before hosting. |
+
+## First survival clear
+
+Let the player finish Candy Waltz without prompting them to release Space.
+Before they continue, ask why the stage ended, which star they missed, and
+what they would do differently. Check that the celebration is audible over
+the story track and that the return scene still feels worth watching.
 
 ## Warning mix comparison
 
