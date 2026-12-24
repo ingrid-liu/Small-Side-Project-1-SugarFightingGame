@@ -15,6 +15,12 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | Held movement and a full native replay
+
+Held directions now survive the entry wipe, but not release, pause or loss of focus. Mac smoke mode compiles the shared replay into the isolated launcher and checks the ending and restored snapshot after a WebKit reload. The launcher never reads an external script.
+
+838b83c: 227 local tests passed including four dodge benchmarks, plus both packaged Chromium campaigns and Mac signature and bundle checks. The replay script also passed a Chromium reload with normal motion. [Desktop checks](https://github.com/ingrid-liu/Small-Side-Project-1-SugarFightingGame/actions/runs/51529498768): Windows Edge passed; the Mac job was queued at this checkpoint. Native replay and visible Finder testing are not established by the Chromium result. All 18 media digests matched, but attribution and permission records remain incomplete. Private preview only.
+
 ## 2026-12-23 | Lightning and press impact audio
 
 Two Sound recordings play on the strike, including clean dodges. A fatal strike leaves the loss cue clear. Under voice pressure, impacts may displace basic shots or hits, never damage or warnings. Sound Lab now includes Lightning and Press. Verified 20 targeted tests and 11 after extending mixer and browser coverage (overlapping), both local campaign builds and the Mac bundle. Levels and decoded playback checked programmatically; subjective listening and native launch still pending for this version.
