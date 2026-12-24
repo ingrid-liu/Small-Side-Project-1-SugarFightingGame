@@ -3,8 +3,9 @@ const {execFileSync:run}=require('node:child_process')
 const path=require('node:path')
 const fs=require('node:fs')
 const assert=require('node:assert/strict')
+const browser=require('./browser-archive.cjs')
 const tmp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'sugar-verify-'))
-const output=path.resolve(process.argv[2]||'dist')
+const output=path.resolve(process.argv.slice(2).find(arg=>!arg.startsWith('--'))||'dist')
 function unpack(name){
  const zip=path.join(output,'Sugar-Journey-'+name+'.zip')
  const dest=path.join(tmp,name)
@@ -17,8 +18,8 @@ function unpack(name){
  return path.join(dest,'Sugar-Journey')
 }
 try{
- const folder=unpack('Browser')
- assert.deepEqual(fs.readdirSync(folder).sort(),['PLAYER.md','README.txt','Sugar-Journey.html'])
+ const folder=browser.extract(path.join(output,browser.name),path.join(tmp,'Browser'))
+ assert.deepEqual(fs.readFileSync(path.join(folder,'README.txt')),fs.readFileSync(path.join(__dirname,'README.txt')))
  const guide=fs.readFileSync(path.join(__dirname,'../PLAYER.md'))
  assert.deepEqual(fs.readFileSync(path.join(folder,'PLAYER.md')),guide)
  const game='Sugar-Journey.html'
@@ -27,6 +28,9 @@ try{
  const html=fs.readFileSync(expected)
  assert.ok(fs.readFileSync(path.join(folder,game)).equals(html))
  console.log('Browser archive matches current game sources.')
+ if(process.argv.includes('--play')){
+  run(process.execPath,[path.join(__dirname,'playtest.cjs'),path.join(output,browser.name)],{stdio:'inherit',timeout:120000})
+ }
  if(process.platform==='darwin'&&!process.argv.includes('--browser-only')){
   const mac=unpack('Mac-arm64')
   assert.deepEqual(fs.readFileSync(path.join(mac,'PLAYER.md')),guide)

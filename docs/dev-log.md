@@ -15,6 +15,12 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | Offline archive restart and upgrade checks
+
+- Added a browser ZIP path using tar.exe on Windows and BSD tar on macOS. Retained Info-ZIP fallback on Unix and Mac app packaging. Validate the expected archive member list and compare both documents and the game.
+- Added an opt-in offline verification using an isolated persistent profile. Ran on Apple silicon macOS with Playwright Chromium, including same-version replacement and a real upgrade from 31f3356 to d9eef71 game content. Both runs completed ten stages, closed the browser, replaced the game at the same path and resumed stage 10 with matching snapshot, cosmetics, volume, mute and reduced flashes.
+- Passed 65 unit and 65 browser tests. Mac archive and signature passed. Native Mac launch, Windows tar.exe and Edge are not verified on this host. The Windows preview is the portable browser ZIP.
+
 ## 2026-12-23 | Late-game graze counters and longer chains
 
 - Added Gold Berry Parry from stage 7 and Silver Vine Link from stage 8. The first six pools and rarity weights are unchanged. The guide now contains sixteen cards.

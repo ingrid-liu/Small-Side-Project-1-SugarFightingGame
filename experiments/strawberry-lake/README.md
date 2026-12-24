@@ -136,6 +136,33 @@ Use `--browser-only` after the output directory to omit native packaging
 and checks. The browser archive has no OS-specific launcher. See
 [player notes](desktop/README.txt) for extraction and controls.
 
+### Windows and browser archive checks
+
+The browser ZIP is the portable Windows preview, not a native executable.
+Players extract it and open the HTML file. For developer verification on
+Windows use Node, tar.exe, installed Edge and a resolvable Playwright module.
+On macOS use BSD tar and Playwright Chromium. Run from this directory:
+
+```sh
+node desktop/package.cjs dist --browser-only
+node desktop/verify.cjs dist --browser-only --play
+```
+
+The optional playtest starts offline with a disposable browser profile.
+It checks keyboard movement and audio, replays all ten stages with fixed
+draft rolls, selects two cosmetics, exits the browser, replaces the files
+at the same path and reopens the same profile. It verifies the full save,
+settings and Continue. Run it only on trusted project builds. To test an
+upgrade from an older compatible preview instead of a reinstall:
+
+```sh
+node desktop/playtest.cjs dist/Sugar-Journey-Browser.zip previous/Sugar-Journey-Browser.zip
+```
+
+Record the OS and browser for each run. A passing Chromium run on macOS
+does not establish Windows Edge compatibility. Also test extraction in
+Explorer and keyboard focus, speaker output and scaling on Windows.
+
 The preview has an ad hoc signature, not Developer ID signing or
 notarization. Do not distribute these archives publicly. Before release,
 verify audio rights, relaunch persistence, keyboard focus, media playback
