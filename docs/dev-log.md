@@ -15,6 +15,17 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-24 | Falling crowns before the Sugar King
+
+A stationary Storm / Double Greens / Juicer build previously cleared stage
+10 without damage in 46.8 seconds. Six aimed crowns now punish staying put
+without reducing damage output. The same simulated loadout lost at 26.4
+seconds standing still and won at 46.8 seconds with sidesteps and no damage.
+The first lock moved from three to five seconds after the early wave cost
+a clean star. Two campaign replays still earn 30/30 together. Verified 120
+targeted tests and both packaged browser campaign paths. This is simulation
+evidence, not a human difficulty rating. Stage 7 still needs a separate pass.
+
 ## 2026-12-24 | Berry Bounce and original battle music
 
 Added a new 60-second default battle track with an independent, persistent

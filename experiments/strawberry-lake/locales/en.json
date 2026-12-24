@@ -196,6 +196,7 @@
     "graze": "GRAZE",
     "lightning": "Lightning! Move out of the striped lane.",
     "press": "Twin presses! Move out of the striped lanes.",
+    "crown": "Falling crown! Move out of the striped lane.",
     "freeze": "FREEZE",
     "chain": "{count}x CHAIN",
     "score": "SCORE",

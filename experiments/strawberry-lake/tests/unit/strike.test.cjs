@@ -6,10 +6,10 @@ test('late hazards lock only once and leave an escape from either wall',()=>{
  for(let stage=1;stage<=10;stage++)for(const x of [62,399,738]){
   const run={world:9,t:9,x,ids:[]}
   const event=Waves.strike(run,stage)
-  if(stage!==8&&stage!==9){assert.equal(event,undefined);continue}
+  if(stage<8){assert.equal(event,undefined);continue}
   assert.equal(event,'warn')
   const {centers}=run.hazard
-  assert.equal(centers.length,stage===8?1:2)
+  assert.equal(centers.length,stage===9?2:1)
   assert.equal(centers[0],x)
   run.x=Waves.warning(centers).opening.x
   run.world=10.39
@@ -20,6 +20,18 @@ test('late hazards lock only once and leave an escape from either wall',()=>{
   run.t=run.world=58
   assert.equal(Waves.strike(run,stage),undefined)
  }
+})
+
+test('six crowns finish before the boss arrives and never enter a drill',()=>{
+ const run={x:420,ids:[]}
+ const locks=[]
+ for(let i=0;i<6000;i++){
+  run.world=run.t=i/100
+  if(Waves.strike(run,10)==='warn')locks.push(run.t)
+  if(run.t>=27)assert.ok(!run.hazard&&!run.impact)
+ }
+ assert.deepEqual(locks,[5,9,13,17,21,25])
+ assert.equal(Waves.strike({world:10,t:10,rehearsal:true},10),undefined)
 })
 
 test('stripe edges are safe, the magnet extends only the graze window',()=>{

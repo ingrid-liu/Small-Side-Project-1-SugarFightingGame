@@ -193,7 +193,23 @@ function countdown(stage,time){
 }
 function stageStrike(stage,hazard,impact){
  for(const x of (hazard||impact).centers){
-  if(stage===8){
+  if(stage===10){
+   const progress=impact?1:1-(hazard.next-hazard.time)/hazard.warning
+   const y=impact?370:118+Math.round(50*progress)
+   for(const [pad,color] of [[4,ink],[0,'#ffab30']]){
+    box(x-38-pad,y-21-pad,76+pad*2,21+pad*2,color)
+    for(let i=-1;i<=1;i++)for(let j=0;j<5;j++){
+     const w=4+j*2
+     box(x+26*i-w-pad,y-41+4*j-pad+Math.abs(i)*5,w*2+2*pad,5+pad*2,color)
+    }
+   }
+   box(x-38,y-6,76,4,gold)
+   for(const i of [-26,0,26]){
+    box(x+i-6,y-19,12,12,ink)
+    box(x+i-3,y-16,6,6,i?'#70e7ff':pink)
+    box(x+i-3,y-41+(i?5:0),6,6,gold)
+   }
+  }else if(stage===8){
    for(const [pad,color] of [[3,ink],[0,'#785197']]){
     for(const [dx,y,w,h] of [[-35,108,70,20],[-19,96,30,26],[-11,90,16,14],[7,101,19,18],[-41,114,82,9]]){
      box(x+dx-pad,y-pad,w+2*pad,h+2*pad,color)

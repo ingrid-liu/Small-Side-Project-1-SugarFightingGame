@@ -23,15 +23,17 @@ const Waves=(()=>{
  // Lock to the player's position once, then use enemy time so Deep Freeze
  // suspends both the warning meter and impact.
  function strike(run,stage){
-  if(stage!==8&&stage!==9||run.practice)return
+  const crown=stage===10
+  if((stage!==8&&stage!==9&&!crown)||run.practice||run.rehearsal)return
   const now=run.world
   if(run.impact&&now>=run.impact.until)run.impact=null
   if(!run.hazard){
-   if(now<(run.nextStrike??9)||run.t>=58)return
+   // Leave a clean handoff to the king's own lane telegraphs, even with Freeze.
+   if(now<(run.nextStrike??(crown?5:9))||run.t>=(crown?26:58))return
    const x=Math.round(run.x)
-   const centers=stage===8?[x]:[x,x+(x>400?-165:165)]
+   const centers=stage===9?[x,x+(x>400?-165:165)]:[x]
    run.hazard={centers,warning:1.4,next:now+1.4,time:now}
-   run.nextStrike=now+(stage===8?12:9)
+   run.nextStrike=now+(crown?4:stage===8?12:9)
    return 'warn'
   }
   const h=run.hazard

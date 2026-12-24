@@ -64,7 +64,10 @@ Candy Sky, Chocolate Factory and The Sugar King complete the route. Stages
 3, 5 and 10 introduce a boss halfway through the minute. Molten Pudding
 arrives at 21 seconds in stage 7. Defeat each boss
 before time expires. Survive the other non-boss stages for one minute.
-Follow the red stitches to the final battle. Defeating the king brings
+Follow the red stitches to the final battle. Before the king arrives,
+falling crowns lock onto Taro's position. Move out of the striped lane
+within 1.4 seconds. Shots cannot break a crown, but a near miss charges
+Chain and Deep Freeze stops the countdown on the lane. Defeating the king brings
 Taro back to the kitchen with the last fight's score and longest chain.
 Choose Journey after the final win to review all ten sets of stars.
 Home Again reopens that recap from a completed save. View map points to

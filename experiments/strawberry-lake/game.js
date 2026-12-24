@@ -495,7 +495,7 @@ function advance(dt){
  const strike=Waves.strike(s,stage)
  if(strike==='warn'){
   soundEffect('warning')
-  get('encounter').textContent=stage===8?hud.lightning:hud.press
+  get('encounter').textContent=stage===10?hud.crown:stage===8?hud.lightning:hud.press
  }else if(strike){
   get('encounter').textContent=''
   if(strike==='hit'&&s.safe<=0){
