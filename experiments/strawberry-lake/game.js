@@ -145,7 +145,7 @@ function saveProgress(){
  return saved
 }
 function reset(){
- s={ids:[...checkpoint],used:[],xp:0,picked:false,rush:0,world:0,ice:0,spawned:0,
+ s={ids:[...checkpoint],used:[],xp:0,picked:false,parry:false,rush:0,world:0,ice:0,spawned:0,
     x:458,t:0,life:3,damage:0,score:0,power:0,streak:0,lastKill:0,best:0,dist:0,face:1,moving:false,
     shot:0,queued:false,flash:0,safe:0,wave:0,next:1.45,rain:6,shots:[],fx:[],links:[],sweets:[],applied:new Set()}
  refreshKit()
@@ -304,9 +304,10 @@ function charge(amount){
 function special(){
  if(state!=='play'||s.power<100)return
  s.power=0;s.streak=0;s.flash=.18;soundEffect('launch')
- s.shots.push({x:s.x,y:261,v:460,chain:true})
+ s.shots.push({x:s.x,y:261,v:460,chain:true,parry:s.parry})
+ s.parry=false
 }
-function hit(m,n){
+function hit(m,n,parry=false){
  s.streak=s.t-s.lastKill<=2?s.streak+1:1
  s.lastKill=s.t
  if(s.streak===3){
@@ -318,9 +319,9 @@ function hit(m,n){
   s.rush=5
   s.shot=min(s.shot,Gear.cooldown(s.ids,s.rush))
  }
- m.dead=true;s.score+=100*n
+ m.dead=true;s.score+=(parry?200:100)*n
  soundEffect(n===1?'hit':'chain')
- burst(m.x,m.y,n===1?'+100':n+'x CHAIN',n===1?'white':gold)
+ burst(m.x,m.y,n===1?(parry?'+200':'+100'):n+'x CHAIN',parry?pink:n===1?'white':gold)
  if(n>1)s.best=max(s.best,n)
 }
 function advance(dt){
@@ -374,9 +375,9 @@ function advance(dt){
    if(s.boss&&s.encounter.hit(s.boss,b)){
     if(!raging&&s.boss.enraged)get('encounter').textContent=bosses[stage]+' enraged.'
     b.dead=true
-    s.score+=b.chain?300:100
+    s.score+=b.parry?600:b.chain?300:100
     soundEffect(b.chain?'chain':'hit')
-    burst(b.x,b.y,b.chain?'Triple!':'+100',gold)
+    burst(b.x,b.y,b.parry?'PARRY! +600':b.chain?'Triple!':'+100',gold)
    }
    continue
   }
@@ -384,22 +385,23 @@ function advance(dt){
   else b.dead=true
   // Charged shots break both shells; ordinary shots only peel one layer.
   if(!b.chain&&!Tower.damage(m)){burst(m.x,m.y,'Crack!',gold);continue}
-  hit(m,1)
+  hit(m,1,b.parry)
   if(b.chain){
+   const reach=Gear.reach(s.ids)
    let from=m
    for(let n=2;n<=(s.ids.includes('pulse')?5:4);n++){
     const distance=o=>hypot(o.x-from.x,o.y-from.y)
-    const to=s.sweets.filter(o=>!o.dead&&o.y>0&&o.y<375&&distance(o)<145)
+    const to=s.sweets.filter(o=>!o.dead&&o.y>0&&o.y<375&&distance(o)<reach)
       .sort((a,b)=>distance(a)-distance(b))[0]
     if(!to)break
-    s.links.push({from,to,delay:(n-1)*.09,age:0,n})
+    s.links.push({from,to,delay:(n-1)*.09,age:0,n,parry:b.parry})
     to.dead=true;from=to
    }
   }
  }
  for(const link of s.links){
   link.age+=dt
-  if(link.age>=link.delay&&!link.done){hit(link.to,link.n);link.done=true}
+  if(link.age>=link.delay&&!link.done){hit(link.to,link.n,link.parry);link.done=true}
  }
  for(const m of s.sweets){
   if(m.dead||m.passed||m.y<269)continue
@@ -411,11 +413,17 @@ function advance(dt){
   }else if(m.y>=331){
    m.passed=true
    const graze=gap<(s.ids.includes('magnet')?117:87)
-   if(graze)s.xp++
-   if(graze&&s.power<100){
+   if(!graze)continue
+   s.xp++
+   const prime=!s.parry&&s.ids.includes('parry')
+   if(prime){
+    s.parry=true
+    burst(s.x,242,'PARRY!',pink)
+   }
+   if(s.power<100){
     charge(50)
     if(s.power<100)soundEffect('graze')
-    burst(s.practice?m.x:s.x,242,'GRAZE',gold)
+    if(!prime)burst(s.practice?m.x:s.x,242,'GRAZE',gold)
    }
   }
  }
@@ -428,7 +436,7 @@ function advance(dt){
  if(result){
   // Targets disappear on lock. Credit the delayed hits before saving the score.
   for(const link of s.links){
-   if(!link.done){hit(link.to,link.n);link.done=true}
+   if(!link.done){hit(link.to,link.n,link.parry);link.done=true}
   }
   status(result)
  }else if(!s.picked&&s.xp>=8)draft()
@@ -528,9 +536,9 @@ function draw(){
   const r=b.chain?20:10
   g.drawImage(items[3],round(b.x-r),round(b.y-r),2*r,2*r)
  }
- for(const {from,to,age,delay} of s.links){
+ for(const {from,to,age,delay,parry} of s.links){
   if(age<delay){sweet(to);continue}
-  g.strokeStyle='#e5ff71';g.lineWidth=7;g.beginPath();g.moveTo(from.x,from.y);g.lineTo(to.x,to.y);g.stroke()
+  g.strokeStyle=parry?pink:'#e5ff71';g.lineWidth=7;g.beginPath();g.moveTo(from.x,from.y);g.lineTo(to.x,to.y);g.stroke()
  }
  for(const o of s.fx){
   for(let i=0;i<9;i++){
@@ -548,13 +556,14 @@ function draw(){
  box(15,14,174,39)
  for(let i=0;i<(s.ids.includes('heart')?4:3);i++)label('♥',31+20*i,34,19,i<s.life?pink:'#83566d')
  box(111,29,65,10,'#805669')
- box(111,29,round(65*s.power/100),10,'#cafa69')
+ box(111,29,round(65*s.power/100),10,s.parry?pink:'#cafa69')
+ if(s.parry)label('2x',144,34,14,'white',true)
  box(608,14,176,39);label('SCORE',650,34,15,pink);label(String(s.score).padStart(6,'0'),730,34,20)
  if(s.power===100){
-  box(285,402,230,34,'#cafa69')
+  box(285,402,230,34,s.parry?pink:'#cafa69')
   box(293,407,27,24)
   label('X',306,420,19)
-  label('CHAIN READY!',415,420,20,ink)
+  label(s.parry?'BERRY PARRY 2x':'CHAIN READY!',415,420,20,ink)
  }else{
   box(270,402,260,34);label(String(stage).padStart(2,'0')+'  '+levels[stage],400,420,17)
  }

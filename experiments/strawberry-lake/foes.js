@@ -64,7 +64,7 @@ const Foes = (() => {
    if(shot.volley.hits>=2)return false
    shot.volley.hits++
   }
-  b.hp=Math.max(0,b.hp-(shot.chain?3:1))
+  b.hp=Math.max(0,b.hp-(shot.chain?(shot.parry?6:3):1))
   b.flash=.12
   if(b.stage===10&&b.hp<=style.hp/2)b.enraged=true
   if(!b.hp)b.lanes=[]

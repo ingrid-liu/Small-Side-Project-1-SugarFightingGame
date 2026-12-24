@@ -3,9 +3,9 @@ const assert = require('node:assert/strict')
 const Gear = require('../../gear.js')
 
 test('each tier has its expected cards with English labels', () => {
- const tiers = {Common:['dash','magnet','shield'], Silver:['battery','pierce','pulse','rush','shake'],
-  Gold:['double','heart','revive'], Purple:['freeze','mochi','storm']}
- assert.equal(Gear.cards.length, 14)
+ const tiers = {Common:['dash','magnet','shield'], Silver:['battery','pierce','pulse','rush','shake','vine'],
+  Gold:['double','heart','parry','revive'], Purple:['freeze','mochi','storm']}
+ assert.equal(Gear.cards.length, 16)
  for (const [tier, ids] of Object.entries(tiers)) {
   const cards = Gear.cards.filter(card => card.rarity === tier)
   assert.deepEqual(cards.map(card => card.id).sort(), ids)
@@ -17,7 +17,7 @@ test('each tier has its expected cards with English labels', () => {
 })
 
 const gates = {dash:1, shield:1, rush:1, shake:1, mochi:1, magnet:2, pierce:2,
- battery:3, revive:3, double:4, heart:4, pulse:5, freeze:5, storm:6}
+ battery:3, revive:3, double:4, heart:4, pulse:5, freeze:5, storm:6, parry:7, vine:8}
 const allIds = Object.keys(gates)
 
 test('stage one is the default and Mochi leaves the pool after it', () => {

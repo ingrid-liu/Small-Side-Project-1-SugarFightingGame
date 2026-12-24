@@ -1,5 +1,7 @@
 'use strict'
 const icons={
+ parry:['  gg  g','   ggg',' rrgrrr','rrwrrrrr','rwwrrrrr',' rrrrrr','  rrrr','   rr'],
+ vine:['     ggg','    ggwg','   g ggg',' gg g','gwgg','ggg ggg','    gwg','     gg'],
  magnet:[' ww   ww',' bb   bb',' rr   rr',' rr   rr',' rr   rr','  rrrrr','   rrr'],
  battery:['   www','  wwwww','  w   w','  wgggw','  wgggw','  wgggw','  wwwww'],
  heart:['  g g g','   ggg',' rrgrr r',' rrrrrrr',' rrwrwrr','  rrrrr','   rrr','    r'],
@@ -57,6 +59,8 @@ function cardFace(card,i){
   return btn
 }
 const gearNotes={
+ parry:'Graze to prime your next X shot, even at full charge. Double all points from that shot or deal 6 damage on a direct boss hit. A miss spends it.',
+ vine:'Each chain jump reaches 40% farther. Pair with Leaf Pulse to link up to five sweets across wider gaps.',
  magnet:'Widen your graze zone by 30 pixels. Candies can charge your shot from farther away.',
  battery:'Fill your chain meter immediately and start each new stage fully charged.',
  heart:'Gain one heart immediately and start each new stage with one extra heart.',

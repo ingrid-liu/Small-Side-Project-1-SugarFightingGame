@@ -15,11 +15,13 @@ const Gear = (() => {
   {id:'magnet', name:'Candy Magnet', rarity:'Common', effect:'+30 graze width'},
   {id:'battery', name:'Leaf Battery', rarity:'Silver', effect:'Full charge now and at stage start'},
   {id:'heart', name:'Berry Heart', rarity:'Gold', effect:'+1 heart now and at stage start'},
-  {id:'pulse', name:'Leaf Pulse', rarity:'Silver', effect:'+1 chain target'}
+  {id:'pulse', name:'Leaf Pulse', rarity:'Silver', effect:'+1 chain target'},
+  {id:'parry', name:'Berry Parry', rarity:'Gold', effect:'Graze: next X scores 2x or hits boss for 6'},
+  {id:'vine', name:'Vine Link', rarity:'Silver', effect:'+40% chain reach'}
  ]
 
  const unlocks = {dash:1, shield:1, rush:1, shake:1, mochi:1, pierce:2, magnet:2,
-  revive:3, battery:3, double:4, heart:4, freeze:5, pulse:5, storm:6}
+  revive:3, battery:3, double:4, heart:4, freeze:5, pulse:5, storm:6, parry:7, vine:8}
  function unlockStage(id) {
   return unlocks[id]
  }
@@ -65,6 +67,9 @@ const Gear = (() => {
   return ids.includes('freeze') && elapsedSeconds >= 10 && elapsedSeconds % 10 < 2
  }
 
- return {cards, unlockStage, offer, speed, cooldown, volley, frozen}
+ function reach(ids){
+  return ids.includes('vine')?203:145
+ }
+ return {cards, unlockStage, offer, speed, cooldown, volley, frozen, reach}
 })()
 if (typeof module !== 'undefined' && module.exports) module.exports = Gear

@@ -15,6 +15,13 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | Late-game graze counters and longer chains
+
+- Added Gold Berry Parry from stage 7 and Silver Vine Link from stage 8. The first six pools and rarity weights are unchanged. The guide now contains sixteen cards.
+- A graze primes one X shot, even at full charge. The bonus doubles chain points (including late links at the stage cutoff) or deals six damage on a direct boss hit. Misses spend the bonus. Vine Link extends jumps by 40% without adding targets.
+- First saved entries are stages 8 and 9 respectively. Older builds cannot interpret these new IDs. Backup before switching builds.
+- Passed 63 unit tests and 65 offline Chromium tests, including three viewport sizes, save gates, defensive play and thirty stars. Both archives verified; native Mac launch remains untested.
+
 ## 2026-12-23 | Sample-based gameplay mix
 
 - Replaced oscillator cues with short windows of the original project recordings. A single low-level shot cue covers the entire volley; hits, chains, grazes and ability cues share the four-voice budget.

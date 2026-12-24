@@ -6,6 +6,19 @@ function create(data={}){
  const db={getItem:k=>data[k]??null,setItem:(k,v)=>data[k]=v}
  return system(gear,wardrobe,10,()=>db)
 }
+test('late cards persist only after the stage that offers them',()=>{
+ const saves=create()
+ const run=saves.load()
+ run.highest=10
+ for(const [card,stage] of [['parry',7],['vine',8]]){
+  run.entries[stage-1]=[card]
+  assert.throws(()=>saves.parse(JSON.stringify(run)),/Invalid stage/)
+  run.entries[stage-1]=[]
+  run.entries[stage]=[card]
+  assert.deepEqual(saves.parse(JSON.stringify(run)).entries[stage],[card])
+ }
+})
+
 test('legacy saves retain valid checkpoints and isolate bad entries',()=>{
  const db={'taro.stage2':'yes','taro.musicBox':'yes','taro.crown':'yes','taro.highest':'10',
   'taro.best.1':'Infinity','taro.best.2':'-1','taro.best.3':'1.5','taro.best.4':'1300',
