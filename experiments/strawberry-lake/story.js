@@ -55,6 +55,30 @@ function lakeClear(){
  label('Next: Candy Waltz + Mochi',614,410,17,pink)
 }
 
+function victoryFrame(){
+ const still=reduced()
+ if(stage===1)lakeClear()
+ else if(stage===finalStage)homecoming()
+ else{
+  Scenes.draw(g,journey,stage,sceneTime,'return',still)
+  if(stage===2&&!still)rainOnGlass(g,sceneTime)
+  const x=stage===3?170:630
+  box(x-148,54,296,148,'#36152cef')
+  resultStars(x,36)
+  label('Stage Clear!',x,80,24,gold)
+  label('Score '+s.score+'   Chain '+s.best,x,112,17)
+  label((s.record?'New record!  ':'Best  ')+records[stage],x,142,16)
+  label('Next: '+levels[stage+1],x,177,16,pink)
+  if(s.gift||stage===3){
+   box(x-148,207,296,36,'#36152cef')
+   label(s.gift?'New: '+s.gift.name:'Starlight Badge',x,225,17,gold)
+  }
+ }
+ if(!still&&s.lastFrame&&sceneTime<1.2){
+  pixelDissolve(sceneTime/1.2,()=>g.drawImage(s.lastFrame,0,0))
+ }
+}
+
 function homecoming(){
  const still=reduced()
  Scenes.draw(g,kitchen,stage,sceneTime,'ending',still)
@@ -67,9 +91,6 @@ function homecoming(){
  if(s.gift){
   box(479,206,300,36,'#36152ce6')
   label('New: '+s.gift.name,629,224,16,gold)
- }
- if(!still&&s.lastFrame&&sceneTime<1.2){
-  pixelDissolve(sceneTime/1.2,()=>g.drawImage(s.lastFrame,0,0))
  }
 }
 

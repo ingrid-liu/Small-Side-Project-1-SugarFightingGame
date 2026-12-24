@@ -15,6 +15,13 @@ Updated 2026-12-23 · Phase 0, game vision and scope
 | Gameplay and audiovisual tests | In progress | First 60-second browser encounter ready for player feedback. |
 | Playable slice and release | In progress | Kitchen to Strawberry Lake and back playable. Validate difficulty with players. |
 
+## 2026-12-23 | Caramel timing, ice cues and return scenes
+
+- Playtest feedback: repeated Caramel Volcano timeouts. Two isolated solo-shot tracking runs (300 and 400 ms steering, damage disabled) left 11 HP. Move Molten Pudding from 30s to 21s, keeping 54 HP, attack patterns and the 60s limit. Both now clear. A separate defensive-kit regression with damage enabled clears in about 55s without chain shots or weapon upgrades.
+- Show ice shells during Ice Cream Mountain's existing 0.45s stop, including armored and chocolate sweets. Keep the subsequent 12% acceleration.
+- Dissolve from each victory to the real-world scene. Stages 2-9 now have reverse camera movement, a finishing stitch and a short lead-in to the next destination. Reduced motion skips the dissolve.
+- Verified 59 unit tests, 53 offline Chromium tests and both archive checks. Native Mac launch remains unverified.
+
 ## 2026-12-23 | A no-pressure chain drill
 
 - Added optional title-screen Practice with a paired graze lane and four stationary targets. Practice uses the campaign's movement, graze, charge, collision and delayed link rules. A missed shot recharges automatically.

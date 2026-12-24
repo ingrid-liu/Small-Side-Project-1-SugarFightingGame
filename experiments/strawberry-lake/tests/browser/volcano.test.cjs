@@ -2,6 +2,34 @@ const {test}=require('node:test')
 const assert=require('node:assert/strict')
 const page=require('./game-fixture.cjs').useGame()
 
+test('a defensive build can win without an attack upgrade or a chain shot',async()=>{
+ const run=await page().evaluate(()=>{
+  entries[7]=['dash','shield','heart','revive','magnet','battery']
+  toggle(7)
+  // Decline further upgrades. Track the current position, not future boss motion.
+  s.picked=true
+  pressFire('key')
+  for(let i=0;i<7300&&state==='play';i++){
+   if(i%24===0){
+    const target=s.boss?s.boss.x:400
+    const threats=s.sweets.filter(m=>!m.passed&&m.y>175&&m.y<332)
+    let best=Infinity,aim=s.x
+    for(let x=65;x<=735;x+=10){
+     const risk=threats.filter(m=>Math.abs(x-m.x)<55).length
+     const cost=Math.abs(x-target)+Math.abs(x-s.x)*.4+600*risk
+     if(cost<best){best=cost;aim=x}
+    }
+    held.clear()
+    if(Math.abs(aim-s.x)>Gear.speed(s.ids,s.rush)*.1)held.add(aim>s.x?'right':'left')
+   }
+   advance(1/120)
+  }
+  return {state,time:s.t,life:s.life}
+ })
+ assert.equal(run.state,'won')
+ assert.ok(run.life>0&&run.time<58,JSON.stringify(run))
+})
+
 test('Molten Pudding gives solo shots 39 seconds without changing the stage limit',async()=>{
  const result=await page().evaluate(()=>{
   toggle(7)

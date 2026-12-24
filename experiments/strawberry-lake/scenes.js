@@ -13,6 +13,17 @@ const Scenes = (() => {
     ["The Sugar King", "The king grips the other end. Taro plants both boots and pulls.", -.7, .2, -1]
   ];
 
+  const returns = {
+    2: "The rain falls quiet. A tower of macarons wobbles on the shelf.",
+    3: "The knot comes loose. A tiny green bear runs off with the thread!",
+    4: "The bear dives into a jar. A red loop drifts down a chocolate river.",
+    5: "The loop slips over a spoon. Its handle points to a snowy peak.",
+    6: "The spoon skids to a stop. Warm caramel bubbles under Taro's boots.",
+    7: "Pop! A puff of pink sugar catches the thread and lifts Taro up.",
+    8: "From the Ferris wheel, Taro spots a spool turning in a factory.",
+    9: "The spool is empty. The last inch of thread leads to a golden crown."
+  };
+
   function windowLight(g, t, side) {
     g.save();
     if (side < 0) {
@@ -92,18 +103,19 @@ const Scenes = (() => {
 
   function draw(g, sheet, stage, time, phase, reduceMotion) {
     const ending = phase === "ending";
+    const returning = ending || phase === "return";
     const index = ending ? 0 : stage - 1;
     const [title, line, dx, dy, side] = stops[index];
     const t = reduceMotion ? 0 : Math.max(0, time);
     const progress = 1 - Math.exp(-t / 3);
-    const zoom = 1.04 + .065 * (ending ? 1 - progress : progress);
+    const zoom = 1.04 + .065 * (returning ? 1 - progress : progress);
     // The return shot is the bottom half of the original kitchen diptych.
     const w = (sheet.naturalWidth || sheet.width) / (ending ? 1 : 2);
     const h = (sheet.naturalHeight || sheet.height) / (ending ? 2 : 5);
     // Crop within the selected cell, including at the extremes of the pan.
     const spareX = w - w / zoom;
     const spareY = h - h / zoom;
-    const pan = (progress - .5) * .76 * (ending ? -1 : 1);
+    const pan = (progress - .5) * .76 * (returning ? -1 : 1);
     g.save();
     g.imageSmoothingEnabled = true;
     g.drawImage(sheet, index % 2 * w + spareX * (.5 + dx * pan),
@@ -117,7 +129,7 @@ const Scenes = (() => {
     shade.addColorStop(1, "rgba(22,10,19,.93)");
     g.fillStyle = shade;
     g.fillRect(0, 303, 800, 147);
-    const elapsed = ending ? Math.max(0, t - 1.2) : t;
+    const elapsed = returning ? Math.max(0, t - 1.2) : t;
     stitches(g, ending ? stops.length : stage, reduceMotion ? 1 : Math.min(1, elapsed / 1.6));
     g.textAlign = "center";
     g.textBaseline = "alphabetic";
@@ -126,7 +138,7 @@ const Scenes = (() => {
     g.fillText(ending ? "Home Again" : title, 400, 389, 750);
     g.fillStyle = "#fff";
     g.font = "20px sans-serif";
-    g.fillText(ending ? "One last stitch. Taro is home, and the berry is still cold." : line,
+    g.fillText(ending ? "One last stitch. Taro is home, and the berry is still cold." : returning ? returns[stage] : line,
       400, 423, 750);
     g.restore();
   }

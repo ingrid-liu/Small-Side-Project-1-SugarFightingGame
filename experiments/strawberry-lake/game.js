@@ -159,7 +159,7 @@ function status(next){
  get('mix').hidden=get('room').hidden
  get('guide').disabled=false
  get('chain').hidden=!['play','pause','draft'].includes(state)
- canvas.style.imageRendering=['ready','intro'].includes(state)||(state==='won'&&[1,finalStage].includes(stage))?'auto':'pixelated'
+ canvas.style.imageRendering=['ready','intro','won'].includes(state)?'auto':'pixelated'
  get('room').disabled=false
  get('room').textContent='Backpack'
  if(!s.practice&&(next==='won'||next==='lost')){
@@ -176,8 +176,8 @@ function status(next){
   }
   if(next==='won'&&stage===1)unlocked=true
   if(next==='won'&&stage===2)musicBox=true
-  if(next==='won'&&stage===finalStage){
-   completed=true
+  if(next==='won'){
+   if(stage===finalStage)completed=true
    if(!reduced()){
     const frame=surface(800,450)
     frame.drawImage(canvas,0,0)
@@ -430,14 +430,13 @@ function draw(){
   }
   return
  }
- if(state==='won'&&stage===finalStage)return homecoming()
+ if(state==='won')return victoryFrame()
  if(state==='map'){
   Route.draw(g,route,highest,poses,mastery,clearedStages())
   mapRecords()
   get('start').textContent=route.d===route.goal?'Enter':'Skip walk'
   return
  }
- if(state==='won'&&stage===1)return lakeClear()
  if(stage===2||stage>=4)Worlds.draw(g,stage,s.world,reduced())
  else g.drawImage(plate,0,0,800,450)
  if(stage===3)Tower.background(g)
@@ -541,15 +540,13 @@ function draw(){
   const remaining=max(0,Math.ceil(60-s.t))
   box(15,402,72,34);label(remaining===60?'1:00':'0:'+String(remaining).padStart(2,'0'),51,420,18)
  }
- if(['pause','lost','won'].includes(state)){
+ if(['pause','lost'].includes(state)){
   box(0,0,800,450,'#24132788');box(160,115,480,220)
-  label(state==='pause'?'Paused':state==='won'?'Stage Clear!':s.life>0?"Time's up!":'Game Over',400,157,34,gold)
+  label(state==='pause'?'Paused':s.life>0?"Time's up!":'Game Over',400,157,34,gold)
   label('Score '+s.score+'   Best chain '+s.best,400,200,19)
   label((s.record?'New record!  ':'Personal best  ')+records[stage],400,231,18,gold)
-  if(state==='won')label(s.gift?'New: '+s.gift.name:stage===3?'Starlight Badge':'Next: '+levels[stage+1],400,268,21,pink)
   if(state==='lost'&&s.boss)label(bosses[stage]+': '+s.boss.hp+' HP left',400,268,21,pink)
   label(get('start').textContent,400,304,18)
-  if(state==='won')resultStars(400,97)
  }
 }
 function loop(now){
