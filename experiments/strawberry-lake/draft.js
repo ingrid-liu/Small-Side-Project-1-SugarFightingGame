@@ -46,6 +46,56 @@ function cardFace(card,i){
   btn.append(tier,gearIcon(card),name,effect)
   return btn
 }
+const gearNotes={
+ dash:'Move 30% faster at all times. The bonus stacks with Espresso Rush.',
+ shield:'Block the first hit each stage. Fiber Shield triggers before Second Chance.',
+ rush:'Hit a second target with a chain for +80% move speed and +50% fire rate for 5s. Further chains refresh the timer.',
+ shake:'Fire 30% faster. The bonus applies to the whole volley, even with Veggie Storm.',
+ pierce:'Each regular projectile can hit two targets. Line up sweets to hit both with one shot.',
+ revive:'Survive one fatal hit per stage. You keep your last heart.',
+ double:'Split each shot into two. Pair with Veggie Storm for ten shots per volley.',
+ storm:'Fire a fan of five shots. Each can pierce a second target with Juicer.',
+ freeze:'Freeze foes for 2s every 10s. Keep moving and firing while they stand still.',
+ mochi:'Mochi fires at nearby sweets up to once every 2s. Pick this in stage 1 for early help; Mochi joins automatically in stage 2.'
+}
+function openGuide(){
+ if(!s||!['ready','pause','won','lost'].includes(state))return
+ const book=get('book'),pages=get('pages')
+ const buttons=Gear.cards.map(card=>{
+  const btn=document.createElement('button')
+  btn.className='card '+card.rarity
+  const tier=document.createElement('small'),name=document.createElement('strong')
+  tier.textContent=card.rarity
+  name.textContent=card.name
+  const icon=gearIcon(card)
+  icon.alt=icon.title=''
+  btn.append(tier,icon,name)
+  const equipped=s.ids.includes(card.id)||(card.id==='mochi'&&s.pet)
+  const spent=s.used.includes(card.id)
+  const label=spent?'Spent':equipped?'Equipped':''
+  if(label){
+   const mark=document.createElement('span')
+   mark.className=spent?'equipped spent':'equipped'
+   mark.textContent=spent?'\u2212':'\u2713'
+   mark.title=label
+   mark.setAttribute('aria-label',label)
+   btn.append(mark)
+  }
+  btn.onclick=()=>{
+   for(const item of buttons)item.setAttribute('aria-pressed',String(item===btn))
+   const heading=document.createElement('strong')
+   heading.textContent=card.name+(label?' / '+label:'')
+   get('gearDetail').replaceChildren(heading,gearNotes[card.id]||card.effect)
+  }
+  return btn
+ })
+ pages.replaceChildren(...buttons)
+ buttons[0].click()
+ book.showModal()
+ pages.scrollTop=book.scrollTop=0
+}
+document.getElementById('guide').onclick=openGuide
+document.getElementById('closeBook').onclick=()=>get('book').close()
 function draft(){
  const modal=get('draft')
  status('draft')

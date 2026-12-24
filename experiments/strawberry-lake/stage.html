@@ -60,6 +60,36 @@ dialog output{font-size:14px;line-height:1.45}
  .card strong{font-size:13px}.card small,.card span{font-size:11px;overflow-wrap:anywhere}
  #draft h2{font-size:18px;margin-bottom:10px}#kit img{width:22px;height:22px}
 }
+#room[hidden]+#guide{display:none}
+#book{width:min(940px,96vw);max-height:94svh;border:3px solid #ac6082;background:#321c36}
+#book[open]{display:flex;flex-direction:column}
+#book header{background:#532944;color:#ffdf8a;font-size:20px}
+#closeBook{background:#371b31;color:#fff5e2;font-size:22px}
+#pages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;padding:18px;overflow:auto;overscroll-behavior:contain}
+#pages .card{height:auto;grid-template-rows:18px 65px 36px;padding:6px 3px;border-width:4px;box-shadow:0 4px #190e21,inset 0 0 12px var(--rim)}
+#pages .card::after{display:none}
+#pages .card.Purple::before{left:10%;top:30%;text-shadow:0 34px #ffbeff}
+#pages img{width:65px}
+#pages strong{font-size:14px}
+#pages small{font-size:12px}
+#pages .card[aria-pressed=true]{background:var(--paper);outline:3px solid #baf47a;outline-offset:3px}
+#pages .card:focus-visible{outline:3px dashed white}
+#pages .card:hover,#pages .card:focus-visible{transform:translateY(-2px)}
+#pages .equipped{position:absolute;right:0;top:0;background:#215442;color:#d6ffad;padding:2px 5px}
+#pages .spent{background:#594758;color:white}
+#gearDetail{display:block;flex:none;background:#ffefd5;color:#402339;padding:10px 16px;min-height:5.9em;line-height:1.4}
+#gearDetail strong{display:block;color:#902d53}
+#book p{margin:10px 16px;font-size:13px;line-height:1.4}
+#book b{color:#baf47a}
+@media(max-width:760px),(max-height:560px){
+ #pages{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:13px;padding:13px;min-height:88px}
+ #pages .card{grid-template-rows:16px 39px 32px;padding:3px}
+ #pages img{width:39px}
+ #pages strong,#gearDetail{font-size:13px}
+ #book p{font-size:12px;margin:6px 12px}
+ #gearDetail{padding:6px 12px}
+}
+@media(max-height:400px){#book[open]{display:block;overflow:auto}#book header{position:sticky;top:0;z-index:1}}
 </style>
 <main>
 <canvas width="800" height="450" aria-label="Strawberry Lake. Move with arrows, fire with Space, chain with X, pause with Escape."></canvas>
@@ -67,11 +97,18 @@ dialog output{font-size:14px;line-height:1.45}
 <button id="start">Start</button>
 <select id="other" aria-label="Jump to stage" hidden></select>
 <button id="room" disabled>Backpack</button>
+<button id="guide" aria-haspopup="dialog" aria-controls="book">Field Guide</button>
 <div id="kit" aria-label="Equipment"></div>
 <button id="chain" title="Chain shot (X)" aria-keyshortcuts="X" disabled>Chain 0%</button>
 <button id="sound" title="Mute" aria-label="Mute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H3v6h3l5 4z"/><path id="waves" d="M15 9q3 3 0 6M18 5q7 7 0 14"/></svg></button>
 </footer>
 </main>
+<dialog id="book" aria-labelledby="bookTitle">
+<header><strong id="bookTitle">Field Guide</strong><button id="closeBook" aria-label="Close Field Guide" autofocus>&times;</button></header>
+<div id="pages" role="group" aria-label="Gear"></div>
+<output id="gearDetail" aria-live="polite"></output>
+<p><b>Chain:</b> Pop sweets or dodge closely (+50% per near miss). At 100%, press <b>X</b> to hit up to 4 nearby targets.</p>
+</dialog>
 <dialog id="home" aria-labelledby="title">
 <header><strong id="title">Taro's Backpack</strong><span id="count"></span><button id="close" aria-label="Close">&times;</button></header>
 <div id="shelf">
