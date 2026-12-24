@@ -63,6 +63,16 @@
     "permission": null
   },
   {
+    "file": "berry_bounce.wav",
+    "localAudio": true,
+    "role": "Default battle music",
+    "origin": "d73e5ae",
+    "sha256": "019adc9409e3c2feb36b55074637519c0839e4d8317046973a05d352d59e212b",
+    "scope": "game",
+    "credit": "Berry Bounce generated with Sound",
+    "permission": null
+  },
+  {
     "file": "sugar_rush.wav",
     "localAudio": true,
     "role": "Boss fight music",

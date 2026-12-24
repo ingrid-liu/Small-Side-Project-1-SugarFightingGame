@@ -24,6 +24,11 @@ local JavaScript. The other art studies are not bundled by this build.
 
 ## Audio
 
+Berry Bounce (d73e5ae) is a 60-second instrumental generated with Sound.
+The [battle track](audio/berry_bounce.wav) uses 32 kHz stereo PCM, -5 dB
+gain and 10 ms start / 40 ms end fades. Measured at -25.5 LUFS integrated
+and -10.9 dB true peak. The original recording remains selectable.
+
 Red Thread (7d245bd) is a 30-second instrumental generated with Sound.
 The [embedded WAV](audio/red_thread.wav) uses 32 kHz stereo PCM, 3 dB
 gain and short boundary fades. The original battle recording is unchanged.

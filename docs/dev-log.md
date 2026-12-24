@@ -15,6 +15,17 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-24 | Berry Bounce and original battle music
+
+Added a new 60-second default battle track with an independent, persistent
+original recording option. Story and boss overrides return to the chosen
+battle track. Playback failure falls back without rewriting preferences.
+Sound Lab includes both recordings. 127 targeted checks passed, including
+the loop boundary and offline fallback. Both browser archive campaign
+paths and the Mac bundle verification passed; local native launch was
+not tested. Loop feel, long-session fatigue and warning audibility still
+need human listening.
+
 ## 2026-12-23 | Protect important sounds during volleys
 
 Rank playback requests within the existing four-voice limit. Charge, launch,

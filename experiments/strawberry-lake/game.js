@@ -59,11 +59,23 @@ const ui=English.ui
 const collection=English.collection
 const hud=English.hud
 const storyMusic=get('storyMusic'),bossMusic=get('bossMusic')
-const tracks=['music','thread','rushTrack'].map(id=>{
+const battleMusic=get('battleMusic')
+const tracks=['music','thread','rushTrack','originalTrack'].map(id=>{
  const clip=get(id)
  clip.volume=0
  return {clip,fade:musicFader(clip)}
 })
+const [berryTrack,storyTrack,bossTrack,originalTrack]=tracks
+try{if(localStorage.getItem('taro.battleMusic')==='original')battleMusic.value='original'}catch{}
+battleMusic.onchange=()=>{
+ try{localStorage.setItem('taro.battleMusic',battleMusic.value)}catch{}
+ syncAudio()
+}
+berryTrack.clip.onerror=()=>{
+ battleMusic.value='original'
+ battleMusic.disabled=true
+ syncAudio()
+}
 for(const [setting,clip] of [[storyMusic,get('thread')],[bossMusic,get('rushTrack')]]){
  const key='taro.'+setting.id
  try{setting.checked=localStorage.getItem(key)!=='no'}catch{}
@@ -79,10 +91,11 @@ for(const [setting,clip] of [[storyMusic,get('thread')],[bossMusic,get('rushTrac
 }
 function watchingStory(){return get('album').open&&!get('storybook').hidden}
 function activeTrack(){
- if(watchingStory())return tracks[Number(storyMusic.checked)]
- if(bossMusic.checked&&s?.boss&&['play','draft','pause'].includes(state))return tracks[2]
+ const battle=battleMusic.value==='original'?originalTrack:berryTrack
+ if(watchingStory())return storyMusic.checked?storyTrack:battle
+ if(bossMusic.checked&&s?.boss&&['play','draft','pause'].includes(state))return bossTrack
  const story=['ready','intro','map','won','recap'].includes(state)&&!s?.rehearsal
- return tracks[Number(storyMusic.checked&&story)]
+ return storyMusic.checked&&story?storyTrack:battle
 }
 let audioStarted=false,effects
 let musicEQ
@@ -143,7 +156,7 @@ function syncAudio(){
   }else if(track===selected){
    if(clip.paused)clip.play().catch(error=>{
     // A quick pause or a scene change can interrupt a valid play request.
-    if(error.name!=='AbortError'&&activeTrack()===track&&track!==tracks[0])clip.onerror()
+    if(error.name!=='AbortError'&&activeTrack()===track&&track!==originalTrack)clip.onerror()
    })
    fade(target)
   }else fade(0,false,()=>clip.pause())

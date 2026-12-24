@@ -4,7 +4,8 @@ const inventory=require('../../media.json')
 const {review,mediaSource,embed}=require('../../media.cjs')
 
 test('all private preview assets match their recorded files and targets',()=>{
- assert.equal(inventory.filter(row=>row.scope==='game').length,18)
+ assert.equal(inventory.filter(row=>row.scope==='game').length,19)
+ for(const name of ['bgm.wav','berry_bounce.wav'])assert.ok(inventory.some(row=>row.file===name))
  assert.equal(inventory.filter(row=>row.scope==='mac').length,1)
  for(const row of inventory){
   assert.match(row.origin,/^[a-f0-9]{7,40}$/)

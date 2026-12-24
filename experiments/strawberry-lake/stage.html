@@ -175,6 +175,7 @@ dialog output{font-size:14px;line-height:1.45}
 <dt>{{ui.original}}</dt><dd>Ingrid</dd>
 <dt>{{ui.team}}</dt><dd>{{ui.artist}}</dd>
 <dt>{{ui.musicCredit}}</dt><dd>Ingrid</dd>
+<dt>{{ui.battleMusic}}</dt><dd>Berry Bounce / Sound</dd>
 <dt>{{ui.storyMusic}}</dt><dd>Red Thread / Sound</dd>
 <dt>{{ui.bossMusic}}</dt><dd>Sugar Rush / Sound</dd>
 <dt>{{ui.samples}}</dt><dd>{{ui.archive}}</dd>
@@ -193,6 +194,7 @@ dialog output{font-size:14px;line-height:1.45}
 <header><strong id="mixTitle">{{ui.settings}}</strong><button id="closeMix" aria-label="{{ui.closeMix}}">&times;</button></header>
 <label>{{ui.music}} <input id="musicLevel" type="range" min="0" max="100" value="22"><output id="musicValue"></output></label>
 <label>{{ui.effects}} <input id="effectsLevel" type="range" min="0" max="100" value="65"><output id="effectsValue"></output></label>
+<label class="comfort">{{ui.battleMusic}} <select id="battleMusic"><option value="berry">Berry Bounce</option><option value="original">{{ui.musicCredit}}</option></select></label>
 <label class="comfort">{{ui.storyMusic}} <input id="storyMusic" type="checkbox" checked></label>
 <label class="comfort">{{ui.bossMusic}} <input id="bossMusic" type="checkbox" checked></label>
 <label class="comfort">{{ui.sceneMix}} <input id="sceneMix" type="checkbox"></label>
@@ -218,7 +220,8 @@ dialog output{font-size:14px;line-height:1.45}
 </section>
 </div>
 </dialog>
-<audio id="music" loop preload="none" src="AUDIO:bgm.wav"></audio>
+<audio id="music" loop preload="none" src="AUDIO:berry_bounce.wav"></audio>
+<audio id="originalTrack" loop preload="none" src="AUDIO:bgm.wav"></audio>
 <audio id="thread" loop preload="none" src="AUDIO:red_thread.wav"></audio>
 <audio id="rushTrack" loop preload="none" src="AUDIO:sugar_rush.wav"></audio>
 <audio id="coin" preload="none" src="AUDIO:get_coin.wav"></audio>
@@ -303,6 +306,8 @@ footer button:focus-visible,footer select:focus-visible,#leaveRun button:focus-v
  #prints small{flex-wrap:wrap;font-size:11px;justify-content:center}
 }
 #mixer{width:min(420px,94vw);padding-bottom:18px}
+#mixer label:has(#battleMusic){grid-template-columns:1fr auto}
+#battleMusic{font:inherit;color:inherit;background:#401730;padding:4px;max-width:100%}
 #mixer label{display:grid;grid-template-columns:75px 1fr 48px;align-items:center;gap:12px;padding:12px 16px}
 #mixer input{width:100%;accent-color:#ffd868}
 #mixer output{text-align:right}
