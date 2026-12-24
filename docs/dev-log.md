@@ -15,6 +15,12 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-24 | Private web export and on-demand sound
+
+- Added a separate HTTP build with verified, cacheable media, retaining the self-contained desktop archive. Muted starts defer effect downloads until sound is enabled.
+- Mac Chromium loopback: 9,741,565 bytes at first title readiness and 199,795 on restart. These are local transfer measurements, not a WAN benchmark.
+- Passed 122 unit and focused audio tests and ten-stage offline, embedded HTTP and split HTTP checks. Public hosting and rights review remain open.
+
 ## 2026-12-24 | Portable save recovery
 
 - Export a readable previous journey without swapping or overwriting a damaged active save. Check legacy keys for concurrent edits before replacing progress.

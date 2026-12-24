@@ -138,13 +138,30 @@ sceneMix.onchange=()=>{
  syncScene()
 }
 const samples={}
+const decoding=new Set()
 const clips=[...new Set(Object.values(cues).map(([id])=>id))]
 function silentEffects(){
  return muted||away||document.hidden||state==='pause'||!mix.effects
 }
 async function decodeClip(id){
- const bytes=atob(get(id).src.split(',')[1])
- samples[id]=await audio.decodeAudioData(Uint8Array.from(bytes,c=>c.charCodeAt(0)).buffer)
+ const src=get(id).src
+ let buffer
+ if(src.startsWith('data:')){
+  buffer=Uint8Array.from(atob(src.split(',')[1]),c=>c.charCodeAt(0)).buffer
+ }else{
+  const response=await fetch(src,{mode:'same-origin'})
+  if(!response.ok)throw Error('Missing audio: '+id)
+  buffer=await response.arrayBuffer()
+ }
+ samples[id]=await audio.decodeAudioData(buffer)
+}
+function warmEffects(){
+ if(!audio||silentEffects())return
+ for(const id of clips){
+  if(samples[id]||decoding.has(id))continue
+  decoding.add(id)
+  decodeClip(id).catch(()=>{}).finally(()=>decoding.delete(id))
+ }
 }
 function startAudio(){
  audioStarted=true
@@ -156,8 +173,8 @@ function startAudio(){
   }
   effects=effectBus(audio)
   effects.level(silentEffects()?0:mix.effects/100)
-  for(const id of clips)decodeClip(id).catch(()=>{})
  }
+ warmEffects()
  audio?.resume().then(syncScene).catch(()=>{})
 }
 function syncAudio(){
@@ -181,6 +198,7 @@ function syncAudio(){
   }else fade(0,false,()=>clip.pause())
  }
  effects?.level(stopped?0:mix.effects/100)
+ warmEffects()
  for(const id of clips){
   const clip=get(id)
   clip.volume=silent?0:mix.effects/100*(clip.paused?1:cues[id]?.[1]??1)

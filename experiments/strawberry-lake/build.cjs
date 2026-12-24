@@ -9,7 +9,11 @@ require('./locales/validate.cjs')(english)
 const catalog = JSON.stringify(english).replaceAll('<', '\\u003c').replace(/(ASSET|AUDIO):/g, '$1\\u003a')
 const {messages,renderLabels}=require('./locales/messages.js')
 const template=renderLabels(read('stage.html'),english)
-const html = embed(template.replace('/* GAME */', () =>
-  "'use strict'\nconst English="+catalog+";\nconst msg=("+messages.toString()+")(English);\n"+scripts.map(read).join('\n')))
-if(/(?:AUDIO|ASSET):[\w-]+\./.test(html))throw Error('Unresolved media reference in offline build')
-fs.writeFileSync(process.argv[2] || 'Sugar-Journey.html', html)
+function build(emit){
+ const html = embed(template.replace('/* GAME */', () =>
+  "'use strict'\nconst English="+catalog+";\nconst msg=("+messages.toString()+")(English);\n"+scripts.map(read).join('\n')),undefined,'game',emit)
+ if(/(?:AUDIO|ASSET):[\w-]+\./.test(html))throw Error('Unresolved media reference in build')
+ return html
+}
+if(require.main===module)fs.writeFileSync(process.argv[2] || 'Sugar-Journey.html', build())
+module.exports={build}

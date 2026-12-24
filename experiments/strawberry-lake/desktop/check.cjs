@@ -13,3 +13,12 @@ function run(file,...args){
 }
 run('package.cjs')
 run('verify.cjs','--play','--web')
+const fs=require('node:fs')
+const temp=fs.mkdtempSync(path.join(os.tmpdir(),'sugar-web-'))
+try{
+ const site=path.join(temp,'preview')
+ require('./export-web.cjs').exportWeb(site)
+ execFileSync(process.execPath,[path.join(__dirname,'playtest.cjs'),site,'--split'],{stdio:'inherit',timeout:120000})
+}finally{
+ fs.rmSync(temp,{recursive:true,force:true})
+}

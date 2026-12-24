@@ -38,8 +38,8 @@ jobs:
         if: runner.os == 'macOS'
         run: '"${{ runner.temp }}/sugar-qa/node_modules/.bin/playwright" install chromium --only-shell'
       - name: Verify archive and local server
-        run: node --test tests/unit/archive.test.cjs tests/unit/web-preview.test.cjs
-      - name: Package and play both campaigns
+        run: node --test tests/unit/archive.test.cjs tests/unit/web-preview.test.cjs tests/unit/static.test.cjs tests/unit/export-web.test.cjs
+      - name: Play offline, single-file HTTP and split HTTP builds
         env:
           NODE_PATH: ${{ runner.temp }}/sugar-qa/node_modules
         run: node desktop/check.cjs

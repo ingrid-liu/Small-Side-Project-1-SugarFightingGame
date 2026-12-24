@@ -239,6 +239,24 @@ upgrade from an older compatible preview instead of a reinstall:
 node desktop/playtest.cjs dist/Sugar-Journey-Browser.zip previous/Sugar-Journey-Browser.zip
 ```
 
+### Private static web preview
+
+With Playwright configured as above, choose a new output directory:
+
+```sh
+node desktop/export-web.cjs Sugar-Web
+node desktop/playtest.cjs Sugar-Web --split
+```
+
+The export writes an index and content-addressed assets. It refuses to
+overwrite an existing directory. Keep the folder together and use HTTP;
+for offline sharing use the single-file archive instead. The test starts
+a temporary loopback server, checks that no audio loads before interaction,
+plays the campaign, reopens muted and checks audio after unmuting.
+The reported title transfer includes cache effects on the second visit.
+These measurements are local, not public network timings. Do not publish
+the preview before media clearance and owner approval.
+
 Record the OS and browser for each run. A passing Chromium run on macOS
 does not establish Windows Edge compatibility. Also test extraction in
 Explorer and keyboard focus, speaker output and scaling on Windows.
