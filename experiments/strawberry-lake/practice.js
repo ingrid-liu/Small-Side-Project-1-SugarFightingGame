@@ -72,3 +72,43 @@ const Practice=(()=>{
  }
  return {start,step,lanes,hud}
 })()
+
+const Rehearsal=(()=>{
+ // Hold the actual loss, including its spent gear and final frame, outside the drill.
+ let loss
+ function start(){
+  if(!s.boss||!(state==='lost'||s.rehearsal&&state==='won'))return
+  if(!s.rehearsal)loss=s
+  startAudio()
+  reset(loss.ids)
+  s.rehearsal=true
+  s.picked=true
+  s.sweets=[]
+  s.t=bossArrival[stage]
+  status('play')
+  advance(0)
+ }
+ function exit(){
+  if(!s.rehearsal||!loss)return
+  s=loss
+  loss=null
+  refreshKit()
+  status('lost',true)
+ }
+ function hud(){
+  box(15,57,174,26)
+  label('BOSS PRACTICE',102,71,15,gold)
+  if(state==='play')return
+  box(0,0,800,450,'#24132788')
+  box(180,115,440,220)
+  const title=state==='pause'?'Paused':state==='won'?'Practice clear!':s.life>0?"Time's up!":'Try again'
+  label(title,400,156,30,gold)
+  label(campaign.stages[stage].boss,400,201,22)
+  label((s.boss.maxHp-s.boss.hp)+' / '+s.boss.maxHp+' damage',400,234,19,pink)
+  label('Fight time  '+(s.t-bossArrival[stage]).toFixed(1)+'s',400,267,17)
+  const delta=loss.boss.hp-s.boss.hp
+  const comparison=delta===0?'Same damage':(delta>0?'+':'')+delta+' damage'
+  label(state==='pause'?'Practice only':comparison+' vs stage attempt',400,307,16,gold)
+ }
+ return {start,exit,hud}
+})()

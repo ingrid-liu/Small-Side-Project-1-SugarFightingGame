@@ -30,6 +30,13 @@ Regular shots have a 320 ms cooldown. Protein Shake increases the rate by
 30%. Juicer lets each normal shot strike two different targets,
 including shots from Double Greens and Veggie Storm.
 Escape pauses or resumes. Start in the kitchen; skip the dissolve with Enter.
+
+After a loss against a boss, Boss practice starts directly at its arrival
+with the failed run's gear, fresh health and defenses, and no draft. The
+clock gives the same boss window as the stage. Practice results compare
+damage against the failed attempt and never award scores, stars or unlocks.
+Exit practice restores the loss screen. Retry starts the full stage with
+its original checkpoint.
 After 40 seconds, track Shortcake and avoid the marked lanes. Defeat it
 before the minute ends. Shortcake has 18 HP. A regular volley can deal
 up to two damage to the boss; a direct charged shot deals three.

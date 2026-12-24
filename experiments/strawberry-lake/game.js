@@ -163,8 +163,8 @@ function saveProgress(){
  get('saveWarning').hidden=saved
  return saved
 }
-function reset(){
- s={ids:[...checkpoint],used:[],xp:0,picked:false,parry:false,rush:0,world:0,ice:0,spawned:0,
+function reset(kit=checkpoint){
+ s={ids:[...kit],used:[],xp:0,picked:false,parry:false,rush:0,world:0,ice:0,spawned:0,
     x:458,t:0,life:3,damage:0,score:0,power:0,streak:0,lastKill:0,best:0,dist:0,face:1,moving:false,
     shot:0,queued:false,flash:0,safe:0,wave:0,next:1.45,rain:6,shots:[],fx:[],links:[],sweets:[],applied:new Set()}
  refreshKit()
@@ -178,7 +178,7 @@ function spawn(x,y,kind){
  s.sweets.push(candy)
 }
 const {room,clearedStages,outfit,selectedClothes}=initBackpack(initial.outfit)
-function status(next){
+function status(next,restoring=false){
  if(next==='enter'){
   dissolveFrom=sceneTime
   fromTitle=state==='ready'
@@ -187,22 +187,24 @@ function status(next){
  const resuming=state==='pause'||state==='draft'
  state=next;held.clear()
  const title=s.practice?'Chain practice':state==='ready'?'Sugar Journey':state==='map'?'Journey map':levels[stage]
- canvas.setAttribute('aria-label',state==='recap'?recapSummary():title)
+ canvas.setAttribute('aria-label',s.rehearsal?'Boss practice: '+title:state==='recap'?recapSummary():title)
  if(!['pause','draft'].includes(state)&&!(state==='play'&&resuming))get('encounter').textContent=state==='intro'?
   title+'. '+objective(stage)+'. '+forecast(stage)+'.':''
  effects?.clear()
  for(const id of clips)get(id).pause()
  syncAudio()
  if(next==='won'||next==='draft')soundEffect('coin')
- if(next==='lost')soundEffect('loss')
+ if(next==='lost'&&!restoring)soundEffect('loss')
  triggers.clear();s.queued=false
- const finale=state==='won'&&stage===finalStage
+ const finale=!s.rehearsal&&state==='won'&&stage===finalStage
  get('back').hidden=!finale&&!['intro','map','recap'].includes(state)
  get('back').textContent=finale?'Journey':state==='intro'?'Back to map':'Title'
- get('leave').hidden=state!=='pause'||!!s.practice
+ get('leave').hidden=state!=='pause'||!!s.practice||!!s.rehearsal
+ get('rehearse').hidden=state!=='lost'||!s.boss||!!s.rehearsal
+ get('endRehearsal').hidden=!s.rehearsal
  get('practice').hidden=state!=='ready'&&!s.practice
  get('practice').textContent=s.practice?'Exit practice':'Practice'
- get('room').hidden=!!s.practice||['play','enter','draft','intro','map'].includes(state)
+ get('room').hidden=!!s.rehearsal||!!s.practice||['play','enter','draft','intro','map'].includes(state)
  get('map').hidden=get('room').hidden||state==='pause'||state==='recap'
  get('guide').hidden=get('room').hidden
  get('mix').hidden=get('room').hidden
@@ -211,9 +213,12 @@ function status(next){
  canvas.style.imageRendering=['ready','intro','won','recap'].includes(state)?'auto':'pixelated'
  get('room').disabled=false
  get('room').textContent='Backpack'
- if(!s.practice&&(next==='won'||next==='lost')){
-  // Pause becomes Next, Retry or Replay. Do not inherit its combat focus.
+ const result=next==='won'||next==='lost'
+ if(result){
   get('start').blur()
+  get('endRehearsal').blur()
+ }
+ if(result&&!s.practice&&!s.rehearsal&&!restoring){
   const first=next==='won'&&stage>clearedStages()
   if(next==='won'){
    const before=Mastery.marks(!first,mastery[stage-1])
@@ -245,11 +250,12 @@ function status(next){
   saveProgress()
  }
  get('other').hidden=!unlocked||get('room').hidden||state==='pause'
- get('albumButton').hidden=!unlocked||!['won','ready','lost','recap'].includes(state)
+ get('albumButton').hidden=!!s.rehearsal||!unlocked||!['won','ready','lost','recap'].includes(state)
  const menu=get('other')
  menu.replaceChildren(new Option('Stages',''))
  for(let i=1;i<=highest;i++)menu.add(new Option(i+'  '+levels[i],String(i)))
  get('start').textContent=({practiced:'Again',ready:completed?'Home Again':unlocked?'Continue':levels[1],recap:'View map',map:'Enter',intro:'Play',enter:'Skip',play:'Pause',draft:'Pause',pause:'Resume',won:stage<finalStage?'Next':'Replay',lost:'Retry'})[state]
+ if(s.rehearsal&&result)get('start').textContent='Practice again'
 }
 function travel(from,to){
  stop=max(1,min(highest,to))
@@ -278,6 +284,7 @@ function toggle(destination=0){
  if(!plate)return
  startAudio()
  if(state==='practiced')return Practice.start()
+ if(s.rehearsal&&(state==='lost'||state==='won'))return Rehearsal.start()
  if(!destination&&state==='ready'&&completed){
   stage=finalStage
   return status('recap')
@@ -533,7 +540,7 @@ function draw(){
  if(state==='ready')return titleFrame(sceneTime)
  if(state==='recap')return recapFrame()
  if(state==='intro')return storyFrame(sceneTime,reduced())
- if(state==='won')return victoryFrame()
+ if(state==='won'&&!s.rehearsal)return victoryFrame()
  if(state==='map'){
   Route.draw(g,route,highest,poses,mastery,clearedStages())
   mapRecords()
@@ -658,6 +665,7 @@ function draw(){
   const remaining=max(0,Math.ceil(60-s.t))
   box(15,402,72,34);label(remaining===60?'1:00':'0:'+String(remaining).padStart(2,'0'),51,420,18)
  }
+ if(s.rehearsal)return Rehearsal.hud()
  if(['pause','lost'].includes(state)){
   box(0,0,800,450,'#24132788');box(160,115,480,220)
   label(state==='pause'?'Paused':s.life>0?"Time's up!":'Game Over',400,157,34,gold)
@@ -687,7 +695,10 @@ function loop(now){
  requestAnimationFrame(loop)
 }
 get('start').onclick=()=>toggle()
+get('rehearse').onclick=Rehearsal.start
+get('endRehearsal').onclick=Rehearsal.exit
 function back(){
+ if(s.rehearsal)return
  if(state==='won'&&stage===finalStage)return status('recap')
  if(state==='intro')return travel(stage,stage)
  if(state==='map'||state==='recap'){
@@ -722,11 +733,11 @@ window.onkeydown=e=>{
  if(document.querySelector('dialog[open]')||e.target===get('other'))return
  if(e.altKey||e.metaKey||e.ctrlKey||e.isComposing)return
  const button=e.target instanceof HTMLButtonElement
- if((state==='won'||state==='lost')&&e.code==='Space'&&(!button||e.target===get('start'))){
+ if((state==='won'||state==='lost')&&e.code==='Space'&&(!button||e.target===get('start')||s.rehearsal)){
   e.preventDefault()
   return
  }
- if(state==='won'&&stage===finalStage&&e.code==='Enter'&&!button)return
+ if(state==='won'&&stage===finalStage&&!s.rehearsal&&e.code==='Enter'&&!button)return
  // A mouse click can leave focus on Pause or Mute. Space must still fire.
  const activate=e.code==='Enter'||(e.code==='Space'&&state!=='play')
  if(activate&&button){
@@ -736,6 +747,7 @@ window.onkeydown=e=>{
  }
  if(!keys[e.code]&&!['Enter','Escape','Space','KeyX'].includes(e.code))return
  e.preventDefault();if(e.repeat)return
+ if(e.code==='Escape'&&s.rehearsal&&['won','lost'].includes(state))return Rehearsal.exit()
  if(e.code==='Escape'&&(['intro','map','recap'].includes(state)||state==='won'&&stage===finalStage))return back()
  if(state==='map'&&keys[e.code]){
   const target=stop+(keys[e.code]==='right'?1:-1)

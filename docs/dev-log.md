@@ -15,6 +15,10 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | Boss practice after a loss
+
+Rehearse the five boss encounters with the failed kit and the original time window. Compare damage, repeat or restore the loss. Practice cannot advance the campaign. Verified 76 unit tests and 89 browser tests, plus a separate shield, heart and retry regression. Browser archive and Mac signature checks passed.
+
 ## 2026-12-23 | Home Again
 
 Journey opens a read-only recap from the final victory. Completed profiles can return from the title and backpack without restarting stage ten. View map targets the first missing star. The ending resolves the red thread. Verified 76 unit cases, 87 browser cases at concurrency five, and offline campaign reinstall with gear restored. One startup retry timed out at default concurrency and passed both in isolation and in the limited suite.
