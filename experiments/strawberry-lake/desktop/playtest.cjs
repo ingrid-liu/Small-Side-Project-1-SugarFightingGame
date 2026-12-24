@@ -7,9 +7,9 @@ const {chromium}=require('playwright')
 const {extract}=require('./browser-archive.cjs')
 const replay=require('../tests/browser/replay.cjs')
 
-async function session(profile,html,check){
+async function session(profile,html,web,check){
  const context=await chromium.launchPersistentContext(profile,{
-  offline:true,reducedMotion:'reduce',viewport:{width:1280,height:720},
+  offline:!web,reducedMotion:'reduce',viewport:{width:1280,height:720},
   ...(process.platform==='win32'?{channel:'msedge'}:{args:['--single-process','--disable-gpu']})
  })
  const errors=[]
@@ -17,10 +17,16 @@ async function session(profile,html,check){
   const p=context.pages()[0]||await context.newPage()
   p.on('pageerror',error=>errors.push(error.message))
   p.on('request',request=>{
-   if(/^https?:/.test(request.url()))errors.push(request.url())
+   if(/^https?:/.test(request.url())&&request.url()!==web?.url)errors.push(request.url())
   })
-  await p.goto(pathToFileURL(html).href)
+  const started=Date.now()
+  const response=await p.goto(web?.url??pathToFileURL(html).href)
+  if(web){
+   assert.equal(response.status(),200)
+   assert.equal(response.headers()['content-encoding'],'gzip')
+  }
   await p.waitForSelector('#room:enabled',{timeout:10000})
+  console.log(web?'HTTP':'File',context.browser().version(),'ready in',Date.now()-started,'ms')
   assert.ok(await p.evaluate(()=>new Set(g.getImageData(0,0,800,450).data).size>100))
   await check(p)
   assert.deepEqual(errors,[])
@@ -34,11 +40,14 @@ async function main(){
  const profile=path.join(root,'Test Profile')
  const install=path.join(root,'Games & Treats')
  const zip=path.resolve(process.argv[2])
- const previous=process.argv[3]?path.resolve(process.argv[3]):zip
+ const old=process.argv.slice(3).find(arg=>arg!=='--web')
+ const previous=old?path.resolve(old):zip
+ let web
  try{
   const html=path.join(extract(previous,install),'Sugar-Journey.html')
   let saved
-  await session(profile,html,async p=>{
+  if(process.argv.includes('--web'))web=await require('./web-preview.cjs').serveGame(html)
+  await session(profile,html,web,async p=>{
    assert.deepEqual(await p.evaluate(()=>[highest,completed]),[1,false])
    await p.click('#mix')
    await p.check('#quiet')
@@ -68,7 +77,7 @@ async function main(){
   })
   // Re-extract over the same path, as a player replacing an installed build would.
   extract(zip,install)
-  await session(profile,html,async p=>{
+  await session(profile,html,web,async p=>{
    assert.deepEqual(await p.evaluate(()=>snapshot()),saved)
    assert.deepEqual(await p.evaluate(()=>[mix.music,muted,quiet.checked]),[17,true,true])
    await p.click('#start')
@@ -85,8 +94,9 @@ async function main(){
    assert.equal(await p.evaluate(()=>state),'pause')
   })
   console.log(process.platform,process.arch,previous===zip?'reinstall':'upgrade',
-   'offline archive: campaign, restart, in-place replacement and recap passed.')
+   web?'loopback web':'offline archive','campaign, restart, replacement and recap passed.')
  }finally{
+  web?.close()
   fs.rmSync(root,{recursive:true,force:true,maxRetries:4,retryDelay:250})
  }
 }

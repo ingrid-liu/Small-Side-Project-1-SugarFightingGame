@@ -15,6 +15,9 @@ Escape pauses combat. Use Settings to adjust sound and reduce flashes.
 
 Each stage lasts at most one minute. Survive or defeat the named boss
 before time runs out. Retry keeps the loadout you entered with.
+Boss practice repeats just the encounter without changing your save.
+After the final victory, choose Journey to review your stars. Home Again
+opens that recap when you return.
 Choose Map to revisit a stage or Backpack to change outfits. Earn stars
 for clearing a stage, clearing with a three-target chain, and clearing
 without losing a heart. Separate victories count toward the same stars.

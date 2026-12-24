@@ -15,6 +15,10 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | Verify desktop web delivery
+
+On macOS 26.4.1 arm64 with Chromium 151.0.7922.34 the extracted browser ZIP passed all ten stages, persistent settings, restart, replacement, recap and gear restoration over both gzip loopback HTTP (684/749 ms to ready) and offline file URLs (304/308 ms). All 84 unit checks passed, including archive replacement on a non-ASCII path. Updated both player guides. Mac verification passed signature and content, but --launch terminated with SIGABRT before the WebKit result. Windows Edge, native launch and public hosting remain unverified.
+
 ## 2026-12-23 | Mochi walks the road
 
 After the lake clear, Mochi follows Taro along the sampled map road in either direction. A gold marker shows the destination during travel. The map uses the combat sprite at native resolution without touching combat state. Verified all 100 stop pairs, skip, reduced motion, map interaction and campaign navigation; 97 targeted checks passed.

@@ -177,10 +177,26 @@ On macOS use BSD tar and Playwright Chromium. Run from this directory:
 ```sh
 node desktop/package.cjs dist --browser-only
 node desktop/verify.cjs dist --browser-only --play
+node desktop/verify.cjs dist --browser-only --web
 ```
 
-The optional playtest starts offline with a disposable browser profile.
-It checks keyboard movement and audio, replays all ten stages with fixed
+Windows PowerShell, from this directory with Node, Edge and tar.exe:
+
+```powershell
+$deps = Join-Path $env:TEMP 'sugar-journey-qa'
+npm.cmd install --prefix $deps playwright@1.62.1
+$env:NODE_PATH = Join-Path $deps 'node_modules'
+node --test tests/unit/archive.test.cjs tests/unit/web-preview.test.cjs
+node desktop/package.cjs dist --browser-only
+node desktop/verify.cjs dist --browser-only --play --web
+```
+
+Both playtests use disposable browser profiles. Use `--play` for offline
+file access and `--web` for a temporary loopback HTTP origin serving the
+extracted game under a subdirectory with gzip and a restrictive media
+policy. The latter does not publish a site or verify a production host.
+The server closes automatically after verification.
+Each checks keyboard movement and audio, replays all ten stages with fixed
 draft rolls, selects two cosmetics, exits the browser, replaces the files
 at the same path and reopens the same profile. It verifies the full save,
 settings, recap and final-stage gear. Run it only on trusted project builds. To test an

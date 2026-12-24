@@ -28,6 +28,9 @@ try{
  const html=fs.readFileSync(expected)
  assert.ok(fs.readFileSync(path.join(folder,game)).equals(html))
  console.log('Browser archive matches current game sources.')
+ if(process.argv.includes('--web')){
+  run(process.execPath,[path.join(__dirname,'playtest.cjs'),path.join(output,browser.name),'--web'],{stdio:'inherit',timeout:120000})
+ }
  if(process.argv.includes('--play')){
   run(process.execPath,[path.join(__dirname,'playtest.cjs'),path.join(output,browser.name)],{stdio:'inherit',timeout:120000})
  }

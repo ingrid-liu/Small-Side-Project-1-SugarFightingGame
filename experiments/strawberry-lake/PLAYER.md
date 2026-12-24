@@ -14,6 +14,9 @@ place and play in one tab so you can find your progress again.
 - **Berry Parry** (stage 7) turns the meter pink after a graze. Your next
   X shot scores double or deals 6 damage directly to a boss. Miss and the
   bonus is spent. **Vine Link** (stage 8) extends each jump by 40%.
+- **Mint Patch** (stage 9) heals one missing heart on a chain of three
+  or more, once per stage. **Star Stitch** (stage 10) adds two damage to
+  direct Chain hits on the boss, including Berry Parry.
 - **Esc** pauses or resumes combat. Switching windows pauses the fight.
   From pause, **Leave stage** returns to the map after confirmation.
   Leaving discards the unfinished attempt, not the stage-entry gear.
@@ -52,6 +55,16 @@ On boss stages, defeat the boss **before** the minute runs out.
 forward. Clearing a stage again replaces the next stage's starting gear.
 Starting at the lake always gives you a fresh kit.
 
+If you lose after reaching a boss, choose **Boss practice** to jump
+straight to the fight. You keep that attempt's cards and start with full
+health and fresh defenses. Practice doesn't change scores or progress.
+**Exit practice** returns to the original result.
+
+After defeating the Sugar King, choose **Journey** to see all ten sets
+of stars. **Replay** repeats the final fight from the start of the stage.
+On later visits, **Home Again** opens the recap. **View map** highlights
+the first stage still missing a star, or the final stage if you have all 30.
+
 ## Mastery
 
 Check **Map** for three stars per stage: clear it, clear it with a chain
@@ -71,6 +84,8 @@ after defeating the Sugar King.
 
 In **Settings**, adjust music and effects separately or turn on **Reduce
 flashes**. Use the sound button during play to mute everything.
+**Scene music mix** changes the tone of the original track between menus,
+stories, battles and bosses. Leave it off for the original recording.
 **Auto-play after story** starts the fight after five seconds. Your
 system's reduced-motion setting overrides auto-play, skips the transition
 and stills decorative scenery.
