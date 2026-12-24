@@ -15,6 +15,17 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | Protect important sounds during volleys
+
+Rank playback requests within the existing four-voice limit. Charge, launch,
+boss arrival and results can displace ordinary gunfire. Separate warning,
+damage and arrival with different playback rates and adapt the gain envelopes
+to real playback time. The source remains the original defeat recording.
+Sound Lab now exposes all 15 cues. Verified 111 unit and focused browser
+checks plus the offline Sound Lab test. A storybook motion-change timeout
+during the broader run passed both isolated and focused reruns. Subjective
+listening and audio rights review remain open.
+
 ## 2026-12-23 | Measure combat rendering and skip frozen paints
 
 Added an opt-in Chromium frame diagnostic and browser regressions for map labels,

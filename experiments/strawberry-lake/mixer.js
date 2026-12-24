@@ -22,6 +22,16 @@ const cues={
  loss:['loss',.85,0,.87]
 }
 
+// Ordinary hits never interrupt other sounds. Higher tiers can claim a
+// lower tier's slot, oldest first, without increasing the four-voice cap.
+const cueTier={
+ shot:0,hit:1,charm:1,graze:1,
+ chain:2,zap:2,press:2,transition:2,
+ charge:3,launch:3,arrival:3,
+ warning:4,damage:4,coin:5,loss:5
+}
+const cueRate={warning:1.35,damage:.78,arrival:.9}
+
 // Own the live effect voices so pauses and mute also silence tails in flight.
 function effectBus(context,bank=cues){
  const output=context.createGain()
@@ -44,14 +54,14 @@ function effectBus(context,bank=cues){
   const now=context.currentTime
   if(!output.gain.value||now-(last.get(key)??-1)<.065)return false
   if(active.size>=4){
-   if(!['warning','damage','chain','zap','press'].includes(key))return false
-   // Prefer dropping an ordinary shot over a damage or charge cue.
+   let lowest=cueTier[key]??0
+   if(lowest<2)return false
    let victim
    for(const [voice,kind] of active){
-    if(kind==='warning'||kind==='damage')continue
-    if(key!=='warning'&&key!=='damage'&&kind!=='shot'&&kind!=='hit')continue
-    victim??=voice
-    if(kind==='shot'){victim=voice;break}
+    if(cueTier[kind]<lowest){
+     lowest=cueTier[kind]
+     victim=voice
+    }
    }
    if(!victim)return false
    active.delete(victim)
@@ -74,10 +84,14 @@ function effectBus(context,bank=cues){
   const voice=context.createBufferSource(),volume=context.createGain()
   const now=context.currentTime
   voice.buffer=buffer
+  const rate=cueRate[key]??1
+  if(rate!==1)voice.playbackRate.value=rate
+  // start() uses source seconds, while the envelope uses wall time.
+  const length=duration/rate
   volume.gain.setValueAtTime(0,now)
-  volume.gain.linearRampToValueAtTime(gain,now+duration*.05)
-  volume.gain.linearRampToValueAtTime(gain,now+duration*.75)
-  volume.gain.linearRampToValueAtTime(0,now+duration)
+  volume.gain.linearRampToValueAtTime(gain,now+length*.05)
+  volume.gain.linearRampToValueAtTime(gain,now+length*.75)
+  volume.gain.linearRampToValueAtTime(0,now+length)
   connect(voice,volume,key)
   voice.start(now,offset,duration)
  }

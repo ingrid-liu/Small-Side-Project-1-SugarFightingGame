@@ -34,7 +34,7 @@ test('sample windows stay in the existing recordings and close the volume envelo
   createGain:()=>({connect(){},gain:{
    setValueAtTime:(...args)=>calls.push(args),linearRampToValueAtTime:(...args)=>calls.push(args)
   }}),
-  createBufferSource:()=>({connect:node=>node,start(...args){calls.push([this.buffer,...args]);this.onended()}})
+  createBufferSource:()=>({playbackRate:{value:1},connect:node=>node,start(...args){calls.push([this.buffer,...args]);this.onended()}})
  }
  const bus=effectBus(context)
  bus.level(.65)
@@ -44,7 +44,8 @@ test('sample windows stay in the existing recordings and close the volume envelo
   assert.ok(offset+duration<=samples[id].duration)
   assert.deepEqual(calls[0],[0,4])
   assert.equal(calls[1][0],gain)
-  assert.deepEqual(calls[3],[0,4+duration])
+  const rate={warning:1.35,damage:.78,arrival:.9}[key]??1
+  assert.deepEqual(calls[3],[0,4+duration/rate])
   assert.deepEqual(calls[4],[samples[id],4,offset,duration])
  }
 })
@@ -80,7 +81,7 @@ test('warning displaces a shot only when playable and never exceeds four voices'
  const context={currentTime:1,createGain:()=>({connect(){},gain:{
   setValueAtTime(){},linearRampToValueAtTime(){}
  }}),createBufferSource:()=>({
-  connect:node=>node,start(){events.push('start')},stop(){events.push('stop')},disconnect(){}
+  playbackRate:{value:1},connect:node=>node,start(){events.push('start')},stop(){events.push('stop')},disconnect(){}
  })}
  const bus=effectBus(context)
  bus.level(1)
@@ -95,9 +96,21 @@ test('warning displaces a shot only when playable and never exceeds four voices'
  voices[1].onended()
  bus.play('warning',{duration:.87})
  assert.deepEqual(events,['shot','start'])
- assert.equal(bus.allow('charge'),false)
+ assert.equal(bus.allow('hit'),false)
  bus.level(0)
  assert.deepEqual(events,['shot','start','damage','chain','hit','stop'])
+})
+
+test('charge, launch and results survive sustained fire without silencing warnings',()=>{
+ for(const cue of ['charge','launch','coin','loss','arrival']){
+  const stopped=[]
+  const bus=effectBus({currentTime:1,createGain:()=>({gain:{value:1},connect(){}})})
+  for(const key of ['warning','chain','hit','damage']){
+   bus.connect({connect:()=>({connect(){}}),disconnect(){},stop(){stopped.push(key)}},{},key)
+  }
+  assert.ok(bus.allow(cue))
+  assert.deepEqual(stopped,['hit'])
+ }
 })
 
 test('mute cancels a pending transition without restoring the old volume',t=>{

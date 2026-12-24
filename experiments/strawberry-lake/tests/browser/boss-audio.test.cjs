@@ -53,7 +53,7 @@ test('boss warning uses a trimmed recording and leaves lane markers visible when
    const source=create()
    const start=source.start.bind(source)
    source.start=(when,offset,duration)=>{
-    if(source.buffer===samples.loss)events.push([offset,duration])
+    if(source.buffer===samples.loss)events.push([offset,duration,+source.playbackRate.value.toFixed(2)])
     start(when,offset,duration)
    }
    return source
@@ -74,5 +74,5 @@ test('boss warning uses a trimmed recording and leaves lane markers visible when
   const off=warn()
   return [events,on,off]
  })
- assert.deepEqual(result,[[[.18,.28],[.43,.16]],[255,231,119,255],[255,231,119,255]])
+ assert.deepEqual(result,[[[.18,.28,.9],[.43,.16,1.35]],[255,231,119,255],[255,231,119,255]])
 })

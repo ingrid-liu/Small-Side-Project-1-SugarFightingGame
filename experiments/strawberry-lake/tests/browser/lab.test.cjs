@@ -22,6 +22,7 @@ test('offline mixes preserve playback and switch all three combat samples indepe
  await p.waitForFunction(()=>eq.filters[0].gain.value<.01)
  await p.click('#play')
  assert.ok(await p.evaluate(()=>track.paused))
+ assert.equal(await p.locator('#pads button').count(),await p.evaluate(()=>Object.keys(cues).length))
  for(const pad of await p.locator('#pads button').all())await pad.click()
  const sources=()=>p.evaluate(()=>['shot','hit','chain'].map(key=>bank[key][0]))
  assert.deepEqual(await sources(),['leaf','pop','spark'])
