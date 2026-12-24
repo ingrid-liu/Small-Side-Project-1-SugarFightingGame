@@ -1,0 +1,105 @@
+const test=require('node:test')
+const assert=require('node:assert/strict')
+const Foes=require('../../foes.js')
+const stages=[3,5,7,10]
+
+test('each 30-second encounter has a distinct pattern and escalating pressure',()=>{
+ const patterns=new Set()
+ let lastCount=0,lastHealth=0
+ for(const stage of stages){
+  const b=Foes.create(stage)
+  assert.ok(b.hp>lastHealth)
+  lastHealth=b.hp
+  let targets=[],start,count=0
+  for(let frame=0;frame<1800;frame++){
+   const drops=[]
+   Foes.step(b,1/60,(x,y,kind)=>drops.push({x,y,kind}))
+   if(drops.length){
+    assert.deepEqual(drops,targets)
+    assert.ok(b.time-start>=.9)
+    assert.deepEqual(b.lanes,[])
+    if(!count)patterns.add(JSON.stringify(drops))
+    for(const {x,y,kind} of drops){
+     assert.ok(x>=32&&x<=768&&y>=32&&y<=180)
+     assert.ok([0,1,2].includes(kind))
+    }
+    count+=drops.length
+    targets=[]
+   }else if(targets.length){
+    assert.deepEqual(b.lanes,targets)
+   }else if(b.lanes.length){
+    targets=b.lanes.map(drop=>({...drop}))
+    start=b.time
+   }
+  }
+  assert.ok(count>lastCount)
+  lastCount=count
+ }
+ assert.equal(patterns.size,4)
+ assert.equal(Foes.create(1),null)
+})
+
+test('misses, two-hit fan cap, chain damage, defeat and reset',()=>{
+ for(const stage of stages){
+  const b=Foes.create(stage),hp=b.hp,volley={hits:0}
+  Foes.step(b,1.2,assert.fail)
+  assert.equal(Foes.hit(b,{x:b.x+100,y:b.y,volley}),false)
+  assert.equal(Foes.hit(b,{x:b.x,y:b.y+70,volley}),false)
+  for(let i=0;i<5;i++)assert.equal(Foes.hit(b,{...b,volley}),i<2)
+  assert.ok(Foes.hit(b,{...b,chain:true}))
+  assert.equal(b.hp,hp-5)
+  for(let i=0;i<hp;i++)Foes.hit(b,{...b,chain:true})
+  assert.equal(b.hp,0)
+  assert.equal(Foes.hit(b,b),false)
+  assert.deepEqual(b.lanes,[])
+  Foes.step(b,30,assert.fail)
+  assert.equal(Foes.create(stage).hp,hp)
+ }
+})
+
+test('half-health King honors pending lanes then increases speed and density',()=>{
+ const b=Foes.create(10)
+ Foes.step(b,1.5,assert.fail)
+ const pending=b.lanes.map(drop=>({...drop})),drops=[]
+ const spawn=(x,y,kind)=>drops.push({x,y,kind})
+ for(let i=0;i<5;i++)Foes.hit(b,{...b,chain:true})
+ assert.equal(b.enraged,false)
+ Foes.hit(b,{...b,chain:true})
+ assert.equal(b.enraged,true)
+ Foes.step(b,.5,spawn)
+ assert.deepEqual(drops,pending)
+ drops.length=0
+ Foes.step(b,1.5,spawn)
+ assert.ok(drops.length>pending.length)
+})
+
+test('animated sprite and warning pixels stay in the playfield, clear of HUD',()=>{
+ function render(b){
+  const pixels=[]
+  let x=0,y=0,scale=1,depth=0
+  Foes.draw({
+   save(){depth++},restore(){depth--},
+   translate(dx,dy){x=dx;y=dy},
+   scale(n){scale=n},
+   fillRect(dx,dy,w,h){
+    const left=x+dx*scale,top=y+dy*scale,right=left+w*scale
+    assert.ok(left>=0&&right<=800&&top>=0&&top+h*scale<=400)
+    if(top<54)assert.ok(left>189&&right<608)
+    if(scale===4)pixels.push([dx,dy,w,h,this.fillStyle])
+   }
+  },b)
+  assert.equal(depth,0)
+  assert.ok(pixels.length>40)
+  return pixels
+ }
+ for(const stage of stages){
+  const b=Foes.create(stage),idle=render(b)
+  Foes.step(b,.25,assert.fail)
+  assert.notDeepEqual(render(b),idle)
+  for(let i=0;i<300;i++){
+   if(i===150)for(let j=0;j<6;j++)Foes.hit(b,{...b,chain:true})
+   Foes.step(b,.1,()=>{})
+   render(b)
+  }
+ }
+})
