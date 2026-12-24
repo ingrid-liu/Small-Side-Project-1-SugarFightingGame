@@ -1,10 +1,18 @@
 'use strict'
-const bosses={1:'Shortcake',3:'Macaron Queen',5:'Truffle',7:'Molten Pudding',10:'Sugar King'}
+const campaign=typeof module!=='undefined'?require('./locales/en.json'):English
+const finalStage=10
+function battleText(key,stage,values={}){
+ const fields={boss:campaign.stages[stage].boss,...values}
+ return campaign.battle[key].replace(/\{(\w+)\}/g,(_,field)=>{
+  if(fields[field]==null)throw Error('Missing '+field+' for '+key)
+  return fields[field]
+ })
+}
 const bossArrival={1:40,3:30,5:30,7:21,10:30}
 function outcome(stage,run){
  if(run.life<=0)return 'lost'
- if(bosses[stage]&&run.boss?.hp===0)return 'won'
- if(run.t>=60)return bosses[stage]?'lost':'won'
+ if(bossArrival[stage]&&run.boss?.hp===0)return 'won'
+ if(run.t>=60)return bossArrival[stage]?'lost':'won'
  return null
 }
 
@@ -52,7 +60,7 @@ function lakeClear(){
  label('Stage Clear!',614,329,27,gold)
  label('Score '+s.score+'   Chain '+s.best,614,359,17)
  label((s.record?'New record!  ':'Best  ')+records[1],614,383,16)
- label('Next: Candy Waltz + Mochi',614,410,17,pink)
+ label('Next: '+levels[2]+' + Mochi',614,410,17,pink)
 }
 
 function victoryFrame(){
@@ -85,7 +93,7 @@ function homecoming(){
  box(479,54,300,147,'#36152ce6')
  resultStars(629,36)
  label(Mastery.total(clearedStages(),mastery)===finalStage*3?'A Perfect Journey':'10 / 10  ALL CLEAR',629,80,22,gold)
- label('Sugar King  '+s.score,629,115,19)
+ label(campaign.stages[stage].boss+'  '+s.score,629,115,19)
  label('Best chain  '+s.best,629,144,18)
  label((s.record?'New record  ':'Best score  ')+records[stage],629,173,17,pink)
  if(s.gift){
@@ -95,12 +103,11 @@ function homecoming(){
 }
 
 function objective(stage){
- return bosses[stage]?'Defeat '+bosses[stage]:'Survive 60 seconds'
+ return battleText(bossArrival[stage]?'defeat':'survive',stage)
 }
 function forecast(stage){
- if(bosses[stage])return 'Boss arrives in '+bossArrival[stage]+'s'
- return {2:'Swaying sweets',4:'Bouncing pairs',6:'Freeze, then speed up',
-  8:'Drifting sweets',9:'Lane changes'}[stage]
+ if(bossArrival[stage])return battleText('arrival',stage,{seconds:bossArrival[stage]})
+ return campaign.stages[stage].wave
 }
 function countdown(stage,time){
  const left=Math.ceil(bossArrival[stage]-time)
@@ -123,13 +130,13 @@ function encounterHud(){
   const left=countdown(stage,s.t)
   if(!left)return
   box(256,14,288,35)
-  label(bosses[stage]+' in '+left+'s',400,32,18,gold)
+  label(battleText('countdown',stage,{seconds:left}),400,32,18,gold)
   return
  }
  box(239,9,322,36)
  const color=b.enraged?'#ff415b':pink
- label(bosses[stage]+(b.enraged?'  RAGE':''),352,22,16,b.enraged?gold:'white')
- label(b.hp+'/'+b.maxHp+' HP',508,22,15,gold)
+ label(b.enraged?battleText('rage',stage):campaign.stages[stage].boss,352,22,16,b.enraged?gold:'white')
+ label(battleText('health',stage,{remaining:b.hp,total:b.maxHp}),508,22,15,gold)
  box(245,33,310,7,'#805669')
  box(245,33,Math.ceil(310*b.hp/b.maxHp),7,color)
 }
@@ -182,4 +189,4 @@ function pixelDissolve(progress,outgoing){
  g.drawImage(mosaic.canvas,0,0,cols,rows,0,0,800,450)
 }
 
-if(typeof module!=='undefined')module.exports={outcome,objective,rainOnGlass,countdown,forecast,bossArrival}
+if(typeof module!=='undefined')module.exports={outcome,objective,rainOnGlass,countdown,forecast,bossArrival,finalStage}

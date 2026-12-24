@@ -1,24 +1,28 @@
 'use strict'
 const Gear = (() => {
  const weights = {Common:60, Silver:25, Gold:12, Purple:3}
- const cards = [
-  {id:'dash', name:'Dinner Dash', rarity:'Common', effect:'+30% speed'},
-  {id:'shield', name:'Fiber Shield', rarity:'Common', effect:'Block 1 hit per stage'},
-  {id:'rush', name:'Espresso Rush', rarity:'Silver', effect:'Chain: 5s speed + fire boost'},
-  {id:'shake', name:'Protein Shake', rarity:'Silver', effect:'+30% fire rate'},
-  {id:'pierce', name:'Juicer', rarity:'Silver', effect:'Hit 2 targets per shot'},
-  {id:'revive', name:'Second Chance', rarity:'Gold', effect:'Survive 1 fatal hit per stage'},
-  {id:'double', name:'Double Greens', rarity:'Gold', effect:'Twin shots'},
-  {id:'storm', name:'Veggie Storm', rarity:'Purple', effect:'Five-way shots'},
-  {id:'freeze', name:'Deep Freeze', rarity:'Purple', effect:'Freeze foes 2s every 10s'},
-  {id:'mochi', name:'Puppy Patrol', rarity:'Purple', effect:'Mochi assists your shots'},
-  {id:'magnet', name:'Candy Magnet', rarity:'Common', effect:'+30 graze width'},
-  {id:'battery', name:'Leaf Battery', rarity:'Silver', effect:'Full charge now and at stage start'},
-  {id:'heart', name:'Berry Heart', rarity:'Gold', effect:'+1 heart now and at stage start'},
-  {id:'pulse', name:'Leaf Pulse', rarity:'Silver', effect:'+1 chain target'},
-  {id:'parry', name:'Berry Parry', rarity:'Gold', effect:'Graze: next X scores 2x or hits boss for 6'},
-  {id:'vine', name:'Vine Link', rarity:'Silver', effect:'+40% chain reach'}
- ]
+ const catalog=typeof module!=='undefined'?require('./locales/en.json'):English
+ const cards=[
+  {id:'dash',rarity:'Common'},
+  {id:'shield',rarity:'Common'},
+  {id:'rush',rarity:'Silver'},
+  {id:'shake',rarity:'Silver'},
+  {id:'pierce',rarity:'Silver'},
+  {id:'revive',rarity:'Gold'},
+  {id:'double',rarity:'Gold'},
+  {id:'storm',rarity:'Purple'},
+  {id:'freeze',rarity:'Purple'},
+  {id:'mochi',rarity:'Purple'},
+  {id:'magnet',rarity:'Common'},
+  {id:'battery',rarity:'Silver'},
+  {id:'heart',rarity:'Gold'},
+  {id:'pulse',rarity:'Silver'},
+  {id:'parry',rarity:'Gold'},
+  {id:'vine',rarity:'Silver'}
+ ].map(card=>{
+  const {name,effect,note}=catalog.gear?.[card.id]||{}
+  return {...card,name,effect,note}
+ })
 
  const unlocks = {dash:1, shield:1, rush:1, shake:1, mochi:1, pierce:2, magnet:2,
   revive:3, battery:3, double:4, heart:4, freeze:5, pulse:5, storm:6, parry:7, vine:8}

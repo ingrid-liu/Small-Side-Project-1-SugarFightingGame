@@ -16,10 +16,7 @@ try{autoStory.checked=localStorage.getItem('taro.autoStory')==='yes'}catch{}
 autoStory.onchange=()=>{
  try{localStorage.setItem('taro.autoStory',autoStory.checked?'yes':'no')}catch{}
 }
-const levels=['','Strawberry Lake','Candy Waltz','Macaron Tower','Gummy Forest',
- 'Chocolate River','Ice Cream Mountain','Caramel Volcano','Cotton Candy Sky',
- 'Chocolate Factory','The Sugar King']
-const finalStage=levels.length-1
+const levels=['',...Array.from({length:finalStage},(_,i)=>English.stages[i+1].title)]
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
 const reduced=()=>motion.matches
 const quiet=get('quiet')
@@ -227,7 +224,7 @@ function status(next){
  const menu=get('other')
  menu.replaceChildren(new Option('Stages',''))
  for(let i=1;i<=highest;i++)menu.add(new Option(i+'  '+levels[i],String(i)))
- get('start').textContent=({practiced:'Again',ready:unlocked?'Continue':'Strawberry Lake',map:'Enter',intro:'Play',enter:'Skip',play:'Pause',draft:'Pause',pause:'Resume',won:stage<finalStage?'Next':'Replay',lost:'Retry'})[state]
+ get('start').textContent=({practiced:'Again',ready:unlocked?'Continue':levels[1],map:'Enter',intro:'Play',enter:'Skip',play:'Pause',draft:'Pause',pause:'Resume',won:stage<finalStage?'Next':'Replay',lost:'Retry'})[state]
 }
 function travel(from,to){
  stop=max(1,min(highest,to))
@@ -344,13 +341,13 @@ function advance(dt){
   if(!s.boss){
    s.encounter=stage===1?Shortcake:Foes
    s.boss=s.encounter.create(stage)
-   get('encounter').textContent=bosses[stage]+' arrived. '+s.boss.hp+' HP.'
+   get('encounter').textContent=battleText('arrived',stage,{health:s.boss.hp})
    soundEffect('arrival')
   }
   if(enemyDt)s.encounter.step(s.boss,enemyDt,spawn)
  }else if(!s.practice&&!s.warned&&countdown(stage,s.t)){
   s.warned=true
-  get('encounter').textContent=bosses[stage]+' approaching.'
+  get('encounter').textContent=battleText('approaching',stage)
  }
  if(!s.boss&&s.world>=s.rain){
   spawn(s.x,-33,0)
@@ -377,7 +374,7 @@ function advance(dt){
   if(!m){
    const raging=s.boss?.enraged
    if(s.boss&&s.encounter.hit(s.boss,b)){
-    if(!raging&&s.boss.enraged)get('encounter').textContent=bosses[stage]+' enraged.'
+    if(!raging&&s.boss.enraged)get('encounter').textContent=battleText('enraged',stage)
     b.dead=true
     s.score+=b.parry?600:b.chain?300:100
     soundEffect(b.chain?'chain':'hit')
@@ -459,7 +456,7 @@ function sweet(m){
  if(m.iced)Waves.crystal(g,round(m.x),round(m.y))
 }
 function titleFrame(time){
- const destination=unlocked?String(highest).padStart(2,'0')+'  '+levels[highest]:'01  Strawberry Lake'
+ const destination=String(highest).padStart(2,'0')+'  '+levels[highest]
  Opening.draw(g,kitchen,time,reduced(),destination)
  if(!unlocked){
   box(579,16,203,57,'#36152ce6')
@@ -589,7 +586,7 @@ function draw(){
   label(state==='pause'?'Paused':s.life>0?"Time's up!":'Game Over',400,157,34,gold)
   label('Score '+s.score+'   Best chain '+s.best,400,200,19)
   label((s.record?'New record!  ':'Personal best  ')+records[stage],400,231,18,gold)
-  if(state==='lost'&&s.boss)label(bosses[stage]+': '+s.boss.hp+' HP left',400,268,21,pink)
+  if(state==='lost'&&s.boss)label(battleText('left',stage,{health:s.boss.hp}),400,268,21,pink)
   label(get('start').textContent,400,304,18)
  }
 }

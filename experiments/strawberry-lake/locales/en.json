@@ -1,0 +1,160 @@
+{
+  "stages": {
+    "1": {
+      "title": "Strawberry Lake",
+      "intro": "Taro reaches for a berry. A single red thread slips loose.",
+      "boss": "Shortcake"
+    },
+    "2": {
+      "title": "Candy Waltz",
+      "intro": "Taro follows the thread to a study. The rain taps out a waltz.",
+      "return": "The rain falls quiet. A tower of macarons wobbles on the shelf.",
+      "wave": "Swaying sweets"
+    },
+    "3": {
+      "title": "Macaron Tower",
+      "intro": "Three tiers up, Taro spots a red knot in the queen's crown.",
+      "return": "The knot comes loose. A tiny green bear runs off with the thread!",
+      "boss": "Macaron Queen"
+    },
+    "4": {
+      "title": "Gummy Forest",
+      "intro": "One tug, and Taro unravels a path through the gummy trees.",
+      "return": "The bear dives into a jar. A red loop drifts down a chocolate river.",
+      "wave": "Bouncing pairs"
+    },
+    "5": {
+      "title": "Chocolate River",
+      "intro": "The trail runs dry. Taro fishes a red loop out of the chocolate.",
+      "return": "The loop slips over a spoon. Its handle points to a snowy peak.",
+      "boss": "Truffle"
+    },
+    "6": {
+      "title": "Ice Cream Mountain",
+      "intro": "Taro hooks the loop to a spoon. A sled with reins!",
+      "return": "The spoon skids to a stop. Warm caramel bubbles under Taro's boots.",
+      "wave": "Freeze, then speed up"
+    },
+    "7": {
+      "title": "Caramel Volcano",
+      "intro": "Taro lands in warm caramel. Something underneath pulls back.",
+      "return": "Pop! A puff of pink sugar catches the thread and lifts Taro up.",
+      "boss": "Molten Pudding"
+    },
+    "8": {
+      "title": "Cotton Candy Sky",
+      "intro": "Taro holds tight as the thread lifts her past the Ferris wheel.",
+      "return": "From the Ferris wheel, Taro spots a spool turning in a factory.",
+      "wave": "Drifting sweets"
+    },
+    "9": {
+      "title": "Chocolate Factory",
+      "intro": "Taro smells strawberries. Someone is winding up her thread!",
+      "return": "The spool is empty. The last inch of thread leads to a golden crown.",
+      "wave": "Lane changes"
+    },
+    "10": {
+      "title": "The Sugar King",
+      "intro": "The king grips the other end. Taro plants both boots and pulls.",
+      "boss": "Sugar King"
+    }
+  },
+  "ending": {
+    "title": "Home Again",
+    "line": "One last stitch. Taro is home, and the berry is still cold."
+  },
+  "battle": {
+    "defeat": "Defeat {boss}",
+    "survive": "Survive 60 seconds",
+    "arrival": "Boss arrives in {seconds}s",
+    "countdown": "{boss} in {seconds}s",
+    "rage": "{boss}  RAGE",
+    "health": "{remaining}/{total} HP",
+    "approaching": "{boss} approaching.",
+    "arrived": "{boss} arrived. {health} HP.",
+    "enraged": "{boss} enraged.",
+    "left": "{boss}: {health} HP left"
+  },
+  "gear": {
+    "dash": {
+      "name": "Dinner Dash",
+      "effect": "+30% speed",
+      "note": "Move 30% faster at all times. The bonus stacks with Espresso Rush."
+    },
+    "shield": {
+      "name": "Fiber Shield",
+      "effect": "Block 1 hit per stage",
+      "note": "Block the first hit each stage. Fiber Shield triggers before Second Chance."
+    },
+    "rush": {
+      "name": "Espresso Rush",
+      "effect": "Chain: 5s speed + fire boost",
+      "note": "Hit a second target with a chain for +80% move speed and +50% fire rate for 5s. Further chains refresh the timer."
+    },
+    "shake": {
+      "name": "Protein Shake",
+      "effect": "+30% fire rate",
+      "note": "Fire 30% faster. The bonus applies to the whole volley, even with Veggie Storm."
+    },
+    "pierce": {
+      "name": "Juicer",
+      "effect": "Hit 2 targets per shot",
+      "note": "Each regular projectile can hit two targets. Line up sweets to hit both with one shot."
+    },
+    "revive": {
+      "name": "Second Chance",
+      "effect": "Survive 1 fatal hit per stage",
+      "note": "Survive one fatal hit per stage. You keep your last heart."
+    },
+    "double": {
+      "name": "Double Greens",
+      "effect": "Twin shots",
+      "note": "Split each shot into two. Pair with Veggie Storm for ten shots per volley."
+    },
+    "storm": {
+      "name": "Veggie Storm",
+      "effect": "Five-way shots",
+      "note": "Fire a fan of five shots. Each can pierce a second target with Juicer."
+    },
+    "freeze": {
+      "name": "Deep Freeze",
+      "effect": "Freeze foes 2s every 10s",
+      "note": "Freeze foes for 2s every 10s. Keep moving and firing while they stand still."
+    },
+    "mochi": {
+      "name": "Puppy Patrol",
+      "effect": "Mochi assists your shots",
+      "note": "Mochi fires at nearby sweets up to once every 2s. Pick this in stage 1 for early help; Mochi joins automatically in stage 2."
+    },
+    "magnet": {
+      "name": "Candy Magnet",
+      "effect": "+30 graze width",
+      "note": "Widen your graze zone by 30 pixels. Candies can charge your shot from farther away."
+    },
+    "battery": {
+      "name": "Leaf Battery",
+      "effect": "Full charge now and at stage start",
+      "note": "Fill your chain meter immediately and start each new stage fully charged."
+    },
+    "heart": {
+      "name": "Berry Heart",
+      "effect": "+1 heart now and at stage start",
+      "note": "Gain one heart immediately and start each new stage with one extra heart."
+    },
+    "pulse": {
+      "name": "Leaf Pulse",
+      "effect": "+1 chain target",
+      "note": "Your chain shot can jump to one more target."
+    },
+    "parry": {
+      "name": "Berry Parry",
+      "effect": "Graze: next X scores 2x or hits boss for 6",
+      "note": "Graze to prime your next X shot, even at full charge. Double all points from that shot or deal 6 damage on a direct boss hit. A miss spends it."
+    },
+    "vine": {
+      "name": "Vine Link",
+      "effect": "+40% chain reach",
+      "note": "Each chain jump reaches 40% farther. Pair with Leaf Pulse to link up to five sweets across wider gaps."
+    }
+  }
+}

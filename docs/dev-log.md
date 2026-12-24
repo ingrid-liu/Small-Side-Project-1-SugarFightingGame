@@ -15,6 +15,12 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | English campaign and equipment catalog
+
+- Moved ten stage titles, story captions, ending, boss and wave previews, encounter messages and sixteen card names, effects and notes to locales/en.json. Inline the validated data in the offline build. Menus, settings and additional HUD copy remain to migrate. No language selector yet.
+- Keep stage count, boss gates, camera metadata, rarity and card IDs independent from translated text. Missing copy now fails the build rather than changing win conditions.
+- Passed 67 unit and 71 Chromium tests. Verified both archives and an offline browser upgrade from 31f3356 with matching saves and settings. Mac native launch remains unverified.
+
 ## 2026-12-23 | Keyboard navigation and leaving a stage
 
 - Enter activates focused controls, including Retry on startup failure. Space fires during play even when a previous mouse click left focus on the sound button. Open dialogs own keyboard input.

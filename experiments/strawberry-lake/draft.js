@@ -58,24 +58,6 @@ function cardFace(card,i){
   btn.append(tier,gearIcon(card),name,effect)
   return btn
 }
-const gearNotes={
- parry:'Graze to prime your next X shot, even at full charge. Double all points from that shot or deal 6 damage on a direct boss hit. A miss spends it.',
- vine:'Each chain jump reaches 40% farther. Pair with Leaf Pulse to link up to five sweets across wider gaps.',
- magnet:'Widen your graze zone by 30 pixels. Candies can charge your shot from farther away.',
- battery:'Fill your chain meter immediately and start each new stage fully charged.',
- heart:'Gain one heart immediately and start each new stage with one extra heart.',
- pulse:'Your chain shot can jump to one more target.',
- dash:'Move 30% faster at all times. The bonus stacks with Espresso Rush.',
- shield:'Block the first hit each stage. Fiber Shield triggers before Second Chance.',
- rush:'Hit a second target with a chain for +80% move speed and +50% fire rate for 5s. Further chains refresh the timer.',
- shake:'Fire 30% faster. The bonus applies to the whole volley, even with Veggie Storm.',
- pierce:'Each regular projectile can hit two targets. Line up sweets to hit both with one shot.',
- revive:'Survive one fatal hit per stage. You keep your last heart.',
- double:'Split each shot into two. Pair with Veggie Storm for ten shots per volley.',
- storm:'Fire a fan of five shots. Each can pierce a second target with Juicer.',
- freeze:'Freeze foes for 2s every 10s. Keep moving and firing while they stand still.',
- mochi:'Mochi fires at nearby sweets up to once every 2s. Pick this in stage 1 for early help; Mochi joins automatically in stage 2.'
-}
 function openGuide(){
  if(!s||!['ready','pause','won','lost'].includes(state))return
  const book=get('book'),pages=get('pages')
@@ -103,7 +85,7 @@ function openGuide(){
    for(const item of buttons)item.setAttribute('aria-pressed',String(item===btn))
    const heading=document.createElement('strong')
    heading.textContent=card.name+(label?' / '+label:'')
-   get('gearDetail').replaceChildren(heading,'Unlocks at stage '+Gear.unlockStage(card.id)+'. '+(gearNotes[card.id]||card.effect))
+   get('gearDetail').replaceChildren(heading,'Unlocks at stage '+Gear.unlockStage(card.id)+'. '+card.note)
   }
   return btn
  })

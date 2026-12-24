@@ -1,28 +1,18 @@
 const Scenes = (() => {
-  // Title, tasting note, horizontal and vertical camera travel, window side.
+  const story = typeof module !== 'undefined' ? require('./locales/en.json') : English;
+  // Horizontal and vertical camera travel, window side.
   const stops = [
-    ["Strawberry Lake", "Taro reaches for a berry. A single red thread slips loose.", 1, .3, 1],
-    ["Candy Waltz", "Taro follows the thread to a study. The rain taps out a waltz.", -.9, .5, -1],
-    ["Macaron Tower", "Three tiers up, Taro spots a red knot in the queen's crown.", .35, -1, 1],
-    ["Gummy Forest", "One tug, and Taro unravels a path through the gummy trees.", -.8, -.6, 1],
-    ["Chocolate River", "The trail runs dry. Taro fishes a red loop out of the chocolate.", .95, .7, -1],
-    ["Ice Cream Mountain", "Taro hooks the loop to a spoon. A sled with reins!", -.25, 1, -1],
-    ["Caramel Volcano", "Taro lands in warm caramel. Something underneath pulls back.", .65, -.8, 1],
-    ["Cotton Candy Sky", "Taro holds tight as the thread lifts her past the Ferris wheel.", -.55, -1, -1],
-    ["Chocolate Factory", "Taro smells strawberries. Someone is winding up her thread!", 1, -.2, 1],
-    ["The Sugar King", "The king grips the other end. Taro plants both boots and pulls.", -.7, .2, -1]
+    [1,0.3,1],
+    [-0.9,0.5,-1],
+    [0.35,-1,1],
+    [-0.8,-0.6,1],
+    [0.95,0.7,-1],
+    [-0.25,1,-1],
+    [0.65,-0.8,1],
+    [-0.55,-1,-1],
+    [1,-0.2,1],
+    [-0.7,0.2,-1]
   ];
-
-  const returns = {
-    2: "The rain falls quiet. A tower of macarons wobbles on the shelf.",
-    3: "The knot comes loose. A tiny green bear runs off with the thread!",
-    4: "The bear dives into a jar. A red loop drifts down a chocolate river.",
-    5: "The loop slips over a spoon. Its handle points to a snowy peak.",
-    6: "The spoon skids to a stop. Warm caramel bubbles under Taro's boots.",
-    7: "Pop! A puff of pink sugar catches the thread and lifts Taro up.",
-    8: "From the Ferris wheel, Taro spots a spool turning in a factory.",
-    9: "The spool is empty. The last inch of thread leads to a golden crown."
-  };
 
   function windowLight(g, t, side) {
     g.save();
@@ -105,7 +95,8 @@ const Scenes = (() => {
     const ending = phase === "ending";
     const returning = ending || phase === "return";
     const index = ending ? 0 : stage - 1;
-    const [title, line, dx, dy, side] = stops[index];
+    const [dx, dy, side] = stops[index];
+    const chapter = story.stages[index + 1];
     const t = reduceMotion ? 0 : Math.max(0, time);
     const progress = 1 - Math.exp(-t / 3);
     const zoom = 1.04 + .065 * (returning ? 1 - progress : progress);
@@ -135,10 +126,10 @@ const Scenes = (() => {
     g.textBaseline = "alphabetic";
     g.fillStyle = "#ffe5ad";
     g.font = "bold 32px Georgia, serif";
-    g.fillText(ending ? "Home Again" : title, 400, 389, 750);
+    g.fillText(ending ? story.ending.title : chapter.title, 400, 389, 750);
     g.fillStyle = "#fff";
     g.font = "20px sans-serif";
-    g.fillText(ending ? "One last stitch. Taro is home, and the berry is still cold." : returning ? returns[stage] : line,
+    g.fillText(ending ? story.ending.line : returning ? chapter.return : chapter.intro,
       400, 423, 750);
     g.restore();
   }
