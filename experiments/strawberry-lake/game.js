@@ -220,7 +220,10 @@ function status(next,restoring=false){
  const title=s.practice?ui.chainPractice:state==='ready'?ui.title:state==='map'?ui.journeyMap:levels[stage]
  canvas.setAttribute('aria-label',s.rehearsal?msg('ui','bossPractice',{title}):state==='recap'?recapSummary():title)
  if(!['pause','draft'].includes(state)&&!(state==='play'&&resuming))get('encounter').textContent=state==='intro'?
-  title+'. '+objective(stage)+'. '+forecast(stage)+'.':''
+  title+'. '+campaign.stages[stage].intro+' '+objective(stage)+'. '+forecast(stage)+'.':''
+ if(next==='won'&&stage===1&&!s.rehearsal){
+  get('encounter').textContent=hud.clear+' '+hud.mochi+' '+msg('hud','next',{level:levels[2]})
+ }
  effects?.clear()
  for(const id of clips)get(id).pause()
  syncAudio()

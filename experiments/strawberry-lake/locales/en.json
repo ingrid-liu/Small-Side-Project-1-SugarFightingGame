@@ -204,7 +204,7 @@
     "result": "Score {score}   Chain {chain}",
     "best": "Best  {score}",
     "next": "Next: {level}",
-    "mochi": "Next: {level} + Mochi",
+    "mochi": "Mochi fires alongside you!",
     "gift": "New: {name}",
     "complete": "Journey complete",
     "perfect": "A Perfect Journey",
@@ -223,7 +223,7 @@
     },
     "2": {
       "title": "Candy Waltz",
-      "intro": "Taro follows the thread to a study. The rain taps out a waltz.",
+      "intro": "Mochi leads Taro into a study. Rain taps out a waltz.",
       "return": "The rain falls quiet. A tower of macarons wobbles on the shelf.",
       "wave": "Swaying sweets"
     },

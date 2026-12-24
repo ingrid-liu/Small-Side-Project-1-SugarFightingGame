@@ -70,7 +70,7 @@ function validate(catalog){
   result:['chain','score'],
   best:['score'],
   next:['level'],
-  mochi:['level'],
+  mochi:[],
   gift:['name'],
   recap:['chain','total'],
   summary:['chain','title','total'],

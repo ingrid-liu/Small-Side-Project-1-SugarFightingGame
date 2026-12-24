@@ -91,12 +91,28 @@ function lakeClear(){
  g.imageSmoothingEnabled=true
  Opening.returnToKitchen(g,kitchen,sceneTime,reduced())
  g.restore()
- box(447,302,334,130,'#36152cef')
- resultStars(614,284)
- label(hud.clear,614,329,27,gold)
- label(msg('hud','result',{score:s.score,chain:s.best}),614,359,17,'white',false,310)
- label(msg('hud',s.record?'record':'best',{score:records[1]}),614,383,16)
- label(msg('hud','mochi',{level:levels[2]}),614,410,17,pink,false,310)
+ box(447,265,334,96,'#36152cef')
+ resultStars(614,247)
+ label(hud.clear,614,288,27,gold)
+ label(msg('hud','result',{score:s.score,chain:s.best}),614,319,17,'white',false,310)
+ label(msg('hud',s.record?'record':'best',{score:records[1]}),614,343,16)
+ box(447,364,334,68,ink)
+ label(msg('hud','next',{level:levels[2]}),575,386,17,pink,false,240)
+ label(hud.mochi,575,410,15,'white',false,240)
+ // A separate portrait keeps the celebration independent of combat cooldowns.
+ const t=reduced()?1.2:Math.max(0,sceneTime-1)
+ const dog=Mochi.create(0)
+ dog.x=742+96*Math.max(0,1-t/.45)
+ dog.running=t<.45
+ dog.wag=t*12
+ dog.time=t
+ dog.cheer=t<.45?0:Math.max(0,.79-t)
+ g.save()
+ g.beginPath()
+ g.rect(698,364,83,68)
+ g.clip()
+ Mochi.draw(g,dog,425)
+ g.restore()
 }
 
 function victoryFrame(){

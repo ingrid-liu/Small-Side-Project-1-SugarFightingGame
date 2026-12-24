@@ -15,6 +15,10 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | Mochi joins the journey
+
+Mochi runs into the first result panel, celebrates and explains the shooting assist. Reduced motion skips to the settled portrait. The study scene and screen reader announcements carry the story forward. Two targeted suites passed (30 and 10 tests, overlapping), plus offline and HTTP campaign checks and Mac bundle validation. Windows Edge and Mac WebKit passed on ecf89ab before the portrait change.
+
 ## 2026-12-23 | Contextual loss tips
 
 Campaign losses show one English tip based on the final collision, movement, charge and boss health. A possible finishing shot uses the same damage rules as combat. Pause and practice stay separate. Verified 45 related tests, four retry cases again after adding the simultaneous knockout check, offline and HTTP campaigns, restart and Mac bundle. Native launch not repeated.
