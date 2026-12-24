@@ -15,8 +15,8 @@ place and play in one tab so you can find your progress again.
 - At 8 XP, time stops. Click a card or press **1**, **2** or **3**.
   You get one pick per stage. Check **Field Guide** while paused.
 
-**Optional Practice:** If **Practice** appears on the title screen, select
-it and move between the two donuts to graze both. Aim under the cluster
+Select **Practice** on the title screen and move between the two donuts
+to graze both. Aim under the cluster
 and press **X** for a charged shot. Retry as often as you like. You take
 no damage and your save stays unchanged.
 

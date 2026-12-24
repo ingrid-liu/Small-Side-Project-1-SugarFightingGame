@@ -15,6 +15,12 @@ Updated 2026-12-23 · Phase 0, game vision and scope
 | Gameplay and audiovisual tests | In progress | First 60-second browser encounter ready for player feedback. |
 | Playable slice and release | In progress | Kitchen to Strawberry Lake and back playable. Validate difficulty with players. |
 
+## 2026-12-23 | A no-pressure chain drill
+
+- Added optional title-screen Practice with a paired graze lane and four stationary targets. Practice uses the campaign's movement, graze, charge, collision and delayed link rules. A missed shot recharges automatically.
+- Disabled normal fire, health loss, waves, boss, draft and results in practice. Exit returns to the title without changing records, unlocks or stars.
+- Added an offline player guide to both bundles. Checked 59 unit tests and 49 Chromium tests, including four new practice cases. Inspected the practice, aiming and completion frames.
+
 ## 2026-12-23 | Thirty optional stage stars
 
 The map and results show one star for a clear, a chain of three or more

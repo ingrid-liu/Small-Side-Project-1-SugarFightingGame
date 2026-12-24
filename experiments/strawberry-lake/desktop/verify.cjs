@@ -18,7 +18,9 @@ function unpack(name){
 }
 try{
  const folder=unpack('Browser')
- assert.deepEqual(fs.readdirSync(folder).sort(),['README.txt','Sugar-Journey.html'])
+ assert.deepEqual(fs.readdirSync(folder).sort(),['PLAYER.md','README.txt','Sugar-Journey.html'])
+ const guide=fs.readFileSync(path.join(__dirname,'../PLAYER.md'))
+ assert.deepEqual(fs.readFileSync(path.join(folder,'PLAYER.md')),guide)
  const game='Sugar-Journey.html'
  const expected=path.join(tmp,game)
  run(process.execPath,[path.join(__dirname,'../build.cjs'),expected])
@@ -26,7 +28,9 @@ try{
  assert.ok(fs.readFileSync(path.join(folder,game)).equals(html))
  console.log('Browser archive matches current game sources.')
  if(process.platform==='darwin'&&!process.argv.includes('--browser-only')){
-  const app=path.join(unpack('Mac-arm64'),'Sugar Journey.app')
+  const mac=unpack('Mac-arm64')
+  assert.deepEqual(fs.readFileSync(path.join(mac,'PLAYER.md')),guide)
+  const app=path.join(mac,'Sugar Journey.app')
   const contents=path.join(app,'Contents')
   const executable=path.join(contents,'MacOS','SugarJourney')
   fs.accessSync(executable,fs.constants.X_OK)

@@ -151,7 +151,9 @@ function status(next){
  if(next==='won'||next==='draft')soundEffect('coin')
  if(next==='lost')soundEffect('loss')
  triggers.clear();s.queued=false
- get('room').hidden=['play','enter','draft','intro','map'].includes(state)
+ get('practice').hidden=state!=='ready'&&!s.practice
+ get('practice').textContent=s.practice?'Exit practice':'Practice'
+ get('room').hidden=!!s.practice||['play','enter','draft','intro','map'].includes(state)
  get('map').hidden=get('room').hidden||state==='pause'
  get('guide').hidden=get('room').hidden
  get('mix').hidden=get('room').hidden
@@ -160,7 +162,7 @@ function status(next){
  canvas.style.imageRendering=['ready','intro'].includes(state)||(state==='won'&&[1,finalStage].includes(stage))?'auto':'pixelated'
  get('room').disabled=false
  get('room').textContent='Backpack'
- if(next==='won'||next==='lost'){
+ if(!s.practice&&(next==='won'||next==='lost')){
   const first=next==='won'&&stage>clearedStages()
   if(next==='won'){
    const before=Mastery.marks(!first,mastery[stage-1])
@@ -195,7 +197,7 @@ function status(next){
  const menu=get('other')
  menu.replaceChildren(new Option('Stages',''))
  for(let i=1;i<=highest;i++)menu.add(new Option(i+'  '+levels[i],String(i)))
- get('start').textContent=({ready:unlocked?'Continue':'Strawberry Lake',map:'Enter',intro:'Play',enter:'Skip',play:'Pause',draft:'Pause',pause:'Resume',won:stage<finalStage?'Next':'Replay',lost:'Retry'})[state]
+ get('start').textContent=({practiced:'Again',ready:unlocked?'Continue':'Strawberry Lake',map:'Enter',intro:'Play',enter:'Skip',play:'Pause',draft:'Pause',pause:'Resume',won:stage<finalStage?'Next':'Replay',lost:'Retry'})[state]
 }
 function travel(from,to){
  stop=max(1,min(highest,to))
@@ -223,6 +225,7 @@ get('other').onchange=e=>{
 function toggle(destination=0){
  if(!plate)return
  startAudio()
+ if(state==='practiced')return Practice.start()
  if(!destination&&state==='ready'&&unlocked)return visit(highest)
  if(!destination&&state==='won'&&stage<finalStage)return travel(stage,stage+1)
  if(!destination&&state==='map'){
@@ -258,7 +261,7 @@ function shoot(){
  }
 }
 function pressFire(source){
- if(state!=='play')return
+ if(state!=='play'||s.practice)return
  triggers.add(source)
  if(s.shot<=0)shoot()
  else if(s.shot<=.1)s.queued=true
@@ -306,7 +309,7 @@ function advance(dt){
  s.moving=abs(s.x-prev)>.01
  if(s.moving){s.face=Math.sign(dx);s.dist+=abs(s.x-prev)}
  if(s.pet)Mochi.step(s.pet,dt,s.x)
- if(bosses[stage]&&s.t>=(stage===1?40:30)){
+ if(!s.practice&&bosses[stage]&&s.t>=(stage===1?40:30)){
   if(!s.boss){
    s.encounter=stage===1?Shortcake:Foes
    s.boss=s.encounter.create(stage)
@@ -372,7 +375,8 @@ function advance(dt){
   const gap=abs(m.x-s.x)
   if(gap<(m.gap||45)&&m.y<370){
    m.dead=true
-   if(s.safe<=0)takeHit()
+   if(s.practice)burst(m.x,237,'Too close!',pink)
+   else if(s.safe<=0)takeHit()
   }else if(m.y>=331){
    m.passed=true
    const graze=gap<(s.ids.includes('magnet')?117:87)
@@ -380,7 +384,7 @@ function advance(dt){
    if(graze&&s.power<100){
     charge(50)
     if(s.power<100)tone(850)
-    burst(s.x,242,'GRAZE',gold)
+    burst(s.practice?m.x:s.x,242,'GRAZE',gold)
    }
   }
  }
@@ -388,6 +392,7 @@ function advance(dt){
  s.shots=s.shots.filter(b=>!b.dead&&b.y>-30&&b.y<450&&b.x>-30&&b.x<830)
  s.fx=s.fx.filter(o=>(o.age+=dt)<.52)
  s.links=s.links.filter(l=>l.age<l.delay+.25)
+ if(s.practice)return Practice.step()
  const result=outcome(stage,s)
  if(result){
   // Targets disappear on lock. Credit the delayed hits before saving the score.
@@ -435,6 +440,7 @@ function draw(){
  else g.drawImage(plate,0,0,800,450)
  if(stage===3)Tower.background(g)
  const steady=quiet.checked||reduced()
+ if(s.practice)Practice.lanes()
  if(s.boss)s.encounter.draw(g,steady&&s.boss.flash?{...s.boss,flash:0}:s.boss)
  const x=round(s.x)
  if(s.rush>0&&s.moving){
@@ -503,6 +509,10 @@ function draw(){
   }
   label(o.label,o.x,o.y-14-65*o.age,18,o.col,true)
  }
+ get('chain').textContent=s.power===100?'X  Chain!':'Chain '+s.power+'%'
+ get('chain').classList.toggle('ready',s.power===100)
+ get('chain').disabled=s.power<100||state!=='play'
+ if(s.practice)return Practice.hud()
  box(15,14,174,39)
  for(let i=0;i<(s.ids.includes('heart')?4:3);i++)label('♥',31+20*i,34,19,i<s.life?pink:'#83566d')
  box(111,29,65,10,'#805669')
@@ -539,9 +549,6 @@ function draw(){
   label(get('start').textContent,400,304,18)
   if(state==='won')resultStars(400,97)
  }
- get('chain').textContent=s.power===100?'X  Chain!':'Chain '+s.power+'%'
- get('chain').classList.toggle('ready',s.power===100)
- get('chain').disabled=s.power<100||state!=='play'
 }
 function loop(now){
  let dt=max(0,min(.1,(now-last)/1000));last=now
@@ -559,6 +566,11 @@ function loop(now){
  requestAnimationFrame(loop)
 }
 get('start').onclick=()=>toggle()
+get('practice').onclick=()=>{
+ get('practice').blur()
+ if(s.practice){reset();status('ready')}
+ else if(state==='ready')Practice.start()
+}
 get('chain').onclick=special
 get('sound').onclick=()=>{
  muted=!muted
@@ -567,6 +579,11 @@ get('sound').onclick=()=>{
 }
 const keys={ArrowLeft:'left',ArrowRight:'right'}
 window.onkeydown=e=>{
+ if(e.target===get('practice')&&['Space','Enter'].includes(e.code)){
+  e.preventDefault()
+  if(!e.repeat)e.target.click()
+  return
+ }
  if(room.open||get('book').open||get('mixer').open||state==='draft'||e.target===get('other'))return
  if(!keys[e.code]&&!['Enter','Escape','Space','KeyX'].includes(e.code))return
  e.preventDefault();if(e.repeat)return

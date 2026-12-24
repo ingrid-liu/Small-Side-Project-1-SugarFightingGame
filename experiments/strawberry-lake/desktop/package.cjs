@@ -63,6 +63,7 @@ function mac(){
 try{
  run(process.execPath,[path.join(__dirname,'../build.cjs'),html])
  fs.copyFileSync(path.join(__dirname,'README.txt'),path.join(folder,'README.txt'))
+ fs.copyFileSync(path.join(__dirname,'../PLAYER.md'),path.join(folder,'PLAYER.md'))
  archive('Sugar-Journey-Browser')
  if(process.platform==='darwin'&&!process.argv.includes('--browser-only'))mac()
 }finally{

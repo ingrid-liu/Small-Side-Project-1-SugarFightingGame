@@ -6,6 +6,8 @@ On Apple silicon Macs, open Sugar Journey.app in the Mac preview.
 For the browser version, open Sugar-Journey.html in Chrome or Edge.
 No network, server, developer tools or separate media folder is required.
 
+Try Practice on the title screen for an untimed chain drill.
+See PLAYER.md for stage goals and controls.
 Move with the left and right arrows. Hold Space to fire.
 Dodge closely or pop sweets to fill the green meter. Press X at full
 charge to start a chain. Pick a card by clicking it or pressing 1, 2 or 3.
