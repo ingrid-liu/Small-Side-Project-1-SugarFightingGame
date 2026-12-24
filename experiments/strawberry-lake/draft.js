@@ -1,5 +1,7 @@
 'use strict'
 const icons={
+ mint:['  ggggg',' gggwggg','ggggwgggg','ggwwwwwgg','ggggwgggg',' gggwggg','  ggggg'],
+ stitch:['    w','   pwp','   pwp','ppwwwwwpp',' pwwwwwp','  pwwwp','  wwpww',' pw   wp'],
  parry:['  gg  g','   ggg',' rrgrrr','rrwrrrrr','rwwrrrrr',' rrrrrr','  rrrr','   rr'],
  vine:['     ggg','    ggwg','   g ggg',' gg g','gwgg','ggg ggg','    gwg','     gg'],
  magnet:[' ww   ww',' bb   bb',' rr   rr',' rr   rr',' rr   rr','  rrrrr','   rrr'],

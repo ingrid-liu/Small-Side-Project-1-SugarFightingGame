@@ -15,6 +15,10 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | Finale draft rewards
+
+Mint Patch (Gold, stage 9) heals a missing heart once per stage on a 3+ chain without undoing damage history. Star Stitch (Purple, stage 10) adds two direct Chain damage, including on a parry. Earlier pools are unchanged. All 72 unit and 82 Chromium tests passed. Browser archive and Mac bundle/signature checks passed; native launch still requires manual QA.
+
 ## 2026-12-23 | Check draft slots on import
 
 Imported gear must fit distinct eligible drafts within each checkpoint. Replay can replace earlier kits independently. Existing local saves still load under the original rules. Verified 71 unit cases and four transfer workflows.

@@ -56,6 +56,28 @@ test('all field guide names fit inside the cards on narrow screens',async()=>{
  const p=page()
  await p.setViewportSize({width:375,height:740})
  await p.click('#guide')
- assert.ok(await p.evaluate(()=>[...document.querySelectorAll('#pages strong')].every(el=>
-  el.getBoundingClientRect().bottom<=el.parentElement.getBoundingClientRect().bottom)))
+ assert.ok(await p.evaluate(()=>[...document.querySelectorAll('#pages strong')].every(el=>{
+  const text=el.getBoundingClientRect(),card=el.parentElement.getBoundingClientRect()
+  return text.bottom<=card.bottom&&text.left>=card.left&&text.right<=card.right&&
+   el.scrollWidth<=el.clientWidth&&el.scrollHeight<=el.clientHeight
+ })))
 })
+
+for(const [name,rarity,stage] of [['Mint Patch','Gold',9],['Star Stitch','Purple',10]]){
+ test(name+' is reachable in the narrow guide',async()=>{
+  const p=page()
+  await p.setViewportSize({width:375,height:740})
+  await p.click('#guide')
+  const card=p.locator('#pages button').filter({hasText:name})
+  assert.equal(await card.count(),1)
+  assert.equal(await card.locator('small').textContent(),rarity)
+  await card.click()
+  assert.equal(await p.innerText('#gearDetail strong'),name)
+  assert.ok((await p.innerText('#gearDetail')).includes('Unlocks at stage '+stage+'.'))
+  assert.ok(await p.locator('#gearDetail').evaluate(el=>{
+   const box=el.getBoundingClientRect()
+   return box.top>=0&&box.bottom<=innerHeight&&box.left>=0&&box.right<=innerWidth&&
+    el.scrollWidth<=el.clientWidth&&el.scrollHeight<=el.clientHeight
+  }))
+ })
+}

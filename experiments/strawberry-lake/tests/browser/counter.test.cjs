@@ -2,11 +2,11 @@ const {test}=require('node:test')
 const assert=require('node:assert/strict')
 const page=require('./game-fixture.cjs').useGame()
 
-test('late draft text fits and the final guide entry stays reachable',async()=>{
+test('late draft text fits and Vine Link stays reachable in the guide',async()=>{
  const p=page()
  await p.setViewportSize({width:375,height:700})
  await p.click('#guide')
- await p.locator('#pages button').last().click()
+ await p.locator('#pages button').filter({hasText:'Vine Link'}).click()
  assert.match(await p.innerText('#gearDetail'),/Vine Link.*stage 8/s)
  await p.click('#closeBook')
  await p.evaluate(()=>{
@@ -23,6 +23,36 @@ test('late draft text fits and the final guide entry stays reachable',async()=>{
  }
  await p.keyboard.press('1')
  assert.deepEqual(await p.evaluate(()=>s.ids),['parry'])
+})
+
+test('Mint Patch and Star Stitch fit the narrow final draft',async()=>{
+ const p=page()
+ await p.setViewportSize({width:375,height:700})
+ const ids=['vine','mint','stitch']
+ assert.deepEqual(await p.evaluate(ids=>ids.filter(id=>Gear.cards.some(c=>c.id===id)),ids),ids)
+ await p.evaluate(ids=>{
+  toggle(10)
+  Gear.offer=()=>ids.map(id=>Gear.cards.find(c=>c.id===id))
+  draft()
+ },ids)
+ const cards=p.locator('#choices button')
+ assert.deepEqual(await cards.locator('strong').allTextContents(),['Vine Link','Mint Patch','Star Stitch'])
+ assert.deepEqual((await cards.locator('small').allTextContents()).slice(1),['2 / Gold','3 / Purple'])
+ for(const [width,height] of [[375,700],[667,375]]){
+  await p.setViewportSize({width,height})
+  const clipped=await cards.evaluateAll(buttons=>buttons.filter(btn=>{
+   const card=btn.getBoundingClientRect()
+   const name=btn.querySelector('strong'),effect=btn.querySelector('span')
+   return card.left<0||card.right>innerWidth||!effect.textContent.trim()||
+    name.getBoundingClientRect().bottom>effect.getBoundingClientRect().top||
+    [name,effect].some(el=>{
+     const text=el.getBoundingClientRect()
+     return text.left<card.left||text.right>card.right||text.bottom>card.bottom||
+      el.scrollWidth>el.clientWidth||el.scrollHeight>el.clientHeight
+    })
+  }).map(btn=>btn.querySelector('strong').textContent))
+  assert.deepEqual(clipped,[],width+'px draft')
+ }
 })
 
 test('a full-meter graze primes one boss counter; ordinary fire and pause preserve it',async()=>{

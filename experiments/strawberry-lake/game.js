@@ -305,9 +305,10 @@ function charge(amount){
 function special(){
  if(state!=='play'||s.power<100)return
  s.power=0;s.streak=0;s.flash=.18;soundEffect('launch')
- s.shots.push({x:s.x,y:261,v:460,chain:true,parry:s.parry})
+ s.shots.push({x:s.x,y:261,v:460,chain:true,parry:s.parry,stitch:s.ids.includes('stitch')})
  s.parry=false
 }
+function maxLife(){return s.ids.includes('heart')?4:3}
 function hit(m,n,parry=false){
  s.streak=s.t-s.lastKill<=2?s.streak+1:1
  s.lastKill=s.t
@@ -325,6 +326,12 @@ function hit(m,n,parry=false){
  soundEffect(n===1?'hit':'chain')
  burst(m.x,m.y,'+'+points,parry?pink:n===1?'white':gold)
  if(n>1)s.best=max(s.best,n)
+ if(n>=3&&s.life>0&&s.life<maxLife()&&s.ids.includes('mint')&&!s.used.includes('mint')){
+  s.used.push('mint')
+  s.life++
+  refreshKit()
+  burst(s.x,270,'+1 HP','#a9ffbf')
+ }
  return points
 }
 function resolveLink(link){
@@ -386,7 +393,8 @@ function advance(dt){
     b.dead=true
     s.score+=b.parry?600:b.chain?300:100
     soundEffect(b.chain?'chain':'hit')
-    burst(b.x,b.y,b.parry?'PARRY! +600':b.chain?'Triple!':'+100',gold)
+    const impact=b.stitch?(b.parry?'STAR! 8 DMG':'STAR! 5 DMG'):b.parry?'PARRY! +600':b.chain?'Triple!':'+100'
+    burst(b.x,b.y,impact,b.stitch?'#ffbaff':gold)
    }
    continue
   }
@@ -562,6 +570,13 @@ function draw(){
   if(b.pet){box(round(b.x)-6,round(b.y)-6,12,12,ink);box(round(b.x)-4,round(b.y)-4,8,8,gold);continue}
   const r=b.chain?20:10
   g.drawImage(items[3],round(b.x-r),round(b.y-r),2*r,2*r)
+  if(b.stitch){
+   const x=round(b.x),y=round(b.y)
+   for(const side of [-1,1]){
+    box(x+side*22-6,y-2,12,4,'#ab48f5')
+    box(x+side*22-2,y-7,4,14,'#ffdcff')
+   }
+  }
  }
  for(const link of s.links)drawLink(link,steady)
  for(const o of s.fx){
@@ -585,7 +600,7 @@ function draw(){
  if(s.boss)dangerLanes(s.boss,stage===1)
  encounterHud()
  box(15,14,174,39)
- for(let i=0;i<(s.ids.includes('heart')?4:3);i++)label('♥',31+20*i,34,19,i<s.life?pink:'#83566d')
+ for(let i=0;i<maxLife();i++)label('♥',31+20*i,34,19,i<s.life?pink:'#83566d')
  box(111,29,65,10,'#805669')
  box(111,29,round(65*s.power/100),10,s.parry?pink:'#cafa69')
  if(s.parry)label('2x',144,34,14,'white',true)

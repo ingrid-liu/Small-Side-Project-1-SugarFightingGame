@@ -89,13 +89,17 @@ combat stats. See the [reward table](../../docs/toy-room.md).
 
 ## Gear draft
 
-Open Field Guide before a run or while paused to inspect the sixteen cards.
+Open Field Guide before a run or while paused to inspect the eighteen cards.
 Juicer unlocks at 2, Double Greens at 4, Freeze at 5 and Veggie Storm at 6.
 Candy Magnet widens grazes; Leaf Battery fills the meter; Berry Heart grants
 an extra heart; Leaf Pulse chains to a fifth target.
 Berry Parry (stage 7) primes a single charged shot on a graze. The next X
 doubles chain points or deals 6 damage on direct boss contact. A miss spends
 the bonus. Vine Link (stage 8) increases jump distance from 145 to 203 pixels.
+Mint Patch (stage 9) restores one missing heart once per stage on a chain
+of three or more. Healing does not cancel damage for the clean star.
+Star Stitch (stage 10) adds two damage to a direct Chain hit on the boss:
+five normally, eight with Berry Parry. It does not multiply points.
 Dinner Dash grants +30% movement for the run. Espresso Rush starts on the
 second target of a chain, giving +80% movement and +50% fire rate for
 five seconds of play. A new chain refreshes the timer. Bonuses from Dash

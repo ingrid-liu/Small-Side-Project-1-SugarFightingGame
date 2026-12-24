@@ -4,21 +4,34 @@ const Gear = require('../../gear.js')
 
 test('each tier has its expected cards with English labels', () => {
  const tiers = {Common:['dash','magnet','shield'], Silver:['battery','pierce','pulse','rush','shake','vine'],
-  Gold:['double','heart','parry','revive'], Purple:['freeze','mochi','storm']}
- assert.equal(Gear.cards.length, 16)
+  Gold:['double','heart','mint','parry','revive'], Purple:['freeze','mochi','stitch','storm']}
+ assert.equal(Gear.cards.length, 18)
  for (const [tier, ids] of Object.entries(tiers)) {
   const cards = Gear.cards.filter(card => card.rarity === tier)
   assert.deepEqual(cards.map(card => card.id).sort(), ids)
   for (const card of cards) {
    assert.match(card.name, /[a-z]/i)
    assert.match(card.effect, /[a-z]/i)
+   assert.match(card.note, /[a-z]/i)
   }
  }
 })
 
 const gates = {dash:1, shield:1, rush:1, shake:1, mochi:1, magnet:2, pierce:2,
- battery:3, revive:3, double:4, heart:4, pulse:5, freeze:5, storm:6, parry:7, vine:8}
+ battery:3, revive:3, double:4, heart:4, pulse:5, freeze:5, storm:6, parry:7, vine:8,
+ mint:9, stitch:10}
 const allIds = Object.keys(gates)
+
+test('late-stage cards explain the healing limit and Berry Parry bonus', () => {
+ const mint = Gear.cards.find(card => card.id === 'mint')
+ const stitch = Gear.cards.find(card => card.id === 'stitch')
+ assert.equal(mint.name, 'Mint Patch')
+ assert.match(mint.effect, /3\+.*1 heart.*once per stage/i)
+ assert.match(mint.note, /missing heart/i)
+ assert.equal(stitch.name, 'Star Stitch')
+ assert.match(stitch.effect, /chain.*\+2.*direct boss hits/i)
+ assert.match(stitch.note, /Berry Parry/)
+})
 
 test('stage one is the default and Mochi leaves the pool after it', () => {
  assert.equal(Gear.offer([], () => .999)[0].id, 'mochi')

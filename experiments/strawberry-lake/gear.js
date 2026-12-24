@@ -18,14 +18,17 @@ const Gear = (() => {
   {id:'heart',rarity:'Gold'},
   {id:'pulse',rarity:'Silver'},
   {id:'parry',rarity:'Gold'},
-  {id:'vine',rarity:'Silver'}
+  {id:'vine',rarity:'Silver'},
+  {id:'mint',rarity:'Gold'},
+  {id:'stitch',rarity:'Purple'}
  ].map(card=>{
   const {name,effect,note}=catalog.gear?.[card.id]||{}
   return {...card,name,effect,note}
  })
 
  const unlocks = {dash:1, shield:1, rush:1, shake:1, mochi:1, pierce:2, magnet:2,
-  revive:3, battery:3, double:4, heart:4, freeze:5, pulse:5, storm:6, parry:7, vine:8}
+  revive:3, battery:3, double:4, heart:4, freeze:5, pulse:5, storm:6, parry:7, vine:8,
+  mint:9, stitch:10}
  function unlockStage(id) {
   return unlocks[id]
  }

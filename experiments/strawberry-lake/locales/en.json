@@ -155,6 +155,16 @@
       "name": "Vine Link",
       "effect": "+40% chain reach",
       "note": "Each chain jump reaches 40% farther. Pair with Leaf Pulse to link up to five sweets across wider gaps."
+    },
+    "mint": {
+      "name": "Mint Patch",
+      "effect": "Chain 3+: heal 1 heart once per stage",
+      "note": "Once per stage, chain 3 or more targets to restore one missing heart."
+    },
+    "stitch": {
+      "name": "Star Stitch",
+      "effect": "Chain: +2 damage on direct boss hits",
+      "note": "Hit a boss directly with a chain shot to deal 2 extra damage. This bonus also applies to Berry Parry."
     }
   }
 }
