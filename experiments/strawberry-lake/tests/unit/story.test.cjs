@@ -2,6 +2,20 @@ const test=require('node:test')
 const assert=require('node:assert/strict')
 const {outcome,objective,rainOnGlass}=require('../../story.js')
 
+test('forecasts and five-second warnings follow the actual stage schedule',()=>{
+ const {countdown,forecast,bossArrival}=require('../../story.js')
+ for(let n=1;n<=10;n++){
+  const time=bossArrival[n]
+  if(!time){
+   assert.ok(forecast(n).length>0)
+   for(let t=0;t<=60;t++)assert.equal(countdown(n,t),0)
+   continue
+  }
+  assert.equal(forecast(n),'Boss arrives in '+time+'s')
+  assert.deepEqual([5.01,5,4.5,4,.01,0,-1].map(t=>countdown(n,time-t)),[0,5,5,4,1,0,0])
+ }
+})
+
 test('rain stays clipped to the study window and moves independently of the camera',()=>{
  function render(t){
   const points=[]

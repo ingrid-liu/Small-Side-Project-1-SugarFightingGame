@@ -146,7 +146,12 @@ const {room,clearedStages,outfit,selectedClothes}=initBackpack(initial.outfit)
 function status(next){
  if(next==='enter')dissolveFrom=sceneTime
  sceneTime=0
+ const resuming=state==='pause'||state==='draft'
  state=next;held.clear()
+ const title=s.practice?'Chain practice':state==='ready'?'Sugar Journey':state==='map'?'Journey map':levels[stage]
+ canvas.setAttribute('aria-label',title)
+ if(!['pause','draft'].includes(state)&&!(state==='play'&&resuming))get('encounter').textContent=state==='intro'?
+  title+'. '+objective(stage)+'. '+forecast(stage)+'.':''
  syncAudio()
  if(next==='won'||next==='draft')soundEffect('coin')
  if(next==='lost')soundEffect('loss')
@@ -313,9 +318,13 @@ function advance(dt){
   if(!s.boss){
    s.encounter=stage===1?Shortcake:Foes
    s.boss=s.encounter.create(stage)
+   get('encounter').textContent=bosses[stage]+' arrived. '+s.boss.hp+' HP.'
    tone(220,.35)
   }
   if(enemyDt)s.encounter.step(s.boss,enemyDt,spawn)
+ }else if(!s.practice&&!s.warned&&countdown(stage,s.t)){
+  s.warned=true
+  get('encounter').textContent=bosses[stage]+' approaching.'
  }
  if(!s.boss&&s.world>=s.rain){
   spawn(s.x,-33,0)
@@ -340,7 +349,9 @@ function advance(dt){
   b.x+=dt*(b.vx||0)
   const m=s.sweets.find(m=>!m.dead&&m!==b.previous&&hypot(m.x-b.x,m.y-b.y)<((m.radius||30)+(b.chain?12:0)))
   if(!m){
+   const raging=s.boss?.enraged
    if(s.boss&&s.encounter.hit(s.boss,b)){
+    if(!raging&&s.boss.enraged)get('encounter').textContent=bosses[stage]+' enraged.'
     b.dead=true
     s.score+=b.chain?300:100
     if(!b.chain&&pointBuffer)effects.hit(pointBuffer)
@@ -442,7 +453,7 @@ function draw(){
  if(stage===3)Tower.background(g)
  const steady=quiet.checked||reduced()
  if(s.practice)Practice.lanes()
- if(s.boss)s.encounter.draw(g,steady&&s.boss.flash?{...s.boss,flash:0}:s.boss)
+ if(s.boss)s.encounter.draw(g,steady&&s.boss.flash?{...s.boss,flash:0}:s.boss,reduced())
  const x=round(s.x)
  if(s.rush>0&&s.moving){
   for(let i=0;i<3;i++){
@@ -492,7 +503,8 @@ function draw(){
  s.sweets.forEach(sweet)
  if(Gear.frozen(s.ids,s.ice)){
   box(0,0,800,376,'#6bdfff44')
-  label('FREEZE',400,56,17,'white',true)
+  box(96,402,116,34)
+  label('FREEZE',154,420,17,'#a5f6ff')
  }
  for(const b of s.shots){
   if(b.pet){box(round(b.x)-6,round(b.y)-6,12,12,ink);box(round(b.x)-4,round(b.y)-4,8,8,gold);continue}
@@ -514,6 +526,8 @@ function draw(){
  get('chain').classList.toggle('ready',s.power===100)
  get('chain').disabled=s.power<100||state!=='play'
  if(s.practice)return Practice.hud()
+ if(s.boss)dangerLanes(s.boss,stage===1)
+ encounterHud()
  box(15,14,174,39)
  for(let i=0;i<(s.ids.includes('heart')?4:3);i++)label('♥',31+20*i,34,19,i<s.life?pink:'#83566d')
  box(111,29,65,10,'#805669')

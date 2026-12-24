@@ -10,7 +10,7 @@ const Foes = (() => {
  function create(stage){
   const style=styles[stage]
   if(!style)return null
-  return {stage,hp:style.hp,x:400,y:136,time:0,flash:0,next:2,wave:0,lanes:[],enraged:false}
+  return {stage,hp:style.hp,maxHp:style.hp,warning,x:400,y:136,time:0,flash:0,next:2,wave:0,lanes:[],enraged:false}
  }
  function pattern(b){
   const n=b.wave, side=n%2?-1:1
@@ -72,10 +72,11 @@ const Foes = (() => {
  }
 
  const ink='#421838',cream='#fff6d9',gold='#ffc23e',ruby='#ef2954',mint='#61edd5'
- function draw(g,b){
+ function draw(g,b,still=false){
   if(!b.hp)return
   const style=styles[b.stage],accent=b.enraged?ruby:style.color
-  const beat=Math.round(Math.sin(b.time*6)),charging=b.lanes.length>0
+  const poseTime=still?0:b.time
+  const beat=Math.round(Math.sin(poseTime*6)),charging=b.lanes.length>0
   const sides=[-1,1]
   function r(x,y,w,h,c){
    g.fillStyle=c
@@ -153,7 +154,7 @@ const Foes = (() => {
   }
   function pudding(){
    for(let i=-2;i<=2;i++){
-    const rise=Math.floor((b.time*12+i*7+21)%10)
+    const rise=Math.floor((poseTime*12+i*7+21)%10)
     slab(i*5-2,-10-rise,5,5,'#ab2830')
     r(i*5-1,-9-rise,3,3,rise>6?gold:accent)
    }
@@ -171,7 +172,7 @@ const Foes = (() => {
    r(-8,-10,16,3,accent)
    r(-5,-10,10,1,cream)
    for(const i of [-10,-4,1,8]){
-    const h=7+Math.round(2*Math.sin(i+b.time*5))
+   const h=7+Math.round(2*Math.sin(i+poseTime*5))
     r(i,-7,3,h,'#ba3021')
     r(i,-7,2,h-1,accent)
    }
@@ -204,19 +205,8 @@ const Foes = (() => {
 
   g.save()
   for(const {x} of b.lanes){
-   const progress=1-(b.next-b.time)/warning
    r(x-24,168,48,204,'#ff164932')
-   r(x-15,201,30,32,ink)
-   r(x-3,205,6,14,gold)
-   r(x-3,223,6,6,gold)
-   r(x-24,363,48,9,ink)
-   r(x-22,365,Math.round(44*progress),5,gold)
   }
-  r(276,18,248,20,ink)
-  const fill=Math.ceil(240*b.hp/style.hp)
-  r(280,22,fill,12,accent)
-  r(280,22,fill,3,'#ffffff88')
-  for(let x=310;x<520;x+=30)r(x,22,2,12,ink)
   g.translate(b.x,b.y)
   g.scale(4,4)
   switch(b.stage){
@@ -226,7 +216,7 @@ const Foes = (() => {
    case 10:king();break
   }
   const eye=b.stage===3?-6:-3
-  const blink=b.time%3.2>3.08&&!charging
+  const blink=poseTime%3.2>3.08&&!charging
   pair(5,eye,3,blink?1:4,ink)
   if(!blink)pair(6,eye,1,1,b.enraged?gold:cream)
   if(b.stage!==3){

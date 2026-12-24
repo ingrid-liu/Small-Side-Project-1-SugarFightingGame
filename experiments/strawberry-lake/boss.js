@@ -2,7 +2,7 @@
 const Shortcake = (() => {
  const health = 18
  function create(){
-  return {x:400,y:126,hp:health,time:0,flash:0,next:2,lanes:[]}
+  return {x:400,y:126,hp:health,maxHp:health,warning:.85,time:0,flash:0,next:2,lanes:[]}
  }
  function step(b,dt,spawn){
   if(!b.hp)return
@@ -10,7 +10,7 @@ const Shortcake = (() => {
   b.x=Math.round(400+236*Math.sin(b.time*.8))
   b.y=Math.round(126+9*Math.sin(b.time*3))
   b.flash=Math.max(0,b.flash-dt)
-  if(!b.lanes.length && b.time>=b.next-.85){
+  if(!b.lanes.length && b.time>=b.next-b.warning){
    b.lanes=[-132,0,132].map(offset=>b.x+offset)
   }
   if(b.time>=b.next){
@@ -36,13 +36,7 @@ const Shortcake = (() => {
   }
   for(const x of b.lanes){
    rect(x-18,159,36,208,'#ff255326')
-   rect(x-14,194,28,28,dark)
-   rect(x-3,198,6,12,'#ffe777')
-   rect(x-3,213,6,5,'#ffe777')
-   rect(x-14,357,28,6,red)
   }
-  rect(300,20,200,16,dark)
-  rect(304,24,Math.ceil(192*b.hp/health),8,red)
   g.save()
   g.translate(b.x,b.y)
   g.scale(4,4)

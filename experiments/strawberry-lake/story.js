@@ -97,14 +97,52 @@ function homecoming(){
 function objective(stage){
  return bosses[stage]?'Defeat '+bosses[stage]:'Survive 60 seconds'
 }
+function forecast(stage){
+ if(bosses[stage])return 'Boss arrives in '+bossArrival[stage]+'s'
+ return {2:'Swaying sweets',4:'Bouncing pairs',6:'Freeze, then speed up',
+  8:'Drifting sweets',9:'Lane changes'}[stage]
+}
+function countdown(stage,time){
+ const left=Math.ceil(bossArrival[stage]-time)
+ return left>0&&left<=5?left:0
+}
+function dangerLanes(b,lake){
+ const fill=1-(b.next-b.time)/b.warning
+ for(const lane of b.lanes){
+  const x=lake?lane:lane.x
+  box(x-15,201,30,32)
+  box(x-3,205,6,14,gold)
+  box(x-3,223,6,6,gold)
+  box(x-24,381,48,9)
+  box(x-22,383,Math.round(44*Math.max(0,Math.min(1,fill))),5,gold)
+ }
+}
+function encounterHud(){
+ const b=s.boss
+ if(!b){
+  const left=countdown(stage,s.t)
+  if(!left)return
+  box(256,14,288,35)
+  label(bosses[stage]+' in '+left+'s',400,32,18,gold)
+  return
+ }
+ box(239,9,322,36)
+ const color=b.enraged?'#ff415b':pink
+ label(bosses[stage]+(b.enraged?'  RAGE':''),352,22,16,b.enraged?gold:'white')
+ label(b.hp+'/'+b.maxHp+' HP',508,22,15,gold)
+ box(245,33,310,7,'#805669')
+ box(245,33,Math.ceil(310*b.hp/b.maxHp),7,color)
+}
 function storyFrame(time,still){
  Scenes.draw(g,journey,stage,time,'intro',still)
  if(stage===2&&!still)rainOnGlass(g,time)
  const goal=objective(stage)
- const width=goal.length*10+28
+ const detail=forecast(stage)
+ const width=Math.max(goal.length*10,detail.length*9)+28
  const left=[3,10].includes(stage)?18:782-width
- box(left,16,width,36,'#36152ce6')
- label(goal,left+width/2,35,16,gold)
+ box(left,16,width,58,'#36152ce6')
+ label(goal,left+width/2,34,16,gold)
+ label(detail,left+width/2,57,14)
 }
 
 // Stay inside the upper right window pane throughout the camera move.
@@ -144,4 +182,4 @@ function pixelDissolve(progress,outgoing){
  g.drawImage(mosaic.canvas,0,0,cols,rows,0,0,800,450)
 }
 
-if(typeof module!=='undefined')module.exports={outcome,objective,rainOnGlass}
+if(typeof module!=='undefined')module.exports={outcome,objective,rainOnGlass,countdown,forecast,bossArrival}

@@ -117,7 +117,8 @@ dialog output{font-size:14px;line-height:1.45}
 <p>Could not open Sugar Journey. Check the game file or try a newer browser.</p>
 <button id="reload">Retry</button>
 </section>
-<canvas width="800" height="450" aria-label="Strawberry Lake. Move with arrows, fire with Space, chain with X, pause with Escape."></canvas>
+<canvas width="800" height="450" aria-label="Sugar Journey" aria-keyshortcuts="ArrowLeft ArrowRight Space X Escape"></canvas>
+<span id="encounter" role="status" aria-atomic="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></span>
 <footer>
 <span id="saveWarning" role="status" hidden>Progress not saved</span>
 <button id="start">Start</button>

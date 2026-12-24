@@ -15,6 +15,13 @@ Updated 2026-12-23 · Phase 0, game vision and scope
 | Gameplay and audiovisual tests | In progress | First 60-second browser encounter ready for player feedback. |
 | Playable slice and release | In progress | Kitchen to Strawberry Lake and back playable. Validate difficulty with players. |
 
+## 2026-12-23 | Encounter cues and readable attack lanes
+
+- Added wave forecasts to survival intros and arrival times to boss intros. Five-second alerts use stage time, including during Deep Freeze. A shared health display shows remaining HP and the King's rage state.
+- Moved warning symbols above sprites and countdown bars below the boots. Reduced motion suppresses decorative boss movement without suppressing attack telegraphs.
+- Added dynamic canvas names and live announcements for encounters. Verified DOM messages, not speech output on a device.
+- Passed 60 unit and 56 Chromium tests, including five-boss pixel sampling, pause, draft and freeze. Browser and Mac bundles verified; native launch still untested.
+
 ## 2026-12-23 | Caramel timing, ice cues and return scenes
 
 - Playtest feedback: repeated Caramel Volcano timeouts. Two isolated solo-shot tracking runs (300 and 400 ms steering, damage disabled) left 11 HP. Move Molten Pudding from 30s to 21s, keeping 54 HP, attack patterns and the 60s limit. Both now clear. A separate defensive-kit regression with damage enabled clears in about 55s without chain shots or weapon upgrades.
