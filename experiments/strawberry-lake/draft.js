@@ -1,5 +1,9 @@
 'use strict'
 const icons={
+ magnet:[' ww   ww',' bb   bb',' rr   rr',' rr   rr',' rr   rr','  rrrrr','   rrr'],
+ battery:['   www','  wwwww','  w   w','  wgggw','  wgggw','  wgggw','  wwwww'],
+ heart:['  g g g','   ggg',' rrgrr r',' rrrrrrr',' rrwrwrr','  rrrrr','   rrr','    r'],
+ pulse:['     g','    gg','  b gg b',' bb gg bb','   ggg','    g','    g'],
  pierce:['   g','  ggg',' ggggg','   g','   g','  ggg',' ggggg','   g'],
  mochi:['w     w','ww   ww','wwwwwww','wkwwwkw','wwwwwww','  wkw','   w'],
  dash:['  rr','  rrr','  rwwr','  rrrrrr','  wwwwwww','  ppppppp'],
@@ -47,6 +51,10 @@ function cardFace(card,i){
   return btn
 }
 const gearNotes={
+ magnet:'Widen your graze zone by 30 pixels. Candies can charge your shot from farther away.',
+ battery:'Fill your chain meter immediately and start each new stage fully charged.',
+ heart:'Gain one heart immediately and start each new stage with one extra heart.',
+ pulse:'Your chain shot can jump to one more target.',
  dash:'Move 30% faster at all times. The bonus stacks with Espresso Rush.',
  shield:'Block the first hit each stage. Fiber Shield triggers before Second Chance.',
  rush:'Hit a second target with a chain for +80% move speed and +50% fire rate for 5s. Further chains refresh the timer.',
@@ -85,7 +93,7 @@ function openGuide(){
    for(const item of buttons)item.setAttribute('aria-pressed',String(item===btn))
    const heading=document.createElement('strong')
    heading.textContent=card.name+(label?' / '+label:'')
-   get('gearDetail').replaceChildren(heading,gearNotes[card.id]||card.effect)
+   get('gearDetail').replaceChildren(heading,'Unlocks at stage '+Gear.unlockStage(card.id)+'. '+(gearNotes[card.id]||card.effect))
   }
   return btn
  })
