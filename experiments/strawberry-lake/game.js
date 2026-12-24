@@ -216,7 +216,8 @@ function status(next,restoring=false){
  }
  sceneTime=0
  const resuming=state==='pause'||state==='draft'
- state=next;held.clear()
+ if(state!=='enter'||next!=='play')held.clear()
+ state=next
  const title=s.practice?ui.chainPractice:state==='ready'?ui.title:state==='map'?ui.journeyMap:levels[stage]
  canvas.setAttribute('aria-label',s.rehearsal?msg('ui','bossPractice',{title}):state==='recap'?recapSummary():title)
  if(!['pause','draft'].includes(state)&&!(state==='play'&&resuming))get('encounter').textContent=state==='intro'?
@@ -876,6 +877,7 @@ window.onkeyup=e=>{
 }
 function focusChanged(){
  away=document.hidden||!document.hasFocus()
+ if(away)held.clear()
  if(away&&state==='play'){status('pause');draw()}
  else syncAudio()
  last=performance.now()

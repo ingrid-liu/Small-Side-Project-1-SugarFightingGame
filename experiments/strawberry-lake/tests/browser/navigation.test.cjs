@@ -2,6 +2,38 @@ const {test}=require('node:test')
 const assert=require('node:assert/strict')
 const page=require('./game-fixture.cjs').useGame()
 
+test('held movement crosses the kitchen wipe but never pause',async()=>{
+ const p=page()
+ await p.keyboard.down('ArrowRight')
+ await p.waitForFunction(()=>state==='play'&&s.x>458)
+ await p.keyboard.press('Escape')
+ await p.keyboard.press('Escape')
+ assert.equal(await p.evaluate(()=>held.size),0)
+ await p.keyboard.up('ArrowRight')
+})
+
+test('release or focus loss during the wipe cancels the first step',async()=>{
+ const result=await page().evaluate(()=>{
+  const positions=[]
+  for(const blur of [false,true]){
+   status('ready')
+   reset()
+   window.dispatchEvent(new KeyboardEvent('keydown',{code:'ArrowLeft'}))
+   if(blur){
+    Object.defineProperty(document,'hasFocus',{configurable:true,value:()=>false})
+    focusChanged()
+    delete document.hasFocus
+    focusChanged()
+   }else window.dispatchEvent(new KeyboardEvent('keyup',{code:'ArrowLeft'}))
+   toggle()
+   advance(.01)
+   positions.push([state,s.x])
+  }
+  return positions
+ })
+ assert.deepEqual(result,[['play',458],['play',458]])
+})
+
 test('Tab and Enter visit the map, story and title without starting combat',async()=>{
  const p=page()
  const press=key=>p.keyboard.press(key)
