@@ -10,7 +10,7 @@ let plate,poses,items,state='ready',s,audio,muted=false,last=0
 const held=new Set()
 const triggers=new Set()
 let stage=1,unlocked=false,musicBox=false,kitchen,sceneTime=0
-let dissolveFrom=0,away=false
+let dissolveFrom=0,away=false,fromTitle=false
 const autoStory=get('autoStory')
 try{autoStory.checked=localStorage.getItem('taro.autoStory')==='yes'}catch{}
 autoStory.onchange=()=>{
@@ -144,7 +144,10 @@ function spawn(x,y,kind){
 }
 const {room,clearedStages,outfit,selectedClothes}=initBackpack(initial.outfit)
 function status(next){
- if(next==='enter')dissolveFrom=sceneTime
+ if(next==='enter'){
+  dissolveFrom=sceneTime
+  fromTitle=state==='ready'
+ }
  sceneTime=0
  const resuming=state==='pause'||state==='draft'
  state=next;held.clear()
@@ -427,20 +430,18 @@ function sweet(m){
  }
  if(m.iced)Waves.crystal(g,round(m.x),round(m.y))
 }
-function draw(){
- if(state==='ready'||state==='intro'){
-  if(state==='ready'&&unlocked)Scenes.draw(g,journey,1,sceneTime,'intro',reduced())
-  else storyFrame(sceneTime,reduced())
-  if(state==='ready'){
-   box(18,16,189,36,ink)
-   label('SUGAR FIGHTING',112,35,19,gold)
-   if(unlocked){
-    box(542,16,240,36,ink)
-    label(String(highest).padStart(2,'0')+'  '+levels[highest],662,35,15,gold)
-   }
-  }
-  return
+function titleFrame(time){
+ const destination=unlocked?String(highest).padStart(2,'0')+'  '+levels[highest]:'01  Strawberry Lake'
+ Opening.draw(g,kitchen,time,reduced(),destination)
+ if(!unlocked){
+  box(579,16,203,57,'#36152ce6')
+  label(objective(1),680,34,16,gold)
+  label(forecast(1),680,57,14)
  }
+}
+function draw(){
+ if(state==='ready')return titleFrame(sceneTime)
+ if(state==='intro')return storyFrame(sceneTime,reduced())
  if(state==='won')return victoryFrame()
  if(state==='map'){
   Route.draw(g,route,highest,poses,mastery,clearedStages())
@@ -575,7 +576,11 @@ function loop(now){
  if(state==='enter'&&(reduced()||sceneTime>=1.2)){status('play');tone(880,.3);dt=0}
  while(state==='play'&&dt>0){advance(min(dt,1/120));dt-=1/120}
  draw()
- if(state==='enter')pixelDissolve(sceneTime/1.2,()=>storyFrame(dissolveFrom+sceneTime,false))
+ if(state==='enter')pixelDissolve(sceneTime/1.2,()=>{
+  const t=dissolveFrom+sceneTime
+  if(fromTitle)titleFrame(t)
+  else storyFrame(t,false)
+ })
  requestAnimationFrame(loop)
 }
 get('start').onclick=()=>toggle()

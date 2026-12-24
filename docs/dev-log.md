@@ -15,6 +15,12 @@ Updated 2026-12-23 · Phase 0, game vision and scope
 | Gameplay and audiovisual tests | In progress | First 60-second browser encounter ready for player feedback. |
 | Playable slice and release | In progress | Kitchen to Strawberry Lake and back playable. Validate difficulty with players. |
 
+## 2026-12-23 | Taro wakes in the kitchen
+
+- Reused the existing kitchen photo for a short title animation: eyelids open, the doll leans toward the berry and the red thread underlines the title. This is 2D deformation, not a skeletal 3D rig. Cache the current pose and keep the same scene clock through the first dissolve.
+- Kept instant start, first encounter forecast, Practice, Continue and reduced motion. No new assets or audio dependencies.
+- Verified 61 unit tests and 58 offline Chromium tests. Sampled fixed props, moving eyes, hand and thread, and checked the first dissolve frame against the title. Both archives verified; Mac desktop launch remains untested.
+
 ## 2026-12-23 | Encounter cues and readable attack lanes
 
 - Added wave forecasts to survival intros and arrival times to boss intros. Five-second alerts use stage time, including during Deep Freeze. A shared health display shows remaining HP and the King's rage state.
