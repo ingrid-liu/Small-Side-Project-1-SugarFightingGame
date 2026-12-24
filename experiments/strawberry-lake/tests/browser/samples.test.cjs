@@ -76,7 +76,7 @@ test('ten projectiles use one shot sample and combat tails stop on draft, loss a
  assert.equal(result.shots,10)
  assert.deepEqual(result.events,[
   ['leaf',.018,.12],['charm',0,.32],['spark',.066,.32],'stop','stop','stop',
-  ['coin',0,.45],'stop',['loss',0,.87],'stop'
+  ['coin',0,.45],'stop',['loss',0,.22],'stop'
  ])
 })
 
@@ -118,6 +118,9 @@ test('a failed sample decode leaves play and the media fallback usable',async()=
   toggle(1)
   const played=[]
   for(const id of clips)get(id).play=()=>{played.push(id);return Promise.resolve()}
+  soundEffect('arrival')
+  soundEffect('warning')
+  soundEffect('damage')
   shoot()
   hit({x:100,y:100},1)
   soundEffect('zap')
@@ -128,5 +131,5 @@ test('a failed sample decode leaves play and the media fallback usable',async()=
   soundEffect('press')
   return [played,s.score,state]
  })
- assert.deepEqual(result,[['zap','press','loss'],100,'lost'])
+ assert.deepEqual(result,[['arrival','warning','damage','zap','press','loss'],100,'lost'])
 })

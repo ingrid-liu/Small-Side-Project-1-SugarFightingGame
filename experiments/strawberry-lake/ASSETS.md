@@ -51,9 +51,20 @@ Sky Zap and Twin Press (760ebb3) are Sound-generated impacts for stages
 respective gains of 1 and 8 dB before the effects bus. Audition them with
 Lightning and Press in Sound Lab.
 
+Lane Alert, Felt Bump, Boss Stamp and Thread Snap (63676c9) were generated
+separately with Sound. The 32 kHz mono exports use 25 ms tail fades.
+
+| Cue | Source start | Length | Gain |
+| --- | --- | --- | --- |
+| Lane Alert | 50 ms | 280 ms | -2 dB |
+| Felt Bump | 23 ms | 160 ms | 0 dB |
+| Boss Stamp | 20 ms | 360 ms | -3 dB |
+| Thread Snap | 60 ms | 220 ms | -6 dB |
+
+The original game_over.wav is preserved outside the game and Sound Lab.
 Ingrid confirmed authorship of the original music in bgm.wav. This does
-not establish the origin of the three individual effects or approve a release.
-All four files come from [the original sound directory](../../sound/) at
+not establish the origin of the two remaining legacy effects or approve a release.
+All three files come from [the original sound directory](../../sound/) at
 commit a00a315. The [Python prototype](../../legacy/SugarFighting_prototype.py)
 names bgm.wav, get_coin.wav and game_over.wav. Repository presence is the
 evidence for point_get.flac. The browser loops the backing track and uses

@@ -93,8 +93,9 @@ The backing track fades down during story, map, card and results screens.
 Shots, pops and chain sparks use separate Sound recordings. The effect
 bus limits overlapping voices to four and suppresses
 repeated identical cues within 65 ms. The first frame of each boss lane
-warning plays a 160 ms excerpt starting 430 ms into the original loss
-recording. It can displace a shot when all four voices are occupied.
+warning plays a dedicated 280 ms double tap. It can displace a shot
+when all four voices are occupied. Damage, arrival and defeat use
+separate clips. All four have full-recording media element fallbacks.
 The visual lane indicators stay active without audio.
 
 This browser experiment uses simplified hitboxes. Ask

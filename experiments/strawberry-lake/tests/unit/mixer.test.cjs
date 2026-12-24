@@ -26,7 +26,8 @@ test('chain sparks can replace gunfire but never a warning',()=>{
 
 test('sample windows stay in the existing recordings and close the volume envelope',()=>{
  const {cues}=require('../../mixer.js')
- const samples={point:{duration:.244},coin:{duration:.451},loss:{duration:.873},charm:{duration:.6},
+ const samples={point:{duration:.244},coin:{duration:.451},loss:{duration:.22},charm:{duration:.6},
+  damage:{duration:.16},warning:{duration:.28},arrival:{duration:.36},
   leaf:{duration:.4},pop:{duration:.5},spark:{duration:.6},zap:{duration:.36},press:{duration:.36}}
  const calls=[]
  const context={
@@ -44,8 +45,7 @@ test('sample windows stay in the existing recordings and close the volume envelo
   assert.ok(offset+duration<=samples[id].duration)
   assert.deepEqual(calls[0],[0,4])
   assert.equal(calls[1][0],gain)
-  const rate={warning:1.35,damage:.78,arrival:.9}[key]??1
-  assert.deepEqual(calls[3],[0,4+duration/rate])
+  assert.deepEqual(calls[3],[0,4+duration])
   assert.deepEqual(calls[4],[samples[id],4,offset,duration])
  }
 })
@@ -90,11 +90,11 @@ test('warning displaces a shot only when playable and never exceeds four voices'
   bus.connect(voice,context.createGain(),key)
   return voice
  })
- bus.play('warning',{duration:.1})
+ bus.play('warning',{duration:0})
  assert.deepEqual(events,[])
- bus.play('warning',{duration:.87})
+ bus.play('warning',{duration:.28})
  voices[1].onended()
- bus.play('warning',{duration:.87})
+ bus.play('warning',{duration:.28})
  assert.deepEqual(events,['shot','start'])
  assert.equal(bus.allow('hit'),false)
  bus.level(0)

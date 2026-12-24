@@ -12,14 +12,14 @@ const cues={
  graze:['coin',.15,.08,.1],
  charge:['coin',.32,0,.3],
  launch:['point',.3,.04,.18],
- damage:['loss',.6,0,.23],
- arrival:['loss',.36,.18,.28],
- warning:['loss',.72,.43,.16],
+ damage:['damage',.52,0,.16],
+ arrival:['arrival',.49,0,.36],
+ warning:['warning',.59,0,.28],
  zap:['zap',.49,0,.35],
  press:['press',.55,0,.35],
  transition:['coin',.22,.03,.19],
  coin:['coin',.48,0,.45],
- loss:['loss',.85,0,.87]
+ loss:['loss',.68,0,.22]
 }
 
 // Ordinary hits never interrupt other sounds. Higher tiers can claim a
@@ -30,7 +30,6 @@ const cueTier={
  charge:3,launch:3,arrival:3,
  warning:4,damage:4,coin:5,loss:5
 }
-const cueRate={warning:1.35,damage:.78,arrival:.9}
 
 // Own the live effect voices so pauses and mute also silence tails in flight.
 function effectBus(context,bank=cues){
@@ -84,14 +83,10 @@ function effectBus(context,bank=cues){
   const voice=context.createBufferSource(),volume=context.createGain()
   const now=context.currentTime
   voice.buffer=buffer
-  const rate=cueRate[key]??1
-  if(rate!==1)voice.playbackRate.value=rate
-  // start() uses source seconds, while the envelope uses wall time.
-  const length=duration/rate
   volume.gain.setValueAtTime(0,now)
-  volume.gain.linearRampToValueAtTime(gain,now+length*.05)
-  volume.gain.linearRampToValueAtTime(gain,now+length*.75)
-  volume.gain.linearRampToValueAtTime(0,now+length)
+  volume.gain.linearRampToValueAtTime(gain,now+duration*.05)
+  volume.gain.linearRampToValueAtTime(gain,now+duration*.75)
+  volume.gain.linearRampToValueAtTime(0,now+duration)
   connect(voice,volume,key)
   voice.start(now,offset,duration)
  }

@@ -32,7 +32,7 @@ test('offline mixes preserve playback and switch all three combat samples indepe
  await p.click('#classic')
  assert.deepEqual(await sources(),['point','point','point'])
  await p.locator('#pads button').first().click()
- assert.ok(await p.evaluate(async()=> (await Promise.all(Object.values(buffers))).filter(b=>b.duration>0).length===9))
+ assert.ok(await p.evaluate(async()=> (await Promise.all(Object.values(buffers))).filter(b=>b.duration>0).length===12))
  await p.click('#fresh')
  assert.deepEqual(await sources(),['leaf','pop','spark'])
  await p.setViewportSize({width:320,height:720})

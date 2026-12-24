@@ -15,6 +15,15 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-24 | Separate danger cues from defeat
+
+Replaced all shared game_over.wav windows with four independent Sound
+effects. Both the game and Sound Lab use the new clips. Verified trimmed
+onsets, levels, source selection, lane warnings while muted, fallback,
+pause and retry. 126 checks passed plus both packaged browser campaign
+paths. Local Mac bundle checked without launching. Audition fatigue and
+audibility over music before release.
+
 ## 2026-12-24 | Player-controlled reduced motion
 
 Settings now remembers Reduce motion independently of Reduce flashes and

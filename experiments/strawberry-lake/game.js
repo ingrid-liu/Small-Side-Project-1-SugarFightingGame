@@ -136,7 +136,7 @@ sceneMix.onchange=()=>{
  syncScene()
 }
 const samples={}
-const clips=['point','coin','loss','charm','leaf','pop','spark','zap','press']
+const clips=[...new Set(Object.values(cues).map(([id])=>id))]
 function silentEffects(){
  return muted||away||document.hidden||state==='pause'||!mix.effects
 }

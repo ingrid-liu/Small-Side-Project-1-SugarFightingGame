@@ -122,12 +122,43 @@
     "permission": null
   },
   {
-    "file": "game_over.wav",
-    "role": "Defeat and damage",
-    "origin": "a00a315",
-    "sha256": "6fcbb24ed9207d34abf22a0c034ae636112a916182fdbd8fa767217ae95bb6db",
+    "file": "lane_alert.wav",
+    "localAudio": true,
+    "role": "Lane warning",
+    "origin": "63676c9",
+    "sha256": "4982791a3fe0631fe51f4e805e18684e312a7c4a63d807b5bdf814a6f34ad890",
     "scope": "game",
-    "credit": null,
+    "credit": "Generated with Sound",
+    "permission": null
+  },
+  {
+    "file": "felt_bump.wav",
+    "localAudio": true,
+    "role": "Player damage",
+    "origin": "63676c9",
+    "sha256": "a8cf745fc543be1c0377b5593d4627914d45a632de2944d2a1678e1199c18e2d",
+    "scope": "game",
+    "credit": "Generated with Sound",
+    "permission": null
+  },
+  {
+    "file": "boss_stamp.wav",
+    "localAudio": true,
+    "role": "Boss arrival",
+    "origin": "63676c9",
+    "sha256": "c81492a5af77721d34f71b884f2ba90763cb3ad4a99eed64e919208c284168e5",
+    "scope": "game",
+    "credit": "Generated with Sound",
+    "permission": null
+  },
+  {
+    "file": "thread_snap.wav",
+    "localAudio": true,
+    "role": "Defeat",
+    "origin": "63676c9",
+    "sha256": "92d691d93d50bed6993b027f5a821e3caff6fcd4ea84c42e1ca5be3102e512ed",
+    "scope": "game",
+    "credit": "Generated with Sound",
     "permission": null
   },
   {
