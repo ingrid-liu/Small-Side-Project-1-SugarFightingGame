@@ -199,12 +199,60 @@ function countdown(stage,time){
  const left=Math.ceil(bossArrival[stage]-time)
  return left>0&&left<=5?left:0
 }
+// Waves.resolveStrike keeps each impact alive for 180 ms of enemy time.
+function impactProgress(impact){
+ return Math.max(0,Math.min(1,1-(impact.until-s.world)/.18))
+}
+function stormWeather(){
+ if(quiet.checked||reduced()||(!s.hazard&&!s.impact))return
+ g.save()
+ if(s.hazard){
+  const h=s.hazard
+  const progress=Math.max(0,Math.min(1,1-(h.next-s.world)/h.warning))
+  g.globalAlpha=.22*progress
+  box(0,0,800,450,'#211d53')
+  g.globalAlpha=.55*Math.min(1,progress*5)
+  for(let i=0;i<72;i++){
+   const fall=Math.floor(s.world*(310+i%3*60))
+   const x=(i*191-Math.floor(fall/4)%800+800)%800
+   const y=(i*73+fall)%470-18
+   for(let j=0;j<3;j++)box(x-j*2,y+j*5,2,5,'#bceaff')
+  }
+ }else{
+  // One continuous transition from cloud cover to a soft, fading sky light.
+  const p=impactProgress(s.impact)
+  const light=Math.min(p/.25,(1-p)/.75)
+  g.globalAlpha=.22*Math.max(0,1-4*p)
+  box(0,0,800,450,'#211d53')
+  g.globalAlpha=.16*light
+  box(0,0,800,450,'#e1faff')
+ }
+ g.restore()
+}
+function ventFlames(x,rise,impact){
+ const frame=Math.floor(s.world*15)
+ const p=impact?impactProgress(impact):0
+ const height=impact?156+42*Math.sin(Math.PI*p):38+58*rise
+ for(const i of [-1,1,0]){
+  const center=x+i*27
+  const flicker=Math.sin(frame*2+i*4)
+  const tip=376-Math.max(36,Math.round(height*(i ? .66 : 1)+9*flicker))
+  for(const [pad,color] of [[4,ink],[0,'#ef4925'],[-4,'#ff9633'],[-8,'#fff48a']]){
+   const y=tip-2*pad
+   const w=14+pad
+   box(center-w,y+18,w*2,376-y-18,color)
+   box(center-w+4,y+8,w*2-6,11,color)
+   box(center+Math.round(4*flicker)-3,y,7,10,color)
+  }
+  box(center+Math.round(7*flicker)-3,tip-24,6,8,gold)
+ }
+}
 function caramelVent(boss,impact){
  const x=impact?impact.centers[0]:boss.lanes[0].x
  const rise=impact?1:1-(boss.next-boss.time)/boss.warning
- const top=impact?244:365-Math.round(20*rise)
- for(const [offset,height] of [[-26,22],[26,34],[0,0]]){
-  const y=Math.min(364,top+height)
+ if(!quiet.checked&&!reduced())ventFlames(x,rise,impact)
+ else for(const [offset,height] of [[-26,22],[26,34],[0,0]]){
+  const y=impact?244+height:Math.min(364,345+height)
   box(x+offset-16,y,32,377-y,ink)
   box(x+offset-12,y+4,24,372-y,'#ef4925')
   box(x+offset-6,y+8,12,368-y,gold)
@@ -216,7 +264,7 @@ function caramelVent(boss,impact){
 }
 function ventBubbles(boss){
  const x=boss.lanes[0].x
- const rise=1-(boss.next-boss.time)/boss.warning
+ const rise=quiet.checked||reduced()?1:1-(boss.next-boss.time)/boss.warning
  for(const side of [-1,1]){
   const edge=x+side*39
   for(let i=0;i<3;i++){
@@ -225,6 +273,24 @@ function ventBubbles(boss){
    box(edge-3,y+3,6,6,i===1?gold:'#ff8033')
   }
  }
+}
+function pressShockwave(x,impact){
+ const p=impactProgress(impact)
+ g.save()
+ g.globalAlpha=1-p*p
+ for(const side of [-1,1]){
+  const edge=x+side*45
+  const front=edge+side*Math.round(58*p)
+  for(let j=0;j<3;j++)box(front-side*j*7-5,373+j*4,10,3,'#fff4ba')
+  for(let i=0;i<5;i++){
+   const dx=Math.round((18+i*13)*p)
+   const dy=Math.round((24+i%3*17)*4*p*(1-p))
+   const left=edge+side*dx-4
+   box(left,368-dy,8,8,ink)
+   box(left+2,370-dy,4,4,i%2?gold:'#a5adce')
+  }
+ }
+ g.restore()
 }
 function stageStrike(stage,hazard,impact){
  for(const x of (hazard||impact).centers){
@@ -269,6 +335,7 @@ function stageStrike(stage,hazard,impact){
    box(x-45,y-29,90,29)
    box(x-42,y-26,84,18,'#ab4555')
    for(let i=-40;i<40;i+=16)box(x+i,y-23,9,12,gold)
+   if(stage===9&&impact&&!quiet.checked&&!reduced())pressShockwave(x,impact)
   }
   if(impact)box(x-45,376,90,6,gold)
  }

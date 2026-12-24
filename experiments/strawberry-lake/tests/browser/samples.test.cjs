@@ -94,13 +94,14 @@ test('portal, near miss, charge, launch, draft and victory use distinct clips on
  const result=await p.evaluate(()=>{
   graze(s.x)
   graze(s.x)
+  graze(s.x)
   special()
   draft()
   get('choices').firstElementChild.click()
   status('won')
   return cueLog
  })
- assert.deepEqual(result,['transition','graze','charge','launch','deal','coin'])
+ assert.deepEqual(result,['transition','graze','graze','charge','launch','deal','coin'])
 })
 
 test('each strike plays its own sample once and respects mute and pause',async()=>{

@@ -152,6 +152,7 @@ function takeHit(){
  if(available('shield')||s.life===1&&available('revive')){
   const id=available('shield')?'shield':'revive'
   s.used.push(id)
+  if(id==='revive')s.life=2
   refreshKit()
   burst(s.x,290,id==='shield'?hud.blocked:hud.saved,gold)
  }else{

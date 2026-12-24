@@ -25,7 +25,7 @@ test('magnet widens grazes and pulse chains to a fifth target',async()=>{
   s.sweets=[]
   s.picked=true
   s.ids=['magnet','pulse']
-  for(const x of [s.x-105,s.x+105])spawn(x,331,0)
+  for(const x of [s.x-105,s.x+105,s.x-94])spawn(x,331,0)
   advance(.005)
   const power=s.power
   for(let i=0;i<5;i++)spawn(s.x-i*70,230,1)

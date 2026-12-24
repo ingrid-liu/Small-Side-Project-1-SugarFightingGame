@@ -22,7 +22,7 @@ test('late hazards lock only once and leave an escape from either wall',()=>{
  }
 })
 
-test('six crowns finish before the boss arrives and never enter a drill',()=>{
+test('seven crowns finish before the boss arrives and never enter a drill',()=>{
  const run={x:420,ids:[]}
  const locks=[]
  for(let i=0;i<6000;i++){
@@ -30,7 +30,7 @@ test('six crowns finish before the boss arrives and never enter a drill',()=>{
   if(Waves.strike(run,10)==='warn')locks.push(run.t)
   if(run.t>=27)assert.ok(!run.hazard&&!run.impact)
  }
- assert.deepEqual(locks,[5,9,13,17,21,25])
+ assert.deepEqual(locks,[4,7.5,11,14.5,18,21.5,25])
  assert.equal(Waves.strike({world:10,t:10,rehearsal:true},10),undefined)
 })
 

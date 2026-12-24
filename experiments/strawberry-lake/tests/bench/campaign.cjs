@@ -10,7 +10,7 @@ const strategies={
 }
 const results=[]
 
-// Same 15 Hz steering policy and 120 Hz simulation as browser/campaign.test.cjs.
+// Keep the simple 15 Hz steering baseline across balance revisions.
 function replay({seed,priority}){
  // Each fixture reload starts a clean save. Keep normal weighted rolls and stage gates.
  Math.random=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/2**32)

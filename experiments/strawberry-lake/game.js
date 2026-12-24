@@ -267,9 +267,18 @@ function reset(kit=checkpoint){
  refreshKit()
  ;[[426,117,0],[627,205,1],[267,296,2],[585,26,2],[202,-34,0]].forEach(([x,y,k])=>spawn(x,y,k))
 }
-function spawn(x,y,kind){
+function spawn(x,y,kind,pattern){
  const candy=Waves.candy(x,y,kind,stage,s.t,s.world,!!s.boss)
  if(stage>=3&&!s.boss)Tower.spawn(candy,s.spawned++)
+ if(pattern&&stage>=3){
+  const {role,roll}=pattern
+  if(pattern.swarm){
+   Object.assign(candy,{swarm:true,type:'normal',hp:1,radius:30,gap:45,v:105})
+  }else if(role){
+   Object.assign(candy,{role,type:'normal',hp:1,radius:28,gap:43,kind:role==='bounce'?0:1,
+    v:role==='bounce'?145:88,vx:x<400?-168:168})
+  }else Tower.armor(candy,stage,roll)
+ }
  s.sweets.push(candy)
 }
 const {room,clearedStages,outfit,selectedClothes}=initBackpack(initial.outfit)
@@ -485,12 +494,12 @@ function special(){
 }
 function maxLife(){return s.ids.includes('heart')?4:3}
 function hit(m,n,parry=false){
- s.streak=s.t-s.lastKill<=2?s.streak+1:1
- s.lastKill=s.t
- if(s.streak===3){
-  s.streak=0
-  charge(30)
- }else charge(10)
+ if(n===1){
+  s.streak=s.t-s.lastKill<=2?s.streak+1:1
+  s.lastKill=s.t
+  charge(s.streak===3?20:8)
+  if(s.streak===3)s.streak=0
+ }
  s.xp+=n>1?2:1
  if(n===2&&s.ids.includes('rush')){
   s.rush=5
@@ -516,7 +525,7 @@ function resolveLink(link){
  const thread=!!link.chain.thread&&link.n>=3
  s.chainToast={points:link.chain.points,n:link.n,parry:link.parry,thread,until:s.t+(thread?1.6:1.1)}
 }
-function graze(x){
+function graze(x,amount=35){
  s.xp++
  if(!s.practice&&(!s.rehearsal||s.rushRun))s.threadUntil=s.t+Chain.threadSeconds
  const prime=!s.parry&&s.ids.includes('parry')
@@ -525,7 +534,7 @@ function graze(x){
   burst(s.x,242,hud.parry,pink)
  }
  if(s.power<100){
-  charge(50)
+  charge(amount)
   if(s.power<100)soundEffect('graze')
   if(!prime)burst(x,242,hud.graze,gold)
  }
@@ -536,8 +545,9 @@ function strikeResult(strike){
   takeHit()
   if(!s.life)s.fatal='strike'
  }
- if(strike==='graze')graze(s.x)
- if(s.life)soundEffect(stage===8?'zap':'press')
+ if(strike==='graze')graze(s.x,50)
+ if(stage===9)s.slam=s.t
+ if(s.life)soundEffect(stage===8?'zap':stage===7?'vent':'press')
 }
 function advance(dt){
  s.t+=dt;s.safe-=dt;s.flash-=dt;s.rush=max(0,s.rush-dt)
@@ -546,7 +556,7 @@ function advance(dt){
  s.world+=enemyDt
  const speed=Gear.speed(s.ids,s.rush)
  const walk=Number(held.has('right'))-Number(held.has('left'))
- const dx=walk*speed*dt
+ const dx=stage===9&&s.slam!=null&&s.t-s.slam<=1/60?0:walk*speed*dt
  const prev=s.x;s.x=max(Waves.left,min(Waves.right,s.x+dx))
  s.moving=abs(s.x-prev)>.01
  if(s.moving){s.face=Math.sign(dx);s.dist+=abs(s.x-prev)}
@@ -579,24 +589,20 @@ function advance(dt){
   s.warned=true
   get('encounter').textContent=battleText('approaching',stage)
  }
- if(!s.boss&&s.world>=s.rain){
+ // Leave room for the first armored boss encounter after the last formation.
+ const handoff=stage===3&&bossArrival[stage]-s.t<4
+ if(!s.boss&&!handoff&&s.world>=s.rain){
   spawn(s.x,-33,0)
   s.rain+=s.t<30?6:4
  }
  if(!s.boss&&s.world>=s.next){
-  // Fixed, staggered clusters alternate with open lanes.
-  const i=s.wave++,late=s.t>=45
-  const base=[290,510,205,605,410,170,535,345][i%8]
-  const count=late?5:s.t>=15?4:3
-  for(let j=0;j<count;j++){
-   const x=base+(j-(count-1)/2)*71
-   spawn(x,-32-(j%2)*47,(i+j)%3)
-  }
-  s.next+=late?1.35:s.t>=15?2.05:2.85
+  const wave=Waves.formation(stage,s.wave++,s.t)
+  if(!handoff)for(const m of wave.group)spawn(m.x,m.y,m.kind,m)
+  s.next+=wave.delay
  }
  s.shot=max(0,s.shot-dt)
  if(!s.shot&&(triggers.size||s.queued))shoot()
- if(enemyDt)for(const m of s.sweets)Waves.move(m,stage,s.world,enemyDt)
+ if(enemyDt)Waves.tick(s.sweets,stage,s.world,enemyDt)
  for(const b of s.shots){
   b.y-=dt*b.v
   b.x+=dt*(b.vx||0)
@@ -641,11 +647,11 @@ function advance(dt){
    if(s.practice)burst(m.x,237,hud.close,pink)
    else if(s.safe<=0){
     takeHit()
-    if(!s.life)s.fatal=m.volley?'volley':m.type==='double'&&m.hp===1?'normal':m.type
+    if(!s.life)s.fatal=m.volley?'volley':m.hp>1?'double':m.type==='chocolate'?'chocolate':'normal'
    }
   }else if(m.y>=331){
    m.passed=true
-   if(gap<(s.ids.includes('magnet')?117:87))graze(s.practice?m.x:s.x)
+   if(gap<(s.ids.includes('magnet')?117:87))graze(s.practice?m.x:s.x,s.practice?50:35)
   }
  }
  s.sweets=s.sweets.filter(m=>!m.dead&&m.y<490)
@@ -659,7 +665,7 @@ function advance(dt){
   s.links.forEach(resolveLink)
   if(s.rushRun)BossRush.finish()
   status(result)
- }else if(!s.picked&&s.xp>=8)draft()
+ }else if(!s.picked&&s.xp>=8&&!s.links.some(link=>!link.done))draft()
 }
 function box(x,y,w,h,col=ink){g.fillStyle=col;g.fillRect(x,y,w,h)}
 function textWidth(str,z){
@@ -672,11 +678,23 @@ function label(str,x,y,z,col='white',outline=false,width=800){
  g.fillStyle=col;g.fillText(str,x,y,width)
 }
 function sweet(m){
+ if(m.role==='drop'){
+  g.drawImage(items[1],round(m.x)-17,round(m.y)-10,34,20)
+  return
+ }
  if(stage<3||!Tower.draw(g,m)){
   const w=[52,62,50][m.kind],h=[52,36,42][m.kind]
   g.drawImage(items[m.kind],round(m.x-w/2),round(m.y-h/2),w,h)
  }
  if(m.iced)Waves.crystal(g,round(m.x),round(m.y))
+ if(m.role==='spitter'&&!m.fired){
+  label(m.cast?'!':'...',round(m.x),round(m.y)-27,21,gold,true)
+  for(const side of [-1,1])box(round(m.x)+side*19-4,round(m.y)+8,8,8,gold)
+ }
+ if(m.role==='bounce')for(const sign of [-1,1]){
+  const x=round(m.x)+sign*31,y=round(m.y)
+  for(let i=-2;i<=2;i++)box(x-sign*3*abs(i),y+i*4,5,5,ink)
+ }
 }
 function titleFrame(time){
  const destination=completed?campaign.ending.title:String(highest).padStart(2,'0')+'  '+levels[highest]
@@ -744,9 +762,17 @@ function draw(){
   if(start.textContent!==startText)start.textContent=startText
   return
  }
+ const slam=stage===9&&!quiet.checked&&!reduced()&&s.slam!=null?max(0,1-(s.t-s.slam)/.24):0
+ g.save()
+ if(slam){
+  const offset=round(6*slam*sin(slam*19))
+  g.translate(offset-6,round(5*slam*cos(slam*21))-5)
+  g.scale(812/800,460/450)
+ }
  if(stage===2||stage>=4)Worlds.draw(g,stage,s.world,reduced())
  else g.drawImage(plate,0,0,800,450)
  if(stage===3)Tower.background(g)
+ if(stage===8)stormWeather()
  const still=reduced(),steady=quiet.checked||still
  if(s.practice)Practice.lanes()
  const warning=s.hazard?Waves.warning(s.hazard.centers):s.boss?.lanes.length?Waves.warning(s.boss.lanes):null
@@ -761,6 +787,14 @@ function draw(){
  if(aim.length)drawAim(aim)
  if(blocker)drawAim([blocker])
  const x=round(s.x)
+ if(s.ids.includes('magnet')&&s.power<100){
+  for(const side of [-1,1]){
+   const edge=x+side*117
+   for(let j=0;j<3;j++)box(edge-side*10*j-3,330,6,3,'#a6faff')
+   box(edge-1,323,3,10,ink)
+   box(edge,324,2,8,'#a6faff')
+  }
+ }
  if(!still&&s.rush>0&&s.moving){
   for(let i=0;i<3;i++){
    const tail=round(43+((s.dist+15*i)%45))
@@ -770,7 +804,7 @@ function draw(){
  g.fillStyle='#561b4350';g.beginPath();g.ellipse(x,376,54,7,0,0,PI*2);g.fill()
  // 42 native rows at integer 3x scale. Anchor the soles at y=376.
  const frame=s.moving?Math.floor(s.dist/16)%8:still?8:s.t%3.4>3.25?10:8+Math.floor(s.t*2)%2
- g.save();g.translate(x,376);g.scale(s.moving?-s.face:1,1)
+ g.save();g.translate(x,376-round(19*sin(PI*slam)));g.scale(s.moving?-s.face:1,1)
  if(s.safe>0)g.globalAlpha=steady ? .65 : Math.floor(s.safe*10)%2 ? .45 : 1
  const kick=steady?0:s.flash>.13?3:s.flash>.06?2:s.flash>0?1:0
  const sprite=kick?poses.kicks[kick-1]:poses
@@ -861,9 +895,10 @@ function draw(){
   label(msg('hud','chain',{count:toast.n}),651,y,16,tint,false,80)
   label('+'+toast.points,739,y,18)
  }
- if(s.practice)return Practice.hud()
+ if(s.practice){g.restore();return Practice.hud()}
  if(ventLane)ventBubbles(s.boss)
  if(warning)dangerLanes(s.hazard||s.boss,warning)
+ g.restore()
  encounterHud(damage)
  box(15,14,174,39)
  for(let i=0;i<maxLife();i++)label('♥',31+20*i,34,19,i<s.life?pink:'#83566d')

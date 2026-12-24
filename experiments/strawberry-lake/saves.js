@@ -22,7 +22,7 @@ function saveSystem(gear,wardrobe,count,storage){
   if(outfit.boots!==clothes.boots||outfit.clip!==clothes.clip)throw Error('Invalid outfit.')
   for(const n of stages){
    const mark=mastery[n-1]
-   if(!mark||![0,2,3,4,5].includes(mark.chain)||typeof mark.clean!=='boolean'||
+   if(!mark||!Number.isInteger(mark.chain)||mark.chain<0||mark.chain===1||mark.chain>16||typeof mark.clean!=='boolean'||
      (n>cleared&&(mark.chain||mark.clean)))throw Error('Invalid challenge.')
    const ids=entries[n-1]
    if(!Array.isArray(ids)||ids.length>=n||new Set(ids).size!==ids.length||

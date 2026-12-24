@@ -1,6 +1,8 @@
 // Shared deterministic inputs for the source suite and extracted builds.
 module.exports=function replay(deliberate){
  const result=[]
+ let seed=42
+ Math.random=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/2**32)
  Gear.offer=((offer)=>ids=>offer(ids,()=>0,stage))(Gear.offer)
  toggle(1)
  for(let n=1;n<=10;n++){
@@ -23,11 +25,17 @@ module.exports=function replay(deliberate){
  }
  if(i%8===0){
  const target=s.boss?s.boss.x+34:400
- const threats=s.sweets.filter(m=>!m.passed&&m.y>180&&m.y<332)
+ const threats=s.sweets.filter(m=>!m.passed&&m.y>155&&m.y<332)
  let best=Infinity,aim=s.x
  for(let x=65;x<=735;x+=10){
  if(s.hazard?.centers.some(center=>Math.abs(center-x)<65))continue
- const cost=Math.abs(x-target)+Math.abs(x-s.x)*.4+threats.reduce((v,m)=>v+(Math.abs(x-m.x)<55?600:0),0)
+ if(s.boss?.lanes[0]?.vent&&Math.abs(x-s.boss.lanes[0].x)<65)continue
+ const cost=Math.abs(x-target)+Math.abs(x-s.x)*.28+threats.reduce((v,m)=>{
+  const dx=Math.abs(x-m.x)
+  const near=Math.abs(s.x-m.x)
+  const crosses=(s.x-m.x)*(x-m.x)<0
+  return v+(dx<60?900:0)+(crosses&&m.y>232&&near>44?1050:0)
+ },0)
  if(cost<best){best=cost;aim=x}
  }
  held.clear()

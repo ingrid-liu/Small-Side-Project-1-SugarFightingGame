@@ -1,0 +1,58 @@
+const test=require('node:test')
+const assert=require('node:assert/strict')
+const Waves=require('../../waves.js')
+const Gear=require('../../gear.js')
+
+test('formations vary within bounds and teach new threats in order',()=>{
+ const samples=new Set()
+ let seed=1
+ const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32)
+ for(let stage=1;stage<=10;stage++){
+  const roles=new Set()
+  for(let i=0;i<30;i++){
+   const {group,delay}=Waves.formation(stage,i,50,random)
+   samples.add(group[0].x)
+   assert.ok(delay>1&&delay<4)
+   assert.ok(group.every(m=>m.x>=60&&m.x<=740&&m.y<0))
+   group.forEach(m=>roles.add(m.role))
+   if(i%5===3&&stage>=3)assert.equal(group.length,12)
+  }
+  assert.equal(roles.has('bounce'),stage>=6)
+  assert.equal(roles.has('spitter'),stage>=8)
+ }
+ assert.ok(samples.size>100)
+})
+
+test('ricochet reverses at a wall and floor, re-arms at the top and then exits',()=>{
+ const m={x:36,y:371,vx:-168,v:145,role:'bounce',passed:true}
+ Waves.move(m,6,0,.02)
+ assert.ok(m.vx>0&&m.v<0&&m.bounced)
+ for(let i=0;i<270;i++)Waves.move(m,6,i/120,1/120)
+ assert.ok(!m.passed&&m.v>0)
+ for(let i=0;i<420;i++)Waves.move(m,6,i/120,1/120)
+ assert.ok(m.y>490)
+})
+
+test('a live caster releases only one pair after warning; destroying it cancels both',()=>{
+ for(const dead of [true,false]){
+  const caster={...Waves.candy(300,60,1,8,0,0,false),role:'spitter'}
+  const field=[caster]
+  Waves.tick(field,8,1,.01)
+  assert.equal(caster.cast,1.72)
+  caster.dead=dead
+  Waves.tick(field,8,1.71,.01)
+  assert.equal(field.length,1)
+  Waves.tick(field,8,1.73,.01)
+  Waves.tick(field,8,3,.01)
+  assert.equal(field.length,dead?1:3)
+  if(!dead)assert.ok(field[1].x<field[2].x&&field[1].role==='drop')
+ }
+})
+
+test('normal drafts never pair both rescue cards when alternatives remain',()=>{
+ for(let n=3;n<=10;n++)for(let i=0;i<100;i++){
+  const cards=Gear.offer([],()=>i/100,n).map(c=>c.id)
+  assert.equal(cards.length,3)
+  assert.ok(!cards.includes('shield')||!cards.includes('revive'))
+ }
+})

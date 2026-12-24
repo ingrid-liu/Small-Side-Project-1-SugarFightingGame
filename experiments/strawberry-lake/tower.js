@@ -3,6 +3,7 @@ const Tower = (() => {
  const rules={
   normal:{hp:1,radius:30,gap:45,speed:1},
   double:{hp:2,radius:35,gap:48,speed:1},
+  triple:{hp:3,radius:40,gap:50},
   chocolate:{hp:1,radius:22,gap:36,speed:1.4}
  }
  const pattern=['normal','double','normal','chocolate','normal','chocolate','double','normal']
@@ -11,9 +12,18 @@ const Tower = (() => {
   const {hp,radius,gap,speed}=rules[type]
   Object.assign(m,{type,hp,radius,gap,v:m.v*speed})
  }
+ function armor(m,stage,roll){
+  if(m.type==='normal'&&stage>=5&&roll<.12){
+   Object.assign(m,{type:'triple'},rules.triple)
+  }
+ }
  function damage(m){
   // Earlier stages spawn ordinary sweets without a health field.
   m.hp=(m.hp??1)-1
+  if(m.type==='triple'&&m.hp>0){
+   const {radius,gap}=m.hp===2?rules.double:rules.normal
+   Object.assign(m,{radius,gap})
+  }
   return m.hp===0
  }
 
@@ -67,10 +77,12 @@ const Tower = (() => {
   const x=Math.round(m.x),y=Math.round(m.y)
   if(m.type==='chocolate'){
    stamp(g,bonbon,x-18,y-18,3,['#a04937','#70273a','#eb9558'],ink)
-  }else if(m.type==='double'){
-   const top=y-(m.hp>1?30:16)
-   if(m.hp>1)stamp(g,shell,x-24,top,3,mint,ink)
-   const left=x-(m.hp>1?30:27),base=m.hp>1?top+27:top
+  }else if(m.type==='double'||m.type==='triple'){
+   const top=y-(m.hp===3?40:m.hp===2?30:16)
+   const step=m.hp===3?24:27
+   if(m.hp===3)stamp(g,shell,x-30,top,3,flavors[2],ink)
+   const left=x-(m.hp>1?30:27),base=top+(m.hp-1)*step
+   if(m.hp>1)stamp(g,shell,x-24,base-step,3,mint,ink)
    stamp(g,shell,left,base,3,berry,ink)
    for(const eye of [15,36]){
     rect(g,left+eye,base+10,3,8,ink)
@@ -136,6 +148,6 @@ const Tower = (() => {
   }
   g.restore()
  }
- return {spawn,damage,draw,background}
+ return {spawn,armor,damage,draw,background}
 })()
 if(typeof module!=='undefined')module.exports=Tower

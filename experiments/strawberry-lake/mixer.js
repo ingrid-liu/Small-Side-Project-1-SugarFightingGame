@@ -15,8 +15,9 @@ const cues={
  damage:['damage',.52,0,.16],
  arrival:['arrival',.49,0,.36],
  warning:['warning',.59,0,.28],
- zap:['zap',.49,0,.35],
- press:['press',.55,0,.35],
+ zap:['zap',.52,0,.35,1.16],
+ vent:['transition',.60,0,.52,.63],
+ press:['press',.68,0,.35,.68],
  transition:['transition',.58,0,.52],
  deal:['deal',.56,0,.32],
  coin:['coin',.48,0,.4],
@@ -27,7 +28,7 @@ const cues={
 // lower tier's slot, oldest first, without increasing the four-voice cap.
 const cueTier={
  shot:0,hit:1,charm:1,graze:1,
- chain:2,zap:2,press:2,transition:2,
+ chain:2,zap:2,press:2,vent:2,transition:2,
  charge:3,launch:3,arrival:3,
  warning:4,damage:4,deal:5,coin:5,loss:5
 }
@@ -78,16 +79,18 @@ function effectBus(context,bank=cues){
  }
  function play(key,buffer){
   if(!buffer)return
-  const [,gain,offset,limit]=bank[key]
+  const [,gain,offset,limit,rate=1]=bank[key]
   const duration=Math.min(limit,buffer.duration-offset)
   if(duration<=0||!allow(key))return
   const voice=context.createBufferSource(),volume=context.createGain()
   const now=context.currentTime
   voice.buffer=buffer
+  if(rate!==1)voice.playbackRate.value=rate
+  const end=duration/rate
   volume.gain.setValueAtTime(0,now)
-  volume.gain.linearRampToValueAtTime(gain,now+duration*.05)
-  volume.gain.linearRampToValueAtTime(gain,now+duration*.75)
-  volume.gain.linearRampToValueAtTime(0,now+duration)
+  volume.gain.linearRampToValueAtTime(gain,now+end*.05)
+  volume.gain.linearRampToValueAtTime(gain,now+end*.75)
+  volume.gain.linearRampToValueAtTime(0,now+end)
   connect(voice,volume,key)
   voice.start(now,offset,duration)
  }

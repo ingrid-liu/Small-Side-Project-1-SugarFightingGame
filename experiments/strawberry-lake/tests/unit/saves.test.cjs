@@ -153,7 +153,7 @@ test('older backups preserve clears without inventing special achievements',()=>
  restored.mastery[1].clean=true
  assert.equal(saves.store(restored),false)
  restored.mastery[1].clean=false
- restored.mastery[0].chain=6
+ restored.mastery[0].chain=17
  assert.equal(saves.store(restored),false)
 })
 

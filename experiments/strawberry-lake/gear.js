@@ -38,14 +38,16 @@ const Gear = (() => {
    && (stage === 1 || id !== 'mochi'))
   const picks = []
   while (picks.length < 3 && pool.length) {
-   let tiers = Object.keys(weights).filter(tier => pool.some(card => card.rarity === tier))
+   const excluded=picks.some(c=>c.id==='shield')?'revive':picks.some(c=>c.id==='revive')?'shield':null
+   const eligible=pool.length>3-picks.length?pool.filter(c=>c.id!==excluded):pool
+   let tiers = Object.keys(weights).filter(tier => eligible.some(card => card.rarity === tier))
    // Allow a second Purple only when no other tier remains.
    if (tiers.length > 1 && picks.some(card => card.rarity === 'Purple')) {
     tiers = tiers.filter(tier => tier !== 'Purple')
    }
    let roll = rng() * tiers.reduce((sum, tier) => sum + weights[tier], 0)
    const rarity = tiers.find(tier => (roll -= weights[tier]) < 0)
-   const options = pool.filter(card => card.rarity === rarity)
+   const options = eligible.filter(card => card.rarity === rarity)
    const pick = options[Math.floor(rng() * options.length)]
    picks.push(pick)
    pool.splice(pool.indexOf(pick), 1)

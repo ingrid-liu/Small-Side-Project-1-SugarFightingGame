@@ -43,7 +43,7 @@
     "closeBook": "Close Field Guide",
     "gear": "Gear",
     "chainLabel": "Chain:",
-    "charge": "Pop sweets or dodge closely (+50% per near miss). At 100%, press",
+    "charge": "Pop sweets (+8%) or dodge closely (+35%). At 100%, press",
     "launch": "to hit up to 4 nearby targets.",
     "closeMix": "Close settings",
     "music": "Music",
@@ -133,7 +133,7 @@
     "ice": "Step aside before the frozen sweets thaw.",
     "shift": "Wait for the lane change, then dodge.",
     "chain": "Press X when the dotted line links sweets.",
-    "graze": "Two close dodges fill the chain meter.",
+    "graze": "Three close dodges fill the chain meter.",
     "move": "Move left or right to slip past sweets."
   },
   "rush": {
@@ -360,8 +360,8 @@
     },
     "revive": {
       "name": "Second Chance",
-      "effect": "Survive 1 fatal hit per stage",
-      "note": "Survive one fatal hit per stage. You keep your last heart."
+      "effect": "Fatal hit: return with 2 hearts",
+      "note": "Once per stage, a fatal hit leaves you with two hearts. Fiber Shield is used first."
     },
     "double": {
       "name": "Double Greens",
@@ -385,8 +385,8 @@
     },
     "magnet": {
       "name": "Candy Magnet",
-      "effect": "+30 graze width",
-      "note": "Widen your graze zone by 30 pixels. Candies can charge your shot from farther away."
+      "effect": "Charge from wider dodges",
+      "note": "Let a sweet pass beside you for +35% Chain. It can pass 30 pixels farther away on either side. Your hitbox stays the same."
     },
     "battery": {
       "name": "Leaf Battery",
@@ -400,8 +400,8 @@
     },
     "pulse": {
       "name": "Leaf Pulse",
-      "effect": "+1 chain target",
-      "note": "Your chain shot can jump to one more target."
+      "effect": "Chain up to 16 sweets",
+      "note": "Raise the Chain limit from 12 targets to 16. Save a shot for a dense group."
     },
     "parry": {
       "name": "Berry Parry",
@@ -411,7 +411,7 @@
     "vine": {
       "name": "Vine Link",
       "effect": "+40% chain reach",
-      "note": "Each chain jump reaches 40% farther. Pair with Leaf Pulse to link up to five sweets across wider gaps."
+      "note": "Each chain jump reaches 40% farther. Pair with Leaf Pulse to link up to 16 sweets across wider gaps."
     },
     "mint": {
       "name": "Mint Patch",

@@ -33,7 +33,7 @@ test('preview predicts moving targets without changing combat',async()=>{
   return rows
  })
  for(const [predicted,actual] of results)assert.deepEqual(predicted,actual)
- assert.equal(results[0][0].length,4)
+ assert.equal(results[0][0].length,5)
  assert.deepEqual(results[1][0],[])
  assert.equal(results[3][0].length,5)
 })

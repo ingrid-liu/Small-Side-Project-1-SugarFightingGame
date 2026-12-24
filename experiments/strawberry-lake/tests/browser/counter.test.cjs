@@ -121,5 +121,5 @@ test('Vine Link reaches distant targets and Parry doubles delayed and final-fram
    return [s.best,s.score,state]
   })
  })
- assert.deepEqual(runs,[[0,100,'play'],[4,1000,'play'],[5,1500,'play'],[5,3000,'won']])
+ assert.deepEqual(runs,[[0,100,'play'],[5,1500,'play'],[5,1500,'play'],[5,3000,'won']])
 })

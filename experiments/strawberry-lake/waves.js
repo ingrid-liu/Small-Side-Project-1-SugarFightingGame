@@ -33,11 +33,11 @@ const Waves=(()=>{
   if(run.impact&&now>=run.impact.until)run.impact=null
   if(!run.hazard){
    // Leave a clean handoff to the king's own lane telegraphs, even with Freeze.
-   if(now<(run.nextStrike??(crown?5:9))||run.t>=(crown?26:58))return
+   if(now<(run.nextStrike??(crown?4:9))||run.t>=(crown?26:58))return
    const x=Math.round(run.x)
    const centers=stage===9?[x,x+(x>400?-165:165)]:[x]
    run.hazard={centers,warning:1.4,next:now+1.4,time:now}
-   run.nextStrike=now+(crown?4:stage===8?12:9)
+   run.nextStrike=now+(crown?3.5:stage===8?12:9)
    return 'warn'
   }
   const h=run.hazard
@@ -53,13 +53,51 @@ const Waves=(()=>{
   return distance<(run.ids.includes('magnet')?117:87)?'graze':'miss'
  }
  // Leave the final approach predictable even in the factory.
+ function formation(stage,index,time,rng=Math.random){
+  const late=time>=45
+  const swarm=stage>=3&&index%5===3
+  const count=swarm?12:late?5:time>=15?4:3
+  const cols=swarm?4:count
+  const spacing=62+Math.floor(rng()*23)
+  const span=spacing*(cols-1)
+  const start=60+Math.floor(rng()*(680-span))
+  const shape=Math.floor(rng()*3)
+  const group=[]
+  for(let j=0;j<count;j++){
+   const col=j%cols
+   const offset=swarm?Math.floor(j/cols)*65:shape===0?col%2*49:shape===1?col*24:Math.abs(col-(cols-1)/2)*32
+   const x=start+col*spacing
+   const kind=Math.floor(rng()*3)
+   const special=!swarm&&j===0
+   const role=special&&stage>=8&&index%4===2?'spitter':
+    special&&stage>=6&&index%3===1?'bounce':null
+   group.push({x,y:-32-offset,kind,role,swarm,roll:rng()})
+  }
+  return {group,delay:(swarm?3.25:late?1.35:time>=15?2.05:2.85)*(.88+rng()*.24)}
+ }
  function move(m,stage,now,dt){
+  if(m.role==='bounce'||m.role==='drop'){
+   m.x+=m.vx*dt
+   if(m.x<35||m.x>765){
+    m.x=m.x<35?70-m.x:1530-m.x
+    m.vx=-m.vx
+   }
+   m.y+=m.v*dt
+   if(m.role==='bounce'&&m.y>=372&&m.v>0&&!m.bounced){
+    m.bounced=true
+    m.v=-m.v
+   }else if(m.y<=62&&m.v<0){
+    m.v=-m.v
+    m.passed=false
+   }
+   return
+  }
   const age=now-m.born
   const ease=Math.max(0,Math.min(1,(269-m.y)/90))
   const side=m.kind===1?-1:1
   let sway=0,rate=1
   m.iced=stage===6&&!m.volley&&age>.6&&age<1.05
-  if(!m.volley)switch(stage){
+  if(!m.volley&&!m.swarm)switch(stage){
    case 2:sway=54*Math.sin(2.4*age);break
    case 4:sway=side*72*Math.abs(Math.sin(age*2));break
    case 5:sway=64*Math.sin(1.75*age+m.origin/190);break
@@ -97,6 +135,21 @@ const Waves=(()=>{
   }
   g.restore()
  }
- return {candy,move,crystal,warning,strike,resolveStrike,gap,left,right}
+ function tick(sweets,stage,now,dt){
+  const count=sweets.length
+  for(let i=0;i<count;i++){
+   const m=sweets[i]
+   if(m.dead)continue
+   move(m,stage,now,dt)
+   if(m.role!=='spitter'||m.fired||m.y<55)continue
+   m.cast??=now+.72
+   if(now<m.cast)continue
+   m.fired=true
+   for(const sign of [-1,1]){
+    sweets.push({...candy(m.x,m.y,1,stage,0,now,false),role:'drop',v:185,vx:sign*104,radius:17,gap:32})
+   }
+  }
+ }
+ return {candy,formation,tick,move,crystal,warning,strike,resolveStrike,gap,left,right}
 })()
 if(typeof module!=='undefined')module.exports=Waves

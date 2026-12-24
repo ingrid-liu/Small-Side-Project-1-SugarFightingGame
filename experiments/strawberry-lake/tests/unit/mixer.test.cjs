@@ -40,13 +40,13 @@ test('sample windows stay in the existing recordings and close the volume envelo
  }
  const bus=effectBus(context)
  bus.level(.65)
- for(const [key,[id,gain,offset,duration]] of Object.entries(cues)){
+ for(const [key,[id,gain,offset,duration,rate=1]] of Object.entries(cues)){
   calls.length=0
   bus.play(key,samples[id])
   assert.ok(offset+duration<=samples[id].duration)
   assert.deepEqual(calls[0],[0,4])
   assert.equal(calls[1][0],gain)
-  assert.deepEqual(calls[3],[0,4+duration])
+  assert.deepEqual(calls[3],[0,4+duration/rate])
   assert.deepEqual(calls[4],[samples[id],4,offset,duration])
  }
 })

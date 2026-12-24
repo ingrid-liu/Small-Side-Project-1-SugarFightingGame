@@ -8,9 +8,13 @@ place and play in one tab so you can find your progress again.
 
 - **Left / Right arrows** move Taro. Tap **Space** to shoot or hold to repeat.
 - Let a sweet pass close without touching you to **graze** it. Each graze
-  fills half the meter. Popping sweets also builds charge.
+  adds 35% charge, or 50% for a stage hazard. A pop adds 8%; the
+  third quick pop gives 20% instead (no more than two seconds apart).
+  Extra jumps do not recharge the meter. Practice grants 50% per graze.
 - At 100%, line up under a cluster and press **X** or click **Chain**.
   The shot jumps between nearby sweets. Space never spends your charge.
+  It can link 12 sweets, or 16 with Leaf Pulse. From stage 3, watch
+  for a tight group of twelve. A charged hit breaks all armor layers.
   When a dotted line connects sweets, the number beside X estimates the
   chain if you fire now. Moving targets and new shots can change the result.
   A gold segment on the boss health bar and **BOSS -3 HP** (or the
@@ -42,6 +46,17 @@ no damage and your save stays unchanged.
 With Juicer, each regular shot starts as an orange carrot. After hitting
 one sweet, it loses the tip and can hit one more. Chain and Mochi shots
 keep their own effects.
+
+Two-layer macarons take two normal hits. From stage 5 a gold top marks
+three layers. From stage 6, donuts with side arrows ricochet off the
+walls and bounce off the floor once. From stage 8, a marked sweet shows
+an exclamation point before spitting two small sweets. Shoot it early
+or include the pair in a chain. Missed sweets do not cost hearts.
+
+Candy Magnet widens the near-miss zone by 30 pixels on both sides.
+Look for the cyan marks beside Taro while charging. Fiber Shield blocks
+the first hit. Second Chance saves you from a fatal hit with two hearts,
+once per stage. If you own both, the shield triggers first.
 
 Choose **Strawberry Lake** to begin or **Continue** for the highest unlocked
 stage. Select **Play** after the story. On **Map**, use Left / Right to

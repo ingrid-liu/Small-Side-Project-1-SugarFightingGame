@@ -21,7 +21,7 @@ const Chain=(()=>{
   })
  }
  function path(first,sweets,ids){
-  const targets=[first],limit=ids.includes('pulse')?5:4
+  const targets=[first],limit=ids.includes('pulse')?16:12
   while(targets.length<limit){
    const from=targets.at(-1)
    let nearest,reach=gear.reach(ids)
@@ -61,7 +61,7 @@ const Chain=(()=>{
     if(boss)encounter.step(boss,dt,(x,y,kind)=>{
      sweets.push(waves.candy(x,y,kind,stage,t,world,true))
     },s.x)
-    for(const m of sweets)if(!m.dead)waves.move(m,stage,world,dt)
+    waves.tick(sweets,stage,world,dt)
    }
    for(const b of shots){
     if(b.dead)continue

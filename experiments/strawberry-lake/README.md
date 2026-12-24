@@ -31,11 +31,12 @@ hit flashes and freezes decorative world animation.
 
 Move with Left and Right. Tap Space for one shot or hold it to repeat.
 All stages require a keyboard. Old auto-fire preferences are ignored.
-Each candy kill adds 10% charge. Each group of three kills with at most
-two seconds between successive kills adds another 20%. Grazes grant 50%.
+Each direct candy kill adds 8% charge. Each group of three direct kills with
+at most two seconds between kills adds another 12%. Grazes grant 35%,
+or 50% for stage hazards and the practice tutorial.
 Damage does not drain charge. At 100%, press X or click Chain to fire;
 Space never spends charge. The special resets the streak and its kills
-start charging the next shot. A four-target chain restores 60%.
+start charging the next shot only on the first target. Extra jumps do not refill it.
 Each jump takes 90 ms. The first four targets award 100, 200, 300 and
 400 points. The running total under the score counts only that chain.
 Reduce flashes or system reduced motion keeps the links static.
@@ -61,6 +62,11 @@ The second stage adds lateral movement and requires 60 seconds of survival.
 Clear Candy Waltz to open Macaron Tower. Fight the Macaron Queen alongside
 smaller fast chocolates and macarons with two layers. A charged chain
 breaks both layers at once. Select an unlocked stage in the Stages menu.
+Formation shape, spacing, position, sprite and timing vary per attempt.
+Starting at stage 3, clusters of twelve offer a Chain opportunity.
+Stage 5 introduces three-layer armor. Stage 6 adds ricochets and stage
+8 adds casters that release two destructible sweets after a 0.72s warning.
+Freeze suspends both the cast and movement. Ordinary leaks never cost HP.
 Map opens the walking route. Use arrows to select unlocked stops, Enter
 to enter, or click a marker. Next after a clear walks to the next stop.
 Each location opens on a story frame with its win condition. Select Play
@@ -134,7 +140,7 @@ combat stats. See the [reward table](../../docs/toy-room.md).
 Open Field Guide before a run or while paused to inspect the eighteen cards.
 Juicer unlocks at 2, Double Greens at 4, Freeze at 5 and Veggie Storm at 6.
 Candy Magnet widens grazes; Leaf Battery fills the meter; Berry Heart grants
-an extra heart; Leaf Pulse chains to a fifth target.
+an extra heart; Leaf Pulse extends the limit from twelve to sixteen targets.
 Berry Parry (stage 7) primes a single charged shot on a graze. The next X
 doubles chain points or deals 6 damage on direct boss contact. A miss spends
 the bonus. Vine Link (stage 8) increases jump distance from 145 to 203 pixels.
@@ -162,6 +168,8 @@ Mochi assists a regular shot at most once every two seconds, aiming at
 the closest eligible candy or the boss. The black collar's yellow charm
 lights when the two-second cooldown ends. Contact neither deals nor blocks
 damage. Fiber Shield shows three orbiting leaves but blocks only one hit.
+Second Chance restores two hearts on a fatal hit once per stage. Both
+defenses can stack, but the draft separates them when alternatives exist.
 Drafting clears combat inputs. Space and Enter cannot confirm a card.
 Taro's gear layers follow each stride; the shield and extra heart vanish
 when consumed. These are visual cues, not changes to the hitbox.

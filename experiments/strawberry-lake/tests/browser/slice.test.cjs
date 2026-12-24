@@ -98,7 +98,7 @@ test('complete all three stages with keyboard controls, carry gear and reopen th
  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
 })
 
-test('skip, reduced motion, two grazes and a four-target chain',async()=>{
+test('skip, reduced motion, three grazes and a four-target chain',async()=>{
  assert.equal(await p.evaluate(()=>{toggle();toggle();return state}),'play')
  await p.emulateMedia({reducedMotion:'reduce'})
  await p.reload()
@@ -106,7 +106,7 @@ test('skip, reduced motion, two grazes and a four-target chain',async()=>{
  const result=await p.evaluate(()=>{
   toggle()
   s.sweets=[]
-  for(const x of [s.x-60,s.x+60])spawn(x,331,0)
+  for(const x of [s.x-60,s.x+60,s.x+78])spawn(x,331,0)
   advance(.005)
   const charge=s.power
   for(const offset of [0,70,140,210])spawn(s.x+offset,240,1)
@@ -114,7 +114,7 @@ test('skip, reduced motion, two grazes and a four-target chain',async()=>{
   for(let i=0;i<40&&state==='play';i++)advance(1/120)
   return [state,charge,s.power,s.best,s.score]
  })
- assert.deepEqual(result,['draft',100,60,4,1000])
+ assert.deepEqual(result,['draft',100,8,4,1000])
 })
 
 test('selection stops time, ignores Escape and restores the entry kit on retry',async()=>{
@@ -159,7 +159,7 @@ test('shield precedes revive; spent defenses do not trigger again',async()=>{
   const second=s.life
   takeHit()
   return [first,second,s.life]
- }),['shield',1,0])
+ }),['shield',2,1])
 })
 
 test('Freeze and Storm change combat without stopping the stage timer',async()=>{
@@ -279,13 +279,14 @@ test('kills, streak expiry, graze cap, damage and manual chain release',async()=
   }
   special()
   history.push(s.shots.length)
+  graze(s.x)
   spawn(s.x+60,331,0)
   advance(.005)
   takeHit()
   draw()
   return [...history,s.power,get('chain').textContent]
  })
- assert.deepEqual(values,[10,20,30,40,70,0,100,'X  Chain!'])
+ assert.deepEqual(values,[8,16,24,32,52,0,100,'X  Chain!'])
  await p.keyboard.press('Space')
  assert.equal(await p.evaluate(()=>s.power),100)
  await p.keyboard.press('x')

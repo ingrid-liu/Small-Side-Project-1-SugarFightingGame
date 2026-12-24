@@ -15,6 +15,13 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-24 | Playtest revision: swarms, armor and reactive enemies
+
+- Vary wave placement, timing and shape. Add twelve-target swarms, triple armor, floor and wall ricochets, and telegraphed pairs of destructible minions. Leaks cost no hearts. Leave a four-second handoff before the Macaron Queen.
+- Charge 8/8/20 on quick direct kills, 35 on ordinary grazes and 50 on stage hazards. Extra jumps grant no charge. Resolve up to 12 or 16 targets before dealing cards and preserve the new records in backups.
+- Separate shield and revival offers when possible. Restore two hearts on lethal rescue. Mark the extra graze range and add flame, rain, lightning and press feedback with comfort overrides. New Sound files failed to download; the game uses retimed existing recordings.
+- 310 of 311 tests passed before the stage 3 handoff. The failed three-stage replay and the thirty-star replay both passed after that change. All three desktop browser delivery checks passed. Earlier simple steering benchmark: 13 of 15 clears, not a human win-rate estimate.
+
 ## 2026-12-24 | Postgame Boss Rush
 
 - Unlock a five-fight time challenge on the completed recap. Draft one card between bosses, reset hearts and defenses per round, and retain cumulative points and combat time.

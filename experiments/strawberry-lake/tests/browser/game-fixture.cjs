@@ -15,6 +15,10 @@ before(async()=>{
  browser=await chromium.launch({args:['--single-process','--disable-gpu']})
  p=await browser.newPage({viewport:{width:1200,height:800},reducedMotion:'no-preference'})
  await p.context().setOffline(true)
+ await p.addInitScript(()=>{
+  let seed=42
+  Math.random=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/2**32)
+ })
  p.on('request',request=>{
   if(/^https?:/.test(request.url()))errors.push('External request: '+new URL(request.url()).origin)
  })
