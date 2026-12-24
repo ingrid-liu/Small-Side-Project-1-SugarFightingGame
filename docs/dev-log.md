@@ -15,6 +15,11 @@ Updated 2026-12-24 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-24 | Modular gameplay checks
+
+- Split rule, combat, progress, story, audio and interface checks into independent jobs. Build one temporary offline HTML per browser invocation, retaining fresh browser profiles and the single-file fallback. Keep diagnostic frame timing and long balance runs opt-in.
+- The first full run exposed an outdated Truffle marker probe. Updated the outer-lane height and added a second pixel check for the dot. All eight encounter and guard tests passed on rerun. Local unit suite: 148 checks in about 1.25 seconds.
+
 ## 2026-12-24 | Boss finish and return to the kitchen
 
 - Capture the final campaign frame with settled score and empty boss bar. Scatter pieces of the actual boss sprite within the existing 1.2-second red thread wipe. Keep practice and survival separate, suppress shards with reduced flashes and bypass the wipe with reduced motion.

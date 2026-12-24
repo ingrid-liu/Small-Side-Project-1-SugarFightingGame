@@ -287,6 +287,22 @@ and display scaling on clean Windows and Mac machines.
 
 ### Game tests
 
+From this directory, use the same suite names locally and in GitHub Actions:
+
+- `node tests/run.cjs unit` runs all rules without Playwright.
+- `node tests/run.cjs combat progress` combines fights, dodge checks, gear,
+  the ten-stage replay and saves. Names can be combined without duplication.
+- `node tests/run.cjs story audio interface` covers presentation and controls.
+- `node tests/run.cjs browser` runs all five browser groups.
+- `node tests/run.cjs all` includes both rules and browser checks.
+
+Each invocation builds the standalone game once if needed. Files keep
+independent Chromium profiles. Add browser names to the groups in
+`tests/run.cjs`; unassigned browser tests run in `interface`. Put exploratory
+timings and longer balance reports in `tests/bench`, outside the gate.
+The gameplay workflow checks pull requests and pushes to `test/game-suites`
+or `test/platform-checks` in parallel jobs, without uploading builds.
+
 Run `node --test tests/bench/frames.cjs` separately on an idle machine for
 720p browser diagnostics. It samples animation callbacks, JavaScript draw
 time, footer mutations and projectile counts during three encounters and

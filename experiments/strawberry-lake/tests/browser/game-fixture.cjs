@@ -6,12 +6,13 @@ const path=require('node:path')
 const {pathToFileURL}=require('node:url')
 const {execFileSync}=require('node:child_process')
 function useGame(){
-const temp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'lake-'))
-const file=path.join(temp,'lake.html')
+const shared=process.env.SUGAR_TEST_HTML
+const temp=shared?null:fs.mkdtempSync(path.join(require('node:os').tmpdir(),'lake-'))
+const file=shared||path.join(temp,'lake.html')
 const errors=[]
 let browser,p
 before(async()=>{
- execFileSync(process.execPath,[path.resolve(__dirname,'../../build.cjs'),file])
+ if(!shared)execFileSync(process.execPath,[path.resolve(__dirname,'../../build.cjs'),file])
  browser=await chromium.launch({args:['--single-process','--disable-gpu']})
  p=await browser.newPage({viewport:{width:1200,height:800},reducedMotion:'no-preference'})
  await p.context().setOffline(true)
@@ -34,7 +35,7 @@ beforeEach(async()=>{
 })
 after(async()=>{
  await browser?.close()
- fs.rmSync(temp,{recursive:true,force:true})
+ if(temp)fs.rmSync(temp,{recursive:true,force:true})
  assert.deepEqual(errors,[])
 })
 return ()=>p

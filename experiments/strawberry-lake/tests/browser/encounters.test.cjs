@@ -72,10 +72,12 @@ test('lane warning and timer stay visible over the boss and below Taro',async()=
    s.x=x
    s.boss.x=x
    draw()
-   return [sample(x,210),sample(x-15,385),expected]
+   // The outside Truffle lane sits below the HUD and above the escort.
+   const top=n===5?114:201
+   return [sample(x,top+9),sample(x,top+24),sample(x-15,385),expected]
   })
  })
- for(const [symbol,bar,expected] of pixels)assert.deepEqual([symbol,bar],[expected,expected])
+ for(const [symbol,dot,bar,expected] of pixels)assert.deepEqual([symbol,dot,bar],[expected,expected,expected])
 })
 
 test('boss alerts follow stage time during freeze and survive pause and drafts',async()=>{
