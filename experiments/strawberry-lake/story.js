@@ -84,7 +84,8 @@ function resultStars(x,y){
  box(x-144,y-16,288,32,ink)
  Mastery.rating(g,x-99,y-1,marks,25,3)
  const total=Mastery.total(clearedStages(),mastery)
- label(total===finalStage*3?hud.master:s.newStars?msg('hud','newStars',{count:s.newStars}):hud.stars,x+1,y,14,gold)
+ const reward=s.newOpal?collection.opal:total===finalStage*3?hud.master:s.newStars?msg('hud','newStars',{count:s.newStars}):hud.stars
+ label(reward,x+1,y,14,s.newOpal?'#79ffff':gold,false,92)
  label(total+' / '+finalStage*3,x+98,y,16)
 }
 

@@ -59,6 +59,7 @@ let journey,route,stop=1
 const saves=saveSystem(Gear,Wardrobe,finalStage,()=>localStorage)
 const initial=saves.load()
 let {highest,completed,wearing}=initial
+let prism=initial.prism===true
 unlocked=highest>=2
 musicBox=highest>=3
 let badge=highest>=4
@@ -252,7 +253,7 @@ get('mixer').addEventListener('close',stopPreview)
 let checkpoint=[]
 const entries=[[],...initial.entries]
 function snapshot(){
- return {game:'Sugar Journey',version:1,highest,completed,wearing,
+ return {game:'Sugar Journey',version:1,highest,completed,wearing,...(prism?{prism:true}:{}),
   records:records.slice(1),entries:entries.slice(1),outfit:selectedClothes(),mastery}
 }
 function saveProgress(){
@@ -361,6 +362,11 @@ function status(next,restoring=false){
   if(next==='won'&&stage===2)musicBox=true
   if(next==='won'){
    if(stage===finalStage)completed=true
+   if(s.newStars&&hasOpal()){
+    s.newOpal=wearing=prism=true
+    refreshKit()
+    get('encounter').textContent+=' '+msg('hud','gift',{name:collection.opal})
+   }
    if(!reduced()){
     const frame=surface(800,450)
     frame.drawImage(canvas,0,0)
@@ -371,7 +377,7 @@ function status(next,restoring=false){
    highest=max(highest,stage+1)
    entries[stage+1]=[...s.ids]
   }
-  if(first)get('room').textContent=ui.newGift
+ if(first||s.newOpal)get('room').textContent=ui.newGift
   s.record=s.score>records[stage]
   records[stage]=max(records[stage],s.score)
   saveProgress()

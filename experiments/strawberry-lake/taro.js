@@ -136,7 +136,7 @@ function classicTaro(ids=[],wearing=false,outfit={},kick=0) {
      {e:edge,f:fill,h:'#4c182b',w:'#fff9ec'})
   }
   layer(16,21,['...a...','..aba..','aabbbaa','.abbba.','..aba..','.aa.aa.'],
-    wearing?{a:'#ffb322',b:'#fff593'}:{a:'#994ab2',b:'#edb5ff'})
+    outfit.prism?{a:'#29ddee',b:'#dcffff'}:wearing?{a:'#ffb322',b:'#fff593'}:{a:'#994ab2',b:'#edb5ff'})
   if(wearing)dot(18,23+bob,'#ffffff')
   frames.push(c.canvas)
  }

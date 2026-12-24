@@ -146,7 +146,10 @@ Check **Map** for three stars per stage: clear it, clear it with a chain
 of at least three sweets in one shot, and clear it without losing a heart.
 Blocking a hit is fine; gaining a heart later won't undo damage. Separate
 wins count, so you can focus on one goal at a time. Extra stars never gate
-progress. Earn all 30 for **Star Master**.
+progress. Earn all 30 for **Star Master** and the ice-blue **Opal Star**.
+The final star equips it automatically. Swap it in Backpack > Keepsakes.
+Existing 30-star saves keep their current look until you choose the Opal Star.
+All three badges are cosmetic.
 
 ## Journey album
 

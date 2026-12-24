@@ -1,0 +1,48 @@
+const test=require('node:test')
+const assert=require('node:assert/strict')
+const page=require('./game-fixture.cjs').useGame()
+
+test('a replay unlocks Opal once; clips, boots and every kick keep the equipped star',async()=>{
+ const p=page()
+ await p.evaluate(()=>{
+  highest=10
+  completed=badge=wearing=unlocked=musicBox=true
+  mastery.forEach(m=>{m.clean=true;m.chain=3})
+  mastery[3].clean=false
+  status('ready')
+ })
+ await p.click('#room')
+ await p.click('#opal')
+ assert.match(await p.innerText('#note'),/30 stars/)
+ assert.equal(await p.evaluate(()=>prism),false)
+ await p.click('#close')
+ await p.evaluate(()=>{toggle(4);status('won')})
+ await p.click('#room')
+ assert.match(await p.innerText('#note'),/Opal Star.*Equipped/)
+ assert.equal(await p.innerText('#count'),'4 / 4')
+ await p.click('#closet')
+ await p.click('#gift4')
+ await p.click('#gift5')
+ const opalFrames=()=>p.evaluate(()=>[poses,...poses.kicks].flatMap(set=>set.map(c=>{
+  const pixels=c.getContext('2d').getImageData(20,23,12,12).data
+  return pixels.some((v,i)=>i%4===0&&v===41&&pixels[i+1]===221&&pixels[i+2]===238)
+ })).filter(Boolean).length)
+ assert.equal(await opalFrames(),44)
+ await p.reload()
+ await p.waitForSelector('#room:enabled')
+ assert.equal(await opalFrames(),44)
+ await p.click('#room')
+ await p.click('#opal')
+ assert.match(await p.innerText('#note'),/Starlight Badge.*Equipped/)
+ await p.click('#badge')
+ assert.match(await p.innerText('#note'),/Felt Star.*Equipped/)
+ await p.click('#close')
+ await p.evaluate(()=>{toggle(4);status('won')})
+ assert.deepEqual(await p.evaluate(()=>[prism,wearing,hasOpal()]),[false,false,true])
+ await p.reload()
+ await p.waitForSelector('#room:enabled')
+ assert.equal(await opalFrames(),0)
+ await p.click('#room')
+ await p.click('#opal')
+ assert.equal(await opalFrames(),44)
+})

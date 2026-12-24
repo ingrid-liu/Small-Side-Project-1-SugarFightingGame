@@ -43,7 +43,9 @@ dialog::backdrop{background:#221426ec}
 .toy::before{content:'';display:block;width:100%;height:100%}
 #carousel::before{background-position:33.333% center}
 #shelf #badge{left:67%;top:58%;width:9%}
-#badge::before,#chest{background-position:66.667% center}
+#shelf #opal{left:78%;top:60%;width:9%}
+#badge::before,#opal::before,#chest{background-position:66.667% center}
+#opal.prism::before,#chest.prism{filter:hue-rotate(144deg) brightness(1.22) drop-shadow(0 3px 2px #31132677)}
 #badge.felt::before{background-position:right center}
 #chest{position:absolute;left:24.95%;top:45%;width:10%;aspect-ratio:3/4;pointer-events:none}
 #chest::after{content:'';position:absolute;left:68%;top:29%;width:25%;aspect-ratio:1;background:white;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
@@ -266,6 +268,7 @@ dialog output{font-size:14px;line-height:1.45}
 <button class="toy" id="carousel" aria-label="{{ui.musicBox}}"></button>
 <span id="chest" hidden></span>
 <button class="toy" id="badge" aria-label="{{ui.badge}}"></button>
+<button class="toy" id="opal" hidden></button>
 </div>
 <section><output id="note"></output><button id="wear" hidden>{{ui.swap}}</button><button id="go">{{ui.play}}</button></section>
 </dialog>

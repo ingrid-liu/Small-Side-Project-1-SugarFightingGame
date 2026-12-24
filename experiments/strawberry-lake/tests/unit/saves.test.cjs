@@ -6,6 +6,21 @@ function create(data={}){
  const db={getItem:k=>data[k]??null,setItem:(k,v)=>data[k]=v}
  return system(gear,wardrobe,10,()=>db)
 }
+test('Opal Star survives portable backups only with complete mastery',()=>{
+ const saves=create()
+ const gold={...saves.fresh(),completed:true,highest:10,wearing:true,
+  mastery:Array.from({length:10},()=>({chain:3,clean:true}))}
+ const opal={...gold,prism:true}
+ assert.ok(!saves.same(gold,opal))
+ assert.deepEqual(saves.parseImport(saves.portable(opal).text),opal)
+ assert.deepEqual(saves.parse(JSON.stringify(gold)),gold)
+ for(const patch of [{wearing:false},{prism:1},{mastery:undefined},{completed:false},
+  {mastery:[{chain:2,clean:true},...gold.mastery.slice(1)]},
+  {mastery:[{chain:4,clean:false},...gold.mastery.slice(1)]}]){
+  assert.throws(()=>saves.parseImport(JSON.stringify({...opal,...patch})))
+ }
+})
+
 test('damaged active progress exposes a readable backup but protects the record',()=>{
  const backup=create().fresh()
  backup.highest=4

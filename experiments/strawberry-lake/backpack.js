@@ -1,4 +1,8 @@
+function hasOpal(){
+ return completed&&Mastery.total(finalStage,mastery)===finalStage*3
+}
 function initBackpack(selection){
+ const outfit=()=>({...Wardrobe.outfit(selection),prism})
  const room=get('home')
  const clearedStages=()=>completed?finalStage:highest-1
  let temporary=false
@@ -48,7 +52,7 @@ function initBackpack(selection){
     selection=Wardrobe.toggle(selection,item.stage,clearedStages())
     temporary=!saveProgress()
     updateOutfit()
-    poses=playerSprites(s.ids,wearing,Wardrobe.outfit(selection))
+    poses=playerSprites(s.ids,wearing,outfit())
    }
    showOutfit(item)
   }
@@ -59,7 +63,8 @@ function initBackpack(selection){
   get('gifts').setAttribute('aria-pressed',String(!outfits))
   get('closet').setAttribute('aria-pressed',String(outfits))
   get('wear').hidden=outfits||!badge
-  get('count').textContent=outfits?max(0,clearedStages()-3)+' / '+Wardrobe.items.length:min(3,clearedStages())+' / 3'
+  get('count').textContent=outfits?max(0,clearedStages()-3)+' / '+Wardrobe.items.length:
+   completed?(hasOpal()?4:3)+' / 4':min(3,clearedStages())+' / 3'
   if(outfits){
    const focus=state==='won'&&stage>=4?stage:max(4,clearedStages())
    showOutfit(Wardrobe.items.find(item=>item.stage===focus))
@@ -74,7 +79,7 @@ function initBackpack(selection){
   get('note').textContent=owned?msg('collection','detail',{item:name,status:level}):
    msg('collection','collect',{level,item:name})
   if(n===3&&owned)get('note').textContent=sessionNote(msg('collection','detail',{
-   item:wearing?name:collection.felt,status:collection.equipped
+   item:prism?collection.opal:wearing?name:collection.felt,status:collection.equipped
   }))
   if(owned&&play&&n<3)soundEffect('coin')
  }
@@ -83,6 +88,12 @@ function initBackpack(selection){
   get('badge').classList.toggle('felt',wearing)
   get('badge').ariaLabel=wearing?collection.felt:ui.badge
   get('chest').hidden=!wearing
+  get('chest').classList.toggle('prism',prism)
+  const extra=get('opal')
+  extra.hidden=!completed
+  extra.classList.toggle('locked',!hasOpal())
+  extra.classList.toggle('prism',!prism&&hasOpal())
+  extra.title=extra.ariaLabel=!hasOpal()?collection.opalGoal:prism?ui.badge:collection.opal
   get('wear').hidden=!badge
   get('wear').textContent=wearing?collection.wearFelt:collection.wearGold
  }
@@ -91,23 +102,30 @@ function initBackpack(selection){
   get('carousel').classList.toggle('locked',!musicBox)
   dress()
   updateOutfit()
-  shelfPage(state==='won'&&stage>=4)
+  shelfPage(state==='won'&&stage>=4&&!s.newOpal)
+  if(s.newOpal)showToy(3)
   get('go').textContent=state==='ready'&&unlocked&&!completed?levels[highest]:get('start').textContent
   room.showModal()
  }
  get('pin').onclick=()=>showToy(1,true)
  get('carousel').onclick=()=>showToy(2,true)
- get('wear').onclick=get('badge').onclick=()=>{
+ function equipStar(gold,opal){
   if(badge){
-   wearing=!wearing
+   wearing=gold
+   prism=opal
    temporary=!saveProgress()
    dress()
-   poses=playerSprites(s.ids,wearing,Wardrobe.outfit(selection))
+   poses=playerSprites(s.ids,wearing,outfit())
   }
   showToy(3)
+ }
+ get('wear').onclick=get('badge').onclick=()=>equipStar(!wearing,false)
+ get('opal').onclick=()=>{
+  if(hasOpal())equipStar(true,!prism)
+  else get('note').textContent=collection.opalGoal
  }
  get('room').onclick=openRoom
  get('close').onclick=()=>room.close()
  get('go').onclick=()=>{room.close();toggle()}
- return {room,clearedStages,outfit:()=>Wardrobe.outfit(selection),selectedClothes:()=>({...selection})}
+ return {room,clearedStages,outfit,selectedClothes:()=>({...selection})}
 }

@@ -28,7 +28,10 @@ function saveSystem(gear,wardrobe,count,storage){
    if(!Array.isArray(ids)||ids.length>=n||new Set(ids).size!==ids.length||
       ids.some(id=>!validCard(id,n))||(n>highest&&(ids.length||records[n-1])))throw Error('Invalid stage.')
   }
+  if(data.prism!==undefined&&(typeof data.prism!=='boolean'||data.prism&&
+    (!wearing||!completed||mastery.some(m=>!m.clean||m.chain<3))))throw Error('Invalid mastery badge.')
   return {game:'Sugar Journey',version:1,highest,completed,records,entries,wearing,outfit:clothes,
+   ...(data.prism?{prism:true}:{}),
    mastery:mastery.map(({chain,clean})=>({chain,clean}))}
  }
  function fits(ids,index){

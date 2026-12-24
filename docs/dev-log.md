@@ -15,6 +15,11 @@ Updated 2026-12-24 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-24 | Opal Star for complete mastery
+
+- Unlock a fourth keepsake on earning all 30 stars. Equip the new badge once, including on a replay clear. Existing perfect profiles retain their look. Store the optional selection in version 1 backups only for eligible players.
+- Passed 177 regression checks and 17 focused checks (overlapping), including the full 30-star replay, 44 pixel poses, switching back to felt, outfit changes, reload and backup validation. Verified ten stages and restart offline and over both local web formats on Mac Chromium.
+
 ## 2026-12-24 | Truffle summons Cocoa Guards
 
 - Three one-hit guards escort Truffle during alternate attacks. Punch a hole, pierce the line or cash it in as a Chain. Keep boss health and the deadline unchanged. The guide now has nine portraits.
