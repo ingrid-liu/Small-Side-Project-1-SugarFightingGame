@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sugar Sound Lab</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff8ef;color:#411832;font:16px system-ui;accent-color:#b32057}
+header{background:100% 0/200% 200% url(ASSET:village.png);image-rendering:pixelated;aspect-ratio:16/9;max-width:708px;margin:auto;border-bottom:5px solid}
+main{margin:auto;padding:24px 16px;max-width:740px}
+h1{font:bold 36px Georgia;margin:0}
+p{margin:6px 0 24px}
+div,label{display:flex;align-items:center;gap:10px;margin:14px 0}
+button,select{background:white;border:2px solid;color:inherit;border-radius:6px;padding:10px;font:600 15px system-ui;cursor:pointer;min-height:46px}
+button{flex:1}
+button:hover,button:active{background:#ffdf94}
+button[aria-pressed=true],#play{background:#491932;color:white;border-color:#491932}
+#play{flex:none;width:48px;border-radius:50%}
+input{flex:1;min-width:0}
+time{font:16px monospace}
+label{font-weight:600}
+span{width:70px}
+section{margin-top:26px;padding-top:8px;border-top:1px solid #d9bec4}
+#pads{flex-wrap:wrap}
+#pads button{background:#c3eee2}
+#pads button:active{background:#ffdf94}
+@media(max-width:530px){div:first-of-type{flex-wrap:wrap}select{width:100%}h1{font-size:30px}}
+</style>
+<header></header>
+<main>
+<h1>Sugar Sound Lab</h1>
+<p>Original music by Ingrid</p>
+<div>
+<button id="dry" aria-pressed="true">A / Original</button>
+<button id="wet" aria-pressed="false">B / New mix</button>
+<select aria-label="Mix preset" id="scene">
+<option>Story</option><option>Menu</option><option>Battle</option><option>Boss</option>
+</select>
+</div>
+<audio loop preload="auto" src="AUDIO:bgm.wav"></audio>
+<div>
+<button aria-label="Play" id="play">&#9654;</button>
+<input aria-label="Seek" id="seek" type="range" min="0" value="0" step=".01">
+<time>0:00</time>
+</div>
+<label><span>Music</span><input id="music" type="range" value="45"></label>
+<section>
+<label><span>Effects</span><input id="effects" type="range" value="65"></label>
+<div id="pads"></div>
+</section>
+<output role="alert"></output>
+</main>
+<script>
+/* MIXER */
+const el=id=>document.getElementById(id)
+const track=document.querySelector('audio')
+const clips={point:'AUDIO:point_get.flac',coin:'AUDIO:get_coin.wav',loss:'AUDIO:game_over.wav'}
+const presets={Story:[1,-2,-5],Menu:[-2,0,2],Battle:[-3,-3,1],Boss:[3,-1,-2]}
+let ctx,bus,level,filters
+const buffers={}
+function mix(active){
+ el('dry').setAttribute('aria-pressed',!active)
+ el('wet').setAttribute('aria-pressed',active)
+ if(!ctx)return
+ const gains=presets[el('scene').value]
+ filters.forEach((node,i)=>node.gain.setTargetAtTime(active?gains[i]:0,ctx.currentTime,.02))
+}
+function volumes(){
+ if(!ctx)return
+ level.gain.setTargetAtTime(el('music').value*.006,ctx.currentTime,.01)
+ bus.level(el('effects').value*.01)
+}
+function start(){
+ if(!ctx){
+  ctx=new AudioContext()
+  bus=effectBus(ctx)
+  level=ctx.createGain()
+  filters=[['lowshelf',220],['peaking',2200],['highshelf',5000]].map(([type,hz])=>{
+   const node=ctx.createBiquadFilter()
+   node.type=type
+   node.frequency.value=hz
+   return node
+  })
+  filters.reduce((source,node)=>source.connect(node),ctx.createMediaElementSource(track)).connect(level).connect(ctx.destination)
+  level.gain.value=0
+  volumes()
+  mix(el('wet').ariaPressed==='true')
+ }
+ return ctx.resume()
+}
+function fail(error){document.querySelector('output').textContent=error.message}
+el('dry').onclick=()=>mix(false)
+el('wet').onclick=el('scene').onchange=()=>mix(true)
+el('music').oninput=el('effects').oninput=volumes
+el('play').onclick=async()=>{
+ try{
+  await start()
+  if(track.paused)await track.play()
+  else track.pause()
+ }catch(error){fail(error)}
+}
+track.onplay=track.onpause=()=>{
+ el('play').ariaLabel=track.paused?'Play':'Pause'
+ el('play').textContent=track.paused?'\u25b6':'II'
+}
+el('seek').oninput=()=>track.currentTime=Number(el('seek').value)
+track.ontimeupdate=track.onloadedmetadata=()=>{
+ const t=Math.floor(track.currentTime)
+ el('seek').max=track.duration
+ el('seek').value=track.currentTime
+ document.querySelector('time').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')
+}
+for(const [key,title] of Object.entries({shot:'Shot',hit:'Hit',chain:'Chain',transition:'Portal',coin:'Reward',loss:'Defeat'})){
+ const button=document.createElement('button')
+ button.textContent=title
+ button.onclick=async()=>{
+  try{
+   await start()
+   const id=cues[key][0]
+   buffers[id]??=fetch(clips[id]).then(r=>r.arrayBuffer()).then(data=>ctx.decodeAudioData(data))
+   bus.play(key,await buffers[id])
+  }catch(error){fail(error)}
+ }
+ el('pads').append(button)
+}
+</script>
+</html>

@@ -24,6 +24,8 @@ local JavaScript. The other art studies are not bundled by this build.
 
 ## Audio
 
+Ingrid confirmed authorship of the original music in bgm.wav. This does
+not establish the origin of the three individual effects or approve a release.
 All four files come from [the original sound directory](../../sound/) at
 commit a00a315. The [Python prototype](../../legacy/SugarFighting_prototype.py)
 names bgm.wav, get_coin.wav and game_over.wav. Repository presence is the

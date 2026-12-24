@@ -15,6 +15,10 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | Private sound lab
+
+Credit Ingrid for the original score. Compare four non-destructive EQ presets against the original recording offline, with six game cues and independent levels. No game mix or distribution permissions changed. Verified offline playback, EQ switching, cue decoding and narrow layout in Chromium.
+
 ## 2026-12-23 | Preview asset inventory and media checks
 
 - Traced the six bundled PNGs, Mac icon source and four original audio files to repository commits. Recorded their uses and checksums in the [media inventory](../experiments/strawberry-lake/ASSETS.md). Source history does not establish redistribution permission.

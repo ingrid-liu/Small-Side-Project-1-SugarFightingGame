@@ -1,5 +1,10 @@
 # Sugar Fighting | Sugar Journey
 
+Private audio review: run `node sound-lab.cjs Sugar-Sound-Lab.html` and open
+the file offline. A bypasses EQ. B applies the selected scene EQ to the same
+recording. Effect pads use the unchanged game cues in both modes. These
+presets are not shipped in the game.
+
 Run `node build.cjs Sugar-Journey.html` here and open Sugar-Journey.html
 offline. The builder embeds art, scripts and the original repository's
 background track and effect files. Verify rights before public distribution.
