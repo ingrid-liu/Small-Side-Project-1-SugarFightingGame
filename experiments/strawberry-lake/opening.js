@@ -153,6 +153,9 @@ const Opening=(()=>{
   g.fillText(destination,556,408,435)
   g.restore()
  }
- return {pose,draw}
+ function returnToKitchen(g,image,time,still){
+  doll(g,image,pose(Math.max(.55,time-.65),still))
+ }
+ return {pose,draw,returnToKitchen}
 })()
 if(typeof module!=='undefined')module.exports=Opening

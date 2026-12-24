@@ -50,10 +50,9 @@ function resultStars(x,y){
 }
 
 function lakeClear(){
- const h=kitchen.height/2
  g.save()
  g.imageSmoothingEnabled=true
- g.drawImage(kitchen,0,0,kitchen.width,h,0,0,800,450)
+ Opening.returnToKitchen(g,kitchen,sceneTime,reduced())
  g.restore()
  box(447,302,334,130,'#36152cef')
  resultStars(614,284)
@@ -177,7 +176,7 @@ function storyFrame(time,still){
  label(detail,left+width/2,57,14,'white',false,width-24)
 }
 
-// Stay inside the upper right window pane throughout the camera move.
+// Stay inside the upper right window pane.
 function rainOnGlass(ctx,time){
  ctx.save()
  ctx.beginPath()

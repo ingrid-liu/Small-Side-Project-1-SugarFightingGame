@@ -11,7 +11,7 @@ function frame(stage, time, phase = "intro", reduced = false) {
     restore() { assert.ok(depth-- > 0); },
     drawImage(image, ...args) {
       assert.equal(image, sheet);
-      result.crop = args;
+      result.crop ??= args;
     },
     transform(...args) { result.window = args; },
     arc(...args) { result.dust.push(args); },
@@ -20,6 +20,7 @@ function frame(stage, time, phase = "intro", reduced = false) {
     stroke() { if (this.strokeStyle === "#fa4157") result.stitches.push(this.end); },
     fillText(text) { result.captions.push(text); },
     createLinearGradient() { return { addColorStop() {} }; },
+    ellipse() {}, clip() {}, rotate() {}, rect() {},
     fillRect() {}, beginPath() {}, fill() {}, translate() {}, scale() {}
   };
   Scenes.draw(g, sheet, stage, time, phase, reduced);
@@ -27,11 +28,10 @@ function frame(stage, time, phase = "intro", reduced = false) {
   return result;
 }
 
-test("ten distinct pans stay inside their row-major photos", () => {
+test("ten fixed views stay inside their row-major photos", () => {
   const titles = ["Strawberry Lake", "Candy Waltz", "Macaron Tower", "Gummy Forest",
     "Chocolate River", "Ice Cream Mountain", "Caramel Volcano", "Cotton Candy Sky",
     "Chocolate Factory", "The Sugar King"];
-  const moves = new Set();
   const lines = new Set();
   titles.forEach((title, i) => {
     const left = i % 2 * 800;
@@ -49,11 +49,12 @@ test("ten distinct pans stay inside their row-major photos", () => {
     }
     const a = frame(i + 1, 0).crop;
     const b = frame(i + 1, 4).crop;
-    assert.ok(b[2] < a[2]);
-    moves.add([b[0] - a[0], b[1] - a[1]].join());
+    assert.deepEqual(b, a);
+    for (const t of [0, 1.2, 2.4, 6]) {
+      assert.deepEqual(frame(i + 1, t, "return").crop, a);
+    }
   });
   assert.equal(lines.size, 10);
-  assert.equal(moves.size, 10);
 });
 
 test("light and dust drift, but reduced motion freezes the whole shot", () => {
@@ -77,12 +78,12 @@ test("one red stitch per stop with immediate completion in still mode", () => {
   }
 });
 
-test("ending pulls back inside the lower kitchen shot", () => {
+test("ending holds the lower kitchen shot", () => {
   const start = frame(10, 0, "ending");
   const end = frame(10, 6, "ending");
   assert.deepEqual(end, frame(1, 6, "ending"));
   const [x, y, w, h] = end.crop;
   assert.ok(x >= 0 && x + w <= 1600 && y >= 1125 && y + h <= 2250);
-  assert.ok(w > start.crop[2]);
+  assert.deepEqual(end.crop, start.crop);
   assert.match(end.captions[1], /red thread tugs Taro home/);
 });

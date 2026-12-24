@@ -15,6 +15,10 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | Fixed story cameras and local expressions
+
+All ten journey stops and Home Again hold their framing. Taro blinks or smiles using local yarn details. The lake victory reuses the isolated kitchen doll. Reduced motion keeps stills. Inspected all eleven expression pairs and the study framing. 188 tests passed; return crop checks also passed separately. Both web and offline campaigns passed through restart and recap. Mac bundle verified, native launch outstanding.
+
 ## 2026-12-23 | Grounded launcher recoil
 
 Taro folds the launcher and hand inward on shots, including Double and Storm. Chain fire has a stronger kick. Boots, clasp and face stay anchored. Reduced motion or reduced flashes disable recoil. All 187 tests passed at concurrency four. HTTP and offline archive campaigns, restart, recap and Mac bundle checks passed; native launch not verified.

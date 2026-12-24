@@ -1,18 +1,74 @@
 const Scenes = (() => {
   const story = typeof module !== 'undefined' ? require('./locales/en.json') : English;
-  // Horizontal and vertical camera travel, window side.
+  // Window side, then eye pairs or a single smile in journey sheet pixels.
   const stops = [
-    [1,0.3,1],
-    [-0.9,0.5,-1],
-    [0.35,-1,1],
-    [-0.8,-0.6,1],
-    [0.95,0.7,-1],
-    [-0.25,1,-1],
-    [0.65,-0.8,1],
-    [-0.55,-1,-1],
-    [1,-0.2,1],
-    [-0.7,0.2,-1]
+    [1,[245,106,12,19],[284,102,8,17]],
+    [-1,[773,124,22,15]],
+    [1,[279,409,19,17]],
+    [1,[745,425,15,26],[795,408,10,25]],
+    [-1,[190,729,15,26],[241,712,11,24]],
+    [-1,[678,757,12,22],[720,750,9,19]],
+    [1,[171,1027,17,28],[226,1013,13,27]],
+    [-1,[739,1021,21,18]],
+    [1,[259,1293,21,19]],
+    [-1,[684,1322,9,17],[714,1320,6,16]]
   ];
+  // The homecoming photo uses its own 800 x 450 coordinate system.
+  const home = [1,[293,185,24,26]];
+
+  function expression(g, sheet, landmarks, time, offset, sx, sy) {
+    const [, ...parts] = landmarks;
+    const smile = parts.length === 1;
+    const cycle = 3.8;
+    const distance = Math.abs((time + cycle * 1.5 - 1.2) % cycle - cycle / 2);
+    const duration = smile ? .32 : .14;
+    if (distance >= duration) return;
+    const pulse = .5 + .5 * Math.cos(Math.PI * distance / duration);
+    const scale = 1 - pulse * (smile ? .36 : .87);
+    for (const [x, y, width, height] of parts) {
+      // Compress the stitches and stretch the adjacent felt into the gap.
+      // Keep the boundary fixed so no replacement skin patch is visible.
+      const half = height / 2;
+      const radius = half + 3;
+      const span = width / 2 + 2;
+      g.save();
+      g.translate(x, y);
+      g.beginPath();
+      g.ellipse(0, 0, span, radius, -.28, 0, Math.PI * 2);
+      g.clip();
+      function band(from, to, dest, end) {
+        g.save();
+        g.rotate(-.28);
+        g.beginPath();
+        g.rect(-span, dest, 2 * span, end - dest);
+        g.clip();
+        g.translate(0, dest);
+        g.scale(1, (end - dest) / (to - from));
+        g.translate(0, -from);
+        g.rotate(.28);
+        const r = radius + span;
+        g.drawImage(sheet, (x - r) * sx, offset + (y - r) * sy, 2 * r * sx, 2 * r * sy,
+          -r, -r, 2 * r, 2 * r);
+        g.restore();
+      }
+      if (smile) band(-radius, -half, -radius, -half * scale);
+      else {
+        // Eyebrows touch the upper eyelids, so borrow felt from the nose side.
+        const nose = x + (x === parts[0][0] ? 1 : -1) * (span + 4);
+        for (let edge = 0; edge < 4; edge++) {
+          g.beginPath();
+          g.ellipse(0, 0, span - edge * .55, radius - edge, -.28, 0, Math.PI * 2);
+          g.clip();
+          g.globalAlpha = (edge + 1) / 4;
+          g.drawImage(sheet, (nose - 3) * sx, offset + (y - 5) * sy, 6 * sx, 10 * sy,
+            -span - 5, -radius, 2 * span + 10, 2 * radius);
+        }
+      }
+      band(-half, half, -half * scale, half * scale);
+      if (smile) band(half, radius, half * scale, radius);
+      g.restore();
+    }
+  }
 
   function windowLight(g, t, side) {
     g.save();
@@ -95,24 +151,28 @@ const Scenes = (() => {
     const ending = phase === "ending";
     const returning = ending || phase === "return";
     const index = ending ? 0 : stage - 1;
-    const [dx, dy, side] = stops[index];
+    const landmarks = ending ? home : stops[index];
     const chapter = story.stages[index + 1];
     const t = reduceMotion ? 0 : Math.max(0, time);
-    const progress = 1 - Math.exp(-t / 3);
-    const zoom = 1.04 + .065 * (returning ? 1 - progress : progress);
     // The return shot is the bottom half of the original kitchen diptych.
     const w = (sheet.naturalWidth || sheet.width) / (ending ? 1 : 2);
     const h = (sheet.naturalHeight || sheet.height) / (ending ? 2 : 5);
-    // Crop within the selected cell, including at the extremes of the pan.
-    const spareX = w - w / zoom;
-    const spareY = h - h / zoom;
-    const pan = (progress - .5) * .76 * (returning ? -1 : 1);
+    // Keep a fixed inset to exclude neighboring photographs.
+    const left = index % 2 * w + w * .01;
+    const top = (ending ? 1 : Math.floor(index / 2)) * h + h * .01;
     g.save();
     g.imageSmoothingEnabled = true;
-    g.drawImage(sheet, index % 2 * w + spareX * (.5 + dx * pan),
-      (ending ? 1 : Math.floor(index / 2)) * h + spareY * (.5 + dy * pan),
-      w / zoom, h / zoom, 0, 0, 800, 450);
-    windowLight(g, t, side);
+    g.drawImage(sheet, left, top, w * .98, h * .98, 0, 0, 800, 450);
+    if (!reduceMotion) {
+      const sx = w / (ending ? 800 : 529), sy = h / (ending ? 450 : 297.4);
+      g.save();
+      g.scale(800 / (w * .98), 450 / (h * .98));
+      g.translate(-left, (ending ? h : 0) - top);
+      g.scale(sx, sy);
+      expression(g, sheet, landmarks, returning ? t - 1.2 : t, ending ? h : 0, sx, sy);
+      g.restore();
+    }
+    windowLight(g, t, landmarks[0]);
 
     const shade = g.createLinearGradient(0, 303, 0, 450);
     shade.addColorStop(0, "rgba(22,10,19,0)");
