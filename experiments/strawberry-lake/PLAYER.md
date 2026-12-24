@@ -105,3 +105,8 @@ the two saves. **Replace save** overwrites local progress and restarts
 the game. Unlocks, starting cards, records, stars and outfits transfer.
 Unfinished fights don't transfer, and sound and accessibility settings
 stay on each device.
+
+After replacing a save, **Settings > Previous save** lets you compare and
+swap back. Confirm with **Replace save**. Only one previous save is kept,
+even across restarts. Normal play never rotates it. This recovery point
+stays on this device and is not included in exported codes.

@@ -96,7 +96,9 @@
     "copied": "Save code copied.",
     "manual": "Code selected. Use Copy from the context menu.",
     "invalid": "Invalid or unsupported save code. No changes made.",
-    "confirm": "CURRENT\n{current}\n\nBACKUP\n{backup}\n\nReplace progress and restart?",
+    "previous": "Previous save",
+    "compare": "CURRENT\n{current}\n\nPREVIOUS SAVE\n{backup}\n\nSwap saves and restart?",
+    "confirm": "CURRENT\n{current}\n\nBACKUP\n{backup}\n\nReplace progress and restart? Your current save will become the previous save.",
     "failed": "Save changed or storage unavailable. No changes made. Back up before reloading."
   },
   "practice": {

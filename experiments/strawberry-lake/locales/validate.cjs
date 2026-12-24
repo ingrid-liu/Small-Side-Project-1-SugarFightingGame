@@ -81,9 +81,9 @@ function validate(catalog){
  section('practice','again title chain ready paused clear points boss win timeout same only',{
   graze:['count'],progress:['count'],damage:['dealt','total'],time:['seconds'],change:['amount']
  })
- section('transfer','complete paste copied manual invalid failed',{
+ section('transfer','complete paste copied manual invalid failed previous',{
   stage:['number'],summary:['cards','progress','score','stars','title'],
-  current:['summary'],confirm:['backup','current']
+  current:['summary'],confirm:['backup','current'],compare:['backup','current']
  })
  section('ui',`
   startup retry title brand windowTitle saveWarning start back leave practice rehearse exit

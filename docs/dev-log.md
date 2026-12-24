@@ -15,6 +15,10 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | Reversible save imports
+
+Confirmed replacements keep one prior campaign in the same local write. Settings can compare and swap the two; checkpoints retain the previous save and portable codes exclude it. Refuse replacement of unreadable saves or detected stale legacy progress. Verified cancellation, restart, ordinary play, storage failures, narrow layout and recovery. All 196 tests passed. HTTP and offline archive playthroughs and Mac bundle checks passed; native launch not verified.
+
 ## 2026-12-23 | Readable boss volleys
 
 All five fights share the 45 px collision radius with their warning bands. Merge overlaps and mark the widest playable opening in this volley only. No attack timing or damage changes. Checked 100 volleys, including rage. All 191 suite cases passed, followed by five encounter cases including a new 44.99 vs 45 px boundary check. Web and offline campaigns, restart, recap and Mac bundle checks passed. Native launch remains unverified.

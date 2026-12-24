@@ -63,13 +63,31 @@ function saveSystem(gear,wardrobe,count,storage){
   return {game:'Sugar Journey',version:1,highest,completed,records,entries,mastery:stages.map(blank),
    wearing:badge&&read('taro.star')!=='felt',outfit}
  }
- let protectedSave=false,previous=null
+ let protectedSave=false,previous=null,recovery=null,legacyText=null
  function load(){
+  recovery=null
+  protectedSave=false
+  legacyText=null
   try{
    const store=storage()
    previous=store.getItem(key)
-   if(previous===null)return legacy(name=>store.getItem(name))
-   try{return parse(previous)}catch{
+   if(previous===null){
+    const original=legacy(name=>store.getItem(name))
+    legacyText=JSON.stringify(original)
+    return original
+   }
+   try{
+    // The local record can contain two snapshots. Portable codes contain one.
+    if(previous.length>2*limit+16)throw Error('Invalid local save size.')
+    const {restorePoint,...active}=JSON.parse(previous)
+    const data=parse(JSON.stringify(active))
+    if(restorePoint){
+     try{recovery=parse(JSON.stringify(restorePoint))}catch{
+      // A bad recovery point must not hide a valid active campaign.
+     }
+    }
+    return data
+   }catch{
     protectedSave=true
     return legacy(name=>store.getItem(name))
    }
@@ -79,22 +97,27 @@ function saveSystem(gear,wardrobe,count,storage){
    return legacy(()=>null)
   }
  }
- function store(data,replace=false){
-  if(protectedSave&&!replace)return false
+ function store(data,current=null){
+  if(protectedSave)return false
   try{
    const clean=parse(JSON.stringify(data))
    const db=storage()
-   if(db.getItem(key)!==previous){
+   if(db.getItem(key)!==previous||
+      (legacyText!==null&&JSON.stringify(legacy(name=>db.getItem(name)))!==legacyText)){
     protectedSave=true
     return false
    }
-   const text=JSON.stringify(clean)
+   // Rotate only on confirmed replacement, never on normal checkpoints.
+   const backup=current?parse(JSON.stringify(current)):recovery
+   const text=JSON.stringify(backup?{...clean,restorePoint:backup}:clean)
    db.setItem(key,text)
    previous=text
+   legacyText=null
+   recovery=backup
    protectedSave=false
    return true
   }catch{return false}
  }
- return {load,store,parse,parseImport,limit,protected:()=>protectedSave}
+ return {load,store,parse,parseImport,limit,restorePoint:()=>recovery,protected:()=>protectedSave}
 }
 if(typeof module!=='undefined')module.exports=saveSystem

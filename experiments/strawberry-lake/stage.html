@@ -187,6 +187,7 @@ dialog output{font-size:14px;line-height:1.45}
 <strong>{{ui.save}}</strong>
 <button id="exportSave">{{ui.export}}</button>
 <button id="importSave">{{ui.import}}</button>
+<button id="previousSave" hidden>{{transfer.previous}}</button>
 </section>
 <div id="transfer" hidden>
 <textarea id="saveCode" aria-label="{{ui.code}}" rows="3" spellcheck="false" autocapitalize="off"></textarea>
@@ -268,6 +269,8 @@ footer button:focus-visible,footer select:focus-visible,#leaveRun button:focus-v
 #mixer{max-height:94svh;overflow:auto}
 #saveWarning{color:#ffdc89}
 #saveMenu,#transfer{border-top:1px solid #885570}
+#saveMenu{flex-wrap:wrap}
+#previousSave{flex-basis:100%}
 #transfer{padding:14px}
 #transfer section{justify-content:flex-end;padding:0}
 #saveCode{width:100%;resize:vertical;background:#29172d;color:#fff;border:1px solid #976982;padding:8px}

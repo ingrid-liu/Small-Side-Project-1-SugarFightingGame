@@ -1,7 +1,8 @@
 'use strict'
 function initTransfer(){
  const panel=get('transfer'),code=get('saveCode'),message=get('saveMessage')
- let pending=null,revision=0
+ let pending=null,revision=0,origin
+ get('previousSave').hidden=!saves.restorePoint()
  function describe(data){
   const stage=data.highest
   return msg('transfer','summary',{
@@ -20,6 +21,7 @@ function initTransfer(){
  }
  function open(backup){
   close()
+  origin=get(backup?'exportSave':'importSave')
   panel.hidden=false
   get('saveMenu').hidden=true
   get('copySave').hidden=!backup
@@ -35,7 +37,15 @@ function initTransfer(){
  }
  get('exportSave').onclick=()=>open(true)
  get('importSave').onclick=()=>open(false)
- get('cancelSave').onclick=()=>{close();get('exportSave').focus()}
+ get('previousSave').onclick=()=>{
+  close()
+  origin=get('previousSave')
+  panel.hidden=false
+  get('saveMenu').hidden=true
+  get('copySave').hidden=true
+  review(saves.restorePoint(),'compare')
+ }
+ get('cancelSave').onclick=()=>{close();origin.focus()}
  get('mixer').addEventListener('close',close)
  get('copySave').onclick=async()=>{
   const request=revision
@@ -51,20 +61,22 @@ function initTransfer(){
   }
  }
  get('reviewSave').onclick=()=>{
-  try{pending=saves.parseImport(code.value)}catch{
+  try{review(saves.parseImport(code.value),'confirm')}catch{
    message.textContent=English.transfer.invalid
-   return
   }
+ }
+ function review(data,key){
+  pending=data
   code.readOnly=true
   code.hidden=true
   get('reviewSave').hidden=true
   get('confirmSave').hidden=false
-  message.textContent=msg('transfer','confirm',{current:describe(snapshot()),backup:describe(pending)})
+  message.textContent=msg('transfer',key,{current:describe(snapshot()),backup:describe(pending)})
   get('cancelSave').focus()
  }
  get('confirmSave').onclick=()=>{
   if(!pending)return
-  if(!saves.store(pending,true)){
+  if(!saves.store(pending,snapshot())){
    message.textContent=English.transfer.failed
    return
   }

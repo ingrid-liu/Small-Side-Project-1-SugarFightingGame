@@ -2,6 +2,50 @@ const {test}=require('node:test')
 const assert=require('node:assert/strict')
 const page=require('./game-fixture.cjs').useGame()
 
+test('confirmed import can be reversed after restart and ordinary play',async()=>{
+ const p=page()
+ const [empty,before]=await p.evaluate(()=>{
+  const empty=JSON.stringify(snapshot())
+  toggle(1)
+  s.ids=['shield'];s.score=600;s.best=3
+  status('won')
+  return [empty,snapshot()]
+ })
+ async function confirm(){
+  await Promise.all([p.waitForEvent('load'),p.click('#confirmSave')])
+  await p.waitForSelector('#room:enabled')
+ }
+ await p.click('#mix')
+ assert.equal(await p.isVisible('#previousSave'),false)
+ await p.click('#importSave')
+ await p.fill('#saveCode',empty)
+ await p.click('#reviewSave')
+ await confirm()
+ const active=await p.evaluate(()=>{
+  toggle(1)
+  s.score=150
+  status('lost')
+  return snapshot()
+ })
+ await p.reload()
+ await p.waitForSelector('#room:enabled')
+ await p.setViewportSize({width:375,height:500})
+ await p.click('#mix')
+ await p.click('#exportSave')
+ assert.deepEqual(JSON.parse(await p.inputValue('#saveCode')),active)
+ await p.click('#cancelSave')
+ await p.click('#previousSave')
+ assert.match(await p.textContent('#saveMessage'),/PREVIOUS SAVE\nStage 2/)
+ assert.equal(await p.evaluate(()=>document.activeElement.id),'cancelSave')
+ await p.keyboard.press('Enter')
+ assert.equal(await p.evaluate(()=>document.activeElement.id),'previousSave')
+ assert.deepEqual(await p.evaluate(()=>snapshot()),active)
+ await p.click('#previousSave')
+ assert.ok(await p.evaluate(()=>get('mixer').scrollWidth<=get('mixer').clientWidth))
+ await confirm()
+ assert.deepEqual(await p.evaluate(()=>[snapshot(),saves.restorePoint()]),[before,active])
+})
+
 test('legacy progress migrates after a loss and manual copy survives clipboard denial',async()=>{
  const p=page()
  await p.evaluate(()=>{

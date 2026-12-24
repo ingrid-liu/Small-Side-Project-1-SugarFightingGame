@@ -6,6 +6,40 @@ function create(data={}){
  const db={getItem:k=>data[k]??null,setItem:(k,v)=>data[k]=v}
  return system(gear,wardrobe,10,()=>db)
 }
+test('checkpoints keep one previous campaign and never nest it',()=>{
+ const db={},a=create(db),first=a.load()
+ const second={...first,highest:2}
+ assert.ok(a.store(second,first))
+ const b=create(db),active=b.load()
+ assert.deepEqual(active,second)
+ assert.deepEqual(b.restorePoint(),first)
+ active.records[0]=300
+ assert.ok(b.store(active))
+ assert.equal(a.store(first,second),false)
+ assert.deepEqual(b.restorePoint(),first)
+ assert.ok(b.store(b.restorePoint(),active))
+ const c=create(db)
+ assert.deepEqual(c.load(),first)
+ assert.deepEqual(c.restorePoint(),active)
+ assert.equal(JSON.parse(db['taro.journey']).restorePoint.restorePoint,undefined)
+})
+test('failed replacements preserve both campaigns and damaged recovery data stays isolated',()=>{
+ let text=null,full=false
+ const a=system(gear,wardrobe,10,()=>({
+  getItem:k=>k==='taro.journey'?text:null,
+  setItem(k,v){if(full)throw Error('full');text=v}
+ }))
+ const first=a.load(),second={...first,highest:2}
+ assert.ok(a.store(second,first))
+ const before=text
+ full=true
+ assert.equal(a.store(first,second),false)
+ assert.equal(text,before)
+ assert.deepEqual(a.restorePoint(),first)
+ text=JSON.stringify({...second,restorePoint:{version:99}})
+ assert.deepEqual(a.load(),second)
+ assert.equal(a.restorePoint(),null)
+})
 test('imports require distinct draft slots while local checkpoints remain readable',()=>{
  const saves=create(),run=saves.load()
  run.highest=6
@@ -58,7 +92,7 @@ test('invalid, premature or duplicate gear and inconsistent saves cannot replace
   {records:[]},{records:[-1,...run.records.slice(1)]},{outfit:{boots:4,clip:0}},
   ...[['storm'],['shield','shield'],['unknown']].map(ids=>({highest:3,entries:[[],[],ids,...run.entries.slice(3)]}))
  ]){
-  assert.equal(saves.store({...run,...change},true),false)
+  assert.equal(saves.store({...run,...change},run),false)
   assert.equal(db['taro.journey'],before)
  }
  assert.throws(()=>saves.parse(' '.repeat(9000)+before))
@@ -82,13 +116,24 @@ test('newer snapshots and other windows are never silently overwritten',()=>{
  assert.equal(run.highest,2)
  assert.equal(saves.store(run),false)
  assert.equal(db['taro.journey'],'{"version":99}')
- assert.ok(saves.store(run,true))
+ assert.equal(saves.store(run,run),false)
+ assert.equal(db['taro.journey'],'{"version":99}')
+ delete db['taro.journey']
+ saves.load()
+ assert.ok(saves.store(run))
  const other=create(db),second=other.load()
  second.records[0]=2500
  assert.ok(other.store(second))
  assert.equal(saves.store(run),false)
- assert.equal(saves.store(run,true),false)
+ assert.equal(saves.store(run,run),false)
  assert.equal(create(db).load().records[0],2500)
+})
+test('legacy progress changed in another tab blocks initial import',()=>{
+ const db={},saves=create(db),run=saves.load()
+ db['taro.stage2']='yes'
+ assert.equal(saves.store(run,run),false)
+ assert.equal(db['taro.journey'],undefined)
+ assert.equal(saves.load().highest,2)
 })
 test('failed writes preserve the previous checkpoint and allow retry',()=>{
  let raw=null,full=false
