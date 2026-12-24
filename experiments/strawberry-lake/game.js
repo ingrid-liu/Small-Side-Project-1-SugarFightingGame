@@ -20,7 +20,13 @@ const levels=['',...Array.from({length:finalStage},(_,i)=>English.stages[i+1].ti
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
 const reduced=()=>motion.matches
 const quiet=get('quiet')
+let frozenDrawn=false
+canvas.addEventListener('contextrestored',()=>{
+ g.imageSmoothingEnabled=false
+ frozenDrawn=false
+})
 function syncFlashes(){
+ frozenDrawn=false
  document.body.classList.toggle('quiet',quiet.checked||reduced())
 }
 try{quiet.checked=localStorage.getItem('taro.quiet')==='yes'}catch{}
@@ -220,6 +226,7 @@ function spawn(x,y,kind){
 }
 const {room,clearedStages,outfit,selectedClothes}=initBackpack(initial.outfit)
 function status(next,restoring=false){
+ frozenDrawn=false
  if(next==='enter'){
   dissolveFrom=sceneTime
   fromTitle=state==='ready'
@@ -663,7 +670,8 @@ function draw(){
  if(state==='map'){
   Route.draw(g,route,highest,poses,mastery,clearedStages(),unlocked?Mochi:null)
   mapRecords()
-  get('start').textContent=route.d===route.goal?ui.enter:ui.skipWalk
+  const start=get('start'),startText=route.d===route.goal?ui.enter:ui.skipWalk
+  if(start.textContent!==startText)start.textContent=startText
   return
  }
  if(stage===2||stage>=4)Worlds.draw(g,stage,s.world,reduced())
@@ -758,9 +766,12 @@ function draw(){
   const inset=textWidth(o.label,18)/2+4
   label(o.label,max(inset,min(800-inset,o.x)),o.y-14-65*o.age,18,o.col,true)
  }
- get('chain').textContent=s.power===100?ui.readyChain:msg('ui','power',{percent:s.power})
- get('chain').classList.toggle('ready',s.power===100)
- get('chain').disabled=s.power<100||state!=='play'
+ const chainButton=get('chain'),ready=s.power===100
+ const chainText=ready?ui.readyChain:msg('ui','power',{percent:s.power})
+ if(chainButton.textContent!==chainText)chainButton.textContent=chainText
+ chainButton.classList.toggle('ready',ready)
+ const disabled=!ready||state!=='play'
+ if(chainButton.disabled!==disabled)chainButton.disabled=disabled
  const toast=s.chainToast
  if(toast&&s.t<toast.until){
   const tint=toast.parry?pink:gold
@@ -840,7 +851,9 @@ function loop(now){
  if(state==='intro'&&sceneTime>=5&&autoStory.checked&&!reduced())status('enter')
  if(state==='enter'&&(reduced()||sceneTime>=1.2)){status('play');soundEffect('transition');dt=0}
  while(state==='play'&&dt>0){advance(min(dt,1/120));dt-=1/120}
- draw()
+ const frozen=state==='pause'||state==='draft'||state==='lost'||state==='practiced'||(state==='won'&&s.rehearsal)
+ if(!frozen||!frozenDrawn)draw()
+ frozenDrawn=!!frozen
  if(state==='enter')pixelDissolve(sceneTime/1.2,()=>{
   const t=dissolveFrom+sceneTime
   if(fromTitle)titleFrame(t)

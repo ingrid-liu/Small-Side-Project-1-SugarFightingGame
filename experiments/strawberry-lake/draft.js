@@ -35,6 +35,7 @@ function gearIcon(card){
  return img
 }
 function refreshKit(){
+ frozenDrawn=false
  for(const id of s.ids){
   if(s.applied.has(id))continue
   if(id==='battery')charge(100)

@@ -231,6 +231,13 @@ and display scaling on clean Windows and Mac machines.
 
 ### Game tests
 
+Run `node --test tests/bench/frames.cjs` separately on an idle machine for
+720p browser diagnostics. It samples animation callbacks, JavaScript draw
+time, footer mutations and projectile counts during three encounters and
+pause. The fixture uses muted, headless Chromium with GPU acceleration off.
+Timing is informational, not a hardware display or input latency guarantee.
+The test checks that combat paints and a settled pause stays idle.
+
 Run from this directory. Keep fast rules independent of the DOM and group
 tests by feature. Run the affected file during development, both layers
 before integration. The offline game itself needs no npm packages.

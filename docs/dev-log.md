@@ -15,6 +15,17 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | Measure combat rendering and skip frozen paints
+
+Added an opt-in Chromium frame diagnostic and browser regressions for map labels,
+chain charge, paused settings and resume. Avoid rewriting stable footer controls;
+paint frozen combat frames again only after invalidation. In one muted 720p
+headless comparison, one second of settled pause went from 62 paints and 124
+footer mutations to zero of each. Stage 8 and 10 samples still reached 41
+projectiles at about 60 callbacks per second. This measures browser scheduling
+and JavaScript work, not physical display performance. Browser archives passed
+both full campaign paths; Mac bundle and signature checked without local launch.
+
 ## 2026-12-23 | Story replay in the journey album
 
 Album > Story replays two captioned scenes per cleared chapter on its own canvas and clock. It supports manual steps, chapter selection and five-second playback. Reduced motion starts paused. Credits from Settings cannot enter the viewer. Verified locked chapters, all 20 beats, return to defeat with progress and audio restored, and three viewport sizes. Passed 26 tests and both local packaged campaigns plus Mac bundle checks. Native launch not repeated.
