@@ -15,6 +15,12 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | Preview asset inventory and media checks
+
+- Traced the six bundled PNGs, Mac icon source and four original audio files to repository commits. Recorded their uses and checksums in the [media inventory](../experiments/strawberry-lake/ASSETS.md). Source history does not establish redistribution permission.
+- Private packaging now checks media references and source bytes. The separate public-readiness command reports unresolved credit and permission records and intentionally fails today. No assets were replaced or published.
+- The resulting game HTML matched the previous ZIP byte for byte. Passed 70 unit tests and the extracted Chromium campaign, reinstall and Continue test. Verified Mac bundle and signature, not native launch.
+
 ## 2026-12-23 | English campaign and equipment catalog
 
 - Moved ten stage titles, story captions, ending, boss and wave previews, encounter messages and sixteen card names, effects and notes to locales/en.json. Inline the validated data in the offline build. Menus, settings and additional HUD copy remain to migrate. No language selector yet.

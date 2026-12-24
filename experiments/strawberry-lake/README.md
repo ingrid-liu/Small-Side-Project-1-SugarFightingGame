@@ -121,6 +121,9 @@ Run `node --test tests/unit/gear.test.cjs` to check rules in isolation.
 
 ### Private desktop previews
 
+Review the [media inventory](ASSETS.md) before changing assets. Run
+`node media.cjs` to list incomplete attribution and permission records.
+
 On an Apple silicon Mac with Swift, Node, zip and unzip installed, run:
 
 ```sh

@@ -45,7 +45,7 @@ function mac(){
   return Buffer.concat([header,payload])
  }
  const icons=[]
- const icon=path.resolve(__dirname,'../../../docs/art/strawberry-lake/H-Taro.png')
+ const icon=require('../media.cjs').mediaSource('H-Taro.png','mac').source
  for(const [pixel,type] of Object.entries({16:'icp4',32:'icp5',64:'icp6',128:'ic07',256:'ic08',512:'ic09',1024:'ic10'})){
   const file=path.join(tmp,pixel+'.png')
   run('sips',['-Z',pixel,'-p',pixel,pixel,icon,'--out',file])

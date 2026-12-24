@@ -1,0 +1,101 @@
+[
+  {
+    "file": "village.png",
+    "role": "Strawberry Lake scenery",
+    "origin": "79973e6",
+    "sha256": "9352bb3ead784923bc97ea897d4ba65c1835b14fae81ef64baa912006d4868ac",
+    "scope": "game",
+    "credit": null,
+    "permission": null
+  },
+  {
+    "file": "items.png",
+    "role": "Sweets and projectiles",
+    "origin": "79973e6",
+    "sha256": "ae91f165957da09e7bf1226a7ecdd1ba21411ed79a4ceb875452fba7ee0e875e",
+    "scope": "game",
+    "credit": null,
+    "permission": null
+  },
+  {
+    "file": "journey.png",
+    "role": "Journey photographs",
+    "origin": "418939a",
+    "sha256": "96319769ad443b468f77bf00d04180470cd188982eb43cd80a3b5f93787adba0",
+    "scope": "game",
+    "credit": null,
+    "permission": null
+  },
+  {
+    "file": "study.png",
+    "role": "Backpack study",
+    "origin": "46100d5",
+    "sha256": "d4f680ffc33d3459d837cdd36de30d67f74abd21babfa588b2b6bd385b901b26",
+    "scope": "game",
+    "credit": null,
+    "permission": null
+  },
+  {
+    "file": "kitchen.png",
+    "role": "Kitchen and homecoming",
+    "origin": "cde52fb",
+    "sha256": "ce49949f45a5dc96b56d483807bf5c7ca6a2ef6a02c0acfa975734dedf66ed1d",
+    "scope": "game",
+    "credit": null,
+    "permission": null
+  },
+  {
+    "file": "pins.png",
+    "role": "Keepsakes and badges",
+    "origin": "46100d5",
+    "sha256": "f9f559d345c74347083a4d4cf37799e558eb34c284835c74f5ce189cb276eb9b",
+    "scope": "game",
+    "credit": null,
+    "permission": null
+  },
+  {
+    "file": "H-Taro.png",
+    "role": "Mac application icon source",
+    "origin": "79973e6",
+    "sha256": "afd0327c18a995c184ddf86d88d01cefa54793424a713006c93529c70e8c2777",
+    "scope": "mac",
+    "credit": null,
+    "permission": null
+  },
+  {
+    "file": "bgm.wav",
+    "role": "Background music",
+    "origin": "a00a315",
+    "sha256": "baca727d3f0628531a44be279c009915efe5031780011454ebe2d04feb5f978b",
+    "scope": "game",
+    "credit": null,
+    "permission": null
+  },
+  {
+    "file": "game_over.wav",
+    "role": "Defeat and damage",
+    "origin": "a00a315",
+    "sha256": "6fcbb24ed9207d34abf22a0c034ae636112a916182fdbd8fa767217ae95bb6db",
+    "scope": "game",
+    "credit": null,
+    "permission": null
+  },
+  {
+    "file": "get_coin.wav",
+    "role": "Rewards and transitions",
+    "origin": "a00a315",
+    "sha256": "36e5b3d9a98f8e7de260f638c984709a9561c5ecf24915cd53cc98756ae706c6",
+    "scope": "game",
+    "credit": null,
+    "permission": null
+  },
+  {
+    "file": "point_get.flac",
+    "role": "Shooting and hits",
+    "origin": "a00a315",
+    "sha256": "aed2b41337e0267f304097fbb0e1227833d1979a03e22e309b38113a803c362a",
+    "scope": "game",
+    "credit": null,
+    "permission": null
+  }
+]
