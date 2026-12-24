@@ -15,6 +15,10 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | Protect the finale and offer scene EQ
+
+Reproduced a fresh Space press resetting the final boss immediately after victory. Keep the ending until explicit Replay, drop inherited button focus, and prevent fire from advancing results. Tested a real last shot, repeat input, taps, persistence and explicit replay in both motion modes. Optional Scene music mix shares the lab presets; offline Chromium signal, mute and routing failure checks passed.
+
 ## 2026-12-23 | Finale draft rewards
 
 Mint Patch (Gold, stage 9) heals a missing heart once per stage on a 3+ chain without undoing damage history. Star Stitch (Purple, stage 10) adds two direct Chain damage, including on a parry. Earlier pools are unchanged. All 72 unit and 82 Chromium tests passed. Browser archive and Mac bundle/signature checks passed; native launch still requires manual QA.

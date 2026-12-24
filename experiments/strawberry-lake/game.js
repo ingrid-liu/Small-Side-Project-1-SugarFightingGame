@@ -51,6 +51,23 @@ function cut(im,x,y,w,h){
 const mix={music:22,effects:65}
 const fadeMusic=musicFader(get('music'))
 let audioStarted=false,effects
+let musicEQ
+const sceneMix=get('sceneMix')
+sceneMix.disabled=!window.AudioContext
+try{sceneMix.checked=!sceneMix.disabled&&localStorage.getItem('taro.sceneMix')==='yes'}catch{}
+function syncScene(){
+ if(sceneMix.checked&&!musicEQ&&audio?.state==='running'){
+  try{musicEQ=sceneEQ(audio,get('music'))}catch{
+   sceneMix.checked=false
+   sceneMix.disabled=true
+  }
+ }
+ musicEQ?.select(sceneMix.checked?scenePreset(state,!!s?.boss):null)
+}
+sceneMix.onchange=()=>{
+ try{localStorage.setItem('taro.sceneMix',sceneMix.checked?'yes':'no')}catch{}
+ syncScene()
+}
 const samples={}
 const clips=['point','coin','loss']
 function silentEffects(){
@@ -63,14 +80,19 @@ async function decodeClip(id){
 function startAudio(){
  audioStarted=true
  if(!audio&&window.AudioContext){
-  try{audio=new AudioContext()}catch{return}
+  try{audio=new AudioContext()}catch{
+   sceneMix.disabled=true
+   sceneMix.checked=false
+   return
+  }
   effects=effectBus(audio)
   effects.level(silentEffects()?0:mix.effects/100)
   for(const id of clips)decodeClip(id).catch(()=>{})
  }
- audio?.resume().catch(()=>{})
+ audio?.resume().then(syncScene).catch(()=>{})
 }
 function syncAudio(){
+ syncScene()
  const music=get('music')
  const silent=muted||away||document.hidden
  const stopped=state==='pause'||silent
@@ -189,6 +211,8 @@ function status(next){
  get('room').disabled=false
  get('room').textContent='Backpack'
  if(!s.practice&&(next==='won'||next==='lost')){
+  // Pause becomes Next, Retry or Replay. Do not inherit its combat focus.
+  get('start').blur()
   const first=next==='won'&&stage>clearedStages()
   if(next==='won'){
    const before=Mastery.marks(!first,mastery[stage-1])
@@ -356,6 +380,7 @@ function advance(dt){
   if(!s.boss){
    s.encounter=stage===1?Shortcake:Foes
    s.boss=s.encounter.create(stage)
+   syncScene()
    get('encounter').textContent=battleText('arrived',stage,{health:s.boss.hp})
    soundEffect('arrival')
   }
@@ -688,9 +713,15 @@ const keys={ArrowLeft:'left',ArrowRight:'right'}
 window.onkeydown=e=>{
  if(document.querySelector('dialog[open]')||e.target===get('other'))return
  if(e.altKey||e.metaKey||e.ctrlKey||e.isComposing)return
+ const button=e.target instanceof HTMLButtonElement
+ if((state==='won'||state==='lost')&&e.code==='Space'&&(!button||e.target===get('start'))){
+  e.preventDefault()
+  return
+ }
+ if(state==='won'&&stage===finalStage&&e.code==='Enter'&&!button)return
  // A mouse click can leave focus on Pause or Mute. Space must still fire.
  const activate=e.code==='Enter'||(e.code==='Space'&&state!=='play')
- if(activate&&e.target instanceof HTMLButtonElement){
+ if(activate&&button){
   e.preventDefault()
   if(!e.repeat)e.target.click()
   return
@@ -721,6 +752,7 @@ function focusChanged(){
 window.onblur=window.onfocus=focusChanged
 document.addEventListener('visibilitychange',focusChanged)
 canvas.onclick=e=>{
+ if(state==='won'&&stage===finalStage)return
  if(state==='map'){
   const rect=canvas.getBoundingClientRect()
   const n=Route.pick((e.clientX-rect.left)*800/rect.width,(e.clientY-rect.top)*450/rect.height,highest)

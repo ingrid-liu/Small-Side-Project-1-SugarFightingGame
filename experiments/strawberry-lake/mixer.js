@@ -78,4 +78,33 @@ function musicFader(clip){
   pending=requestAnimationFrame(tick)
  }
 }
-if(typeof module!=='undefined')module.exports={effectBus,musicFader,cues}
+const sceneGains={Story:[1,-2,-5],Menu:[-2,0,2],Battle:[-3,-3,1],Boss:[3,-1,-2]}
+function scenePreset(state,hasBoss){
+ if(['play','pause','draft'].includes(state))return hasBoss?'Boss':'Battle'
+ return ['intro','enter','map','won'].includes(state)?'Story':'Menu'
+}
+
+function sceneEQ(context,track,output=context.destination){
+ const filters=[['lowshelf',220],['peaking',2200],['highshelf',5000]].map(([type,hz])=>{
+  const node=context.createBiquadFilter()
+  node.type=type
+  node.frequency.value=hz
+  return node
+ })
+ // Build the graph before attaching the element: a track can only be bound once.
+ filters[0].connect(filters[1]).connect(filters[2]).connect(output)
+ const source=context.createMediaElementSource(track)
+ try{source.connect(filters[0])}catch(error){
+  source.connect(output)
+  throw error
+ }
+ let current=null
+ function select(name){
+  if(name===current)return
+  current=name
+  const gains=sceneGains[name]||[0,0,0]
+  filters.forEach((node,i)=>node.gain.setTargetAtTime(gains[i],context.currentTime,.055))
+ }
+ return {select,filters}
+}
+if(typeof module!=='undefined')module.exports={effectBus,musicFader,cues,scenePreset,sceneGains,sceneEQ}

@@ -55,15 +55,12 @@ section{margin-top:26px;padding-top:8px;border-top:1px solid #d9bec4}
 const el=id=>document.getElementById(id)
 const track=document.querySelector('audio')
 const clips={point:'AUDIO:point_get.flac',coin:'AUDIO:get_coin.wav',loss:'AUDIO:game_over.wav'}
-const presets={Story:[1,-2,-5],Menu:[-2,0,2],Battle:[-3,-3,1],Boss:[3,-1,-2]}
-let ctx,bus,level,filters
+let ctx,bus,level,eq
 const buffers={}
 function mix(active){
  el('dry').setAttribute('aria-pressed',!active)
  el('wet').setAttribute('aria-pressed',active)
- if(!ctx)return
- const gains=presets[el('scene').value]
- filters.forEach((node,i)=>node.gain.setTargetAtTime(active?gains[i]:0,ctx.currentTime,.02))
+ eq?.select(active?el('scene').value:null)
 }
 function volumes(){
  if(!ctx)return
@@ -75,13 +72,8 @@ function start(){
   ctx=new AudioContext()
   bus=effectBus(ctx)
   level=ctx.createGain()
-  filters=[['lowshelf',220],['peaking',2200],['highshelf',5000]].map(([type,hz])=>{
-   const node=ctx.createBiquadFilter()
-   node.type=type
-   node.frequency.value=hz
-   return node
-  })
-  filters.reduce((source,node)=>source.connect(node),ctx.createMediaElementSource(track)).connect(level).connect(ctx.destination)
+  level.connect(ctx.destination)
+  eq=sceneEQ(ctx,track,level)
   level.gain.value=0
   volumes()
   mix(el('wet').ariaPressed==='true')

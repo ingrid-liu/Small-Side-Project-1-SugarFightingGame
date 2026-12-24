@@ -38,6 +38,45 @@ test('map blocks locked stops and leads to a pre-battle story',async()=>{
  await p.waitForFunction(()=>state==='play')
 })
 
+test('the last shot cannot restart the finale, even after pausing or tapping fire again',async()=>{
+ const p=page()
+ for(const motion of ['reduce','no-preference']){
+  await p.emulateMedia({reducedMotion:motion})
+  await p.evaluate(()=>{
+   status('ready')
+   highest=10
+   unlocked=true
+   toggle(10)
+   s.t=31
+   s.sweets=[]
+   advance(.001)
+   s.boss.hp=1
+   s.ids=['freeze']
+   s.ice=10
+   s.x=s.boss.x
+   s.picked=true
+  })
+  await p.click('#start')
+  await p.click('#start')
+  await p.keyboard.down('Space')
+  await p.waitForFunction(()=>state==='won',null,{timeout:3000})
+  await p.keyboard.down('Space')
+  await p.keyboard.up('Space')
+  const score=await p.evaluate(()=>s.score)
+  for(const key of ['Space','ArrowRight','x','Space','Enter'])await p.keyboard.press(key)
+  await p.locator('main canvas').click()
+  await p.focus('#start')
+  await p.keyboard.press('Space')
+  await p.waitForFunction(()=>sceneTime>1.3)
+  assert.deepEqual(await p.evaluate(()=>[state,stage,s.score,completed,JSON.parse(localStorage.getItem('taro.journey')).completed]),
+   ['won',10,score,true,true])
+  assert.equal(await p.textContent('#start'),'Replay')
+  if(motion==='reduce')await p.keyboard.press('Enter')
+  else await p.click('#start')
+  assert.deepEqual(await p.evaluate(()=>[state,stage,s.score]),['play',10,0])
+ }
+})
+
 test('homecoming dissolves from the last battle, freezes results and allows a rematch',async()=>{
  const p=page()
  for(const mode of ['no-preference','reduce']){

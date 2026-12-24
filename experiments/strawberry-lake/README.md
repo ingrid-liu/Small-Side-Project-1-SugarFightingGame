@@ -3,12 +3,16 @@
 Private audio review: run `node sound-lab.cjs Sugar-Sound-Lab.html` and open
 the file offline. A bypasses EQ. B applies the selected scene EQ to the same
 recording. Effect pads use the unchanged game cues in both modes. These
-presets are not shipped in the game.
+presets are shared with the optional Scene music mix setting.
 
 Run `node build.cjs Sugar-Journey.html` here and open Sugar-Journey.html
 offline. The builder embeds art, scripts and the original repository's
 background track and effect files. Verify rights before public distribution.
 Settings includes separate music and effect levels and Reduce flashes.
+Scene music mix is optional. It applies the lab EQ presets to the original
+track as scenes change, without changing the effects bus.
+After the final boss, the ending stays on screen. Click Replay or focus
+it and press Enter to fight again. Space does not advance win or loss screens.
 Master mute is available during play. System reduced motion also suppresses
 hit flashes and freezes decorative world animation.
 
