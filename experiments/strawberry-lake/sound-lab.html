@@ -102,7 +102,7 @@ track.ontimeupdate=track.onloadedmetadata=()=>{
  el('seek').value=track.currentTime
  document.querySelector('time').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')
 }
-for(const [key,title] of Object.entries({shot:'Shot',hit:'Hit',chain:'Chain',transition:'Portal',coin:'Reward',loss:'Defeat'})){
+for(const [key,title] of Object.entries({shot:'Shot',hit:'Hit',chain:'Chain',transition:'Portal',coin:'Reward',warning:'Warning',loss:'Defeat'})){
  const button=document.createElement('button')
  button.textContent=title
  button.onclick=async()=>{

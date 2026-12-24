@@ -8,6 +8,7 @@ const cues={
  launch:['point',.3,.04,.18],
  damage:['loss',.6,0,.23],
  arrival:['loss',.36,.18,.28],
+ warning:['loss',.72,.43,.16],
  transition:['coin',.22,.03,.19],
  coin:['coin',.48,0,.45],
  loss:['loss',.85,0,.87]
@@ -17,10 +18,10 @@ const cues={
 function effectBus(context){
  const output=context.createGain()
  output.connect(context.destination)
- const active=new Set()
+ const active=new Map()
  const last=new Map()
  function clear(){
-  for(const voice of active){
+  for(const voice of active.keys()){
    voice.disconnect()
    voice.stop()
   }
@@ -33,20 +34,34 @@ function effectBus(context){
  }
  function allow(key){
   const now=context.currentTime
-  if(!output.gain.value||active.size>=4||now-(last.get(key)??-1)<.065)return false
+  if(!output.gain.value||now-(last.get(key)??-1)<.065)return false
+  if(active.size>=4){
+   if(key!=='warning')return false
+   // Prefer dropping an ordinary shot over a damage or charge cue.
+   let victim
+   for(const [voice,kind] of active){
+    if(kind==='warning')continue
+    victim??=voice
+    if(kind==='shot'){victim=voice;break}
+   }
+   if(!victim)return false
+   active.delete(victim)
+   victim.disconnect()
+   victim.stop()
+  }
   last.set(key,now)
   return true
  }
- function connect(voice,envelope){
-  active.add(voice)
+ function connect(voice,envelope,key){
+  active.set(voice,key)
   voice.onended=()=>active.delete(voice)
   voice.connect(envelope).connect(output)
  }
  function play(key,buffer){
-  if(!buffer||!allow(key))return
+  if(!buffer)return
   const [,gain,offset,limit]=cues[key]
   const duration=Math.min(limit,buffer.duration-offset)
-  if(duration<=0)return
+  if(duration<=0||!allow(key))return
   const voice=context.createBufferSource(),volume=context.createGain()
   const now=context.currentTime
   voice.buffer=buffer
@@ -54,7 +69,7 @@ function effectBus(context){
   volume.gain.linearRampToValueAtTime(gain,now+duration*.05)
   volume.gain.linearRampToValueAtTime(gain,now+duration*.75)
   volume.gain.linearRampToValueAtTime(0,now+duration)
-  connect(voice,volume)
+  connect(voice,volume,key)
   voice.start(now,offset,duration)
  }
  return {level,allow,connect,clear,play}

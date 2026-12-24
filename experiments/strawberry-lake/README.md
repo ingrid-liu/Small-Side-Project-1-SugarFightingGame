@@ -80,7 +80,10 @@ feet at y=376. Keep this ratio when scaling the whole stage. The earlier
 The backing track fades down during story, map, card and results screens.
 Regular impacts use the first 120 ms of the original point clip with a
 30 ms fade. The effect bus limits overlapping voices to four and suppresses
-repeated identical cues within 65 ms. Existing tones support chain cues
+repeated identical cues within 65 ms. The first frame of each boss lane
+warning plays a 160 ms excerpt starting 430 ms into the original loss
+recording. It can displace a shot when all four voices are occupied.
+The visual lane indicators stay active without audio. Existing tones support chain cues
 and browsers where FLAC decoding is unavailable.
 
 This browser experiment uses simplified hitboxes. Ask

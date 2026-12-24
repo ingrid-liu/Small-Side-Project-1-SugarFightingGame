@@ -404,7 +404,11 @@ function advance(dt){
    get('encounter').textContent=battleText('arrived',stage,{health:s.boss.hp})
    soundEffect('arrival')
   }
-  if(enemyDt)s.encounter.step(s.boss,enemyDt,spawn)
+  if(enemyDt){
+   const warned=s.boss.lanes.length>0
+   s.encounter.step(s.boss,enemyDt,spawn)
+   if(!warned&&s.boss.lanes.length)soundEffect('warning')
+  }
  }else if(!s.practice&&!s.warned&&countdown(stage,s.t)){
   s.warned=true
   get('encounter').textContent=battleText('approaching',stage)

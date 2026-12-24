@@ -52,6 +52,31 @@ test('duplicate hits are rate limited and mute drops all tails',()=>{
  assert.ok(bus.allow('hit'))
 })
 
+test('warning displaces a shot only when playable and never exceeds four voices',()=>{
+ const events=[]
+ const context={currentTime:1,createGain:()=>({connect(){},gain:{
+  setValueAtTime(){},linearRampToValueAtTime(){}
+ }}),createBufferSource:()=>({
+  connect:node=>node,start(){events.push('start')},stop(){events.push('stop')},disconnect(){}
+ })}
+ const bus=effectBus(context)
+ bus.level(1)
+ const voices=['damage','shot','chain','hit'].map(key=>{
+  const voice={connect:node=>node,disconnect(){},stop(){events.push(key)}}
+  bus.connect(voice,context.createGain(),key)
+  return voice
+ })
+ bus.play('warning',{duration:.1})
+ assert.deepEqual(events,[])
+ bus.play('warning',{duration:.87})
+ voices[1].onended()
+ bus.play('warning',{duration:.87})
+ assert.deepEqual(events,['shot','start'])
+ assert.equal(bus.allow('charge'),false)
+ bus.level(0)
+ assert.deepEqual(events,['shot','start','damage','chain','hit','stop'])
+})
+
 test('mute cancels a pending transition without restoring the old volume',t=>{
  const pending=new Map()
  let id=0

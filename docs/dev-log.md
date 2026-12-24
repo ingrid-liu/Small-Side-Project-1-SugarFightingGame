@@ -15,6 +15,10 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | Boss lane warning cue
+
+Play one 160 ms excerpt from the original loss recording when a boss marks danger lanes. Preserve the voice cap by preferentially replacing a shot. Verified five encounters, freeze, pause, muted visual markers and voice priority. 105 checks plus HTTP and offline campaign reinstall passed. The Warning pad in Sound Lab is ready for human listening; cue choice and loudness remain provisional.
+
 ## 2026-12-23 | Battle and collection text
 
 Added 74 English HUD and collection resources. Constrained scores, boss labels and edge hits to their available space. Kept locked outfit focus visible and fixed one-star album descriptions. Final checks: 86 unit tests, 28 targeted Chromium cases, HTTP and offline campaign reinstalls. The game remains English only.
