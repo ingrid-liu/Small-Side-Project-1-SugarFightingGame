@@ -15,6 +15,10 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | New Journey after the ending
+
+Completed saves can start again from the title, recap or victory settings. The old journey moves to Previous save, while settings stay on the device. New journeys and imports require separate consent to replace an existing recovery point. Identical imports cannot rotate it. Fixed unresolved transfer labels in offline builds. Verified 29 targeted tests, including cancellation, replay, restore, storage errors and compact layout, and both local packaged campaigns and Mac bundle validation. Native launch not repeated.
+
 ## 2026-12-23 | Readable Juicer shots and safer draft input
 
 Juicer adds a carrot muzzle and orange tips to individual unspent regular shots. Tips disappear on first contact; damage, boss caps, companions and chains are unchanged. Fixed the second barrel palette. Verified all 44 pose and recoil combinations and inspected a mixed ten-shot volley. Drafts ignore IME composition, modifiers and key repeats, expose numbered shortcuts and no longer repeat icon descriptions. Two overlapping suites passed (22 and 24 tests). Both local packaged campaign runs and Mac bundle checks passed. Hosted native replay for 838b83c was still queued.

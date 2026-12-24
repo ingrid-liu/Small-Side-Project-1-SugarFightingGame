@@ -296,6 +296,7 @@ function status(next,restoring=false){
   records[stage]=max(records[stage],s.score)
   saveProgress()
  }
+ get('newJourney').hidden=!completed||!['ready','won','recap'].includes(state)||saves.protected()
  get('other').hidden=!unlocked||get('room').hidden||state==='pause'
  get('albumButton').hidden=!!s.rehearsal||!unlocked||!['won','ready','lost','recap'].includes(state)
  const menu=get('other')

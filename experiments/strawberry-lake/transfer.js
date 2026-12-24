@@ -1,6 +1,7 @@
 'use strict'
 function initTransfer(){
  const panel=get('transfer'),code=get('saveCode'),message=get('saveMessage')
+ const notice=get('replaceNotice'),allow=get('replacePrevious'),confirm=get('confirmSave')
  let pending=null,revision=0,origin
  get('previousSave').hidden=!saves.restorePoint()
  function describe(data){
@@ -14,6 +15,10 @@ function initTransfer(){
  function close(){
   revision++
   pending=null
+  notice.hidden=true
+  allow.checked=false
+  confirm.disabled=false
+  confirm.textContent=ui.replace
   code.hidden=false
   code.value=''
   panel.hidden=true
@@ -37,6 +42,15 @@ function initTransfer(){
  }
  get('exportSave').onclick=()=>open(true)
  get('importSave').onclick=()=>open(false)
+ get('newJourney').onclick=()=>{
+  if(!completed||get('newJourney').hidden)return
+  close()
+  origin=get('newJourney')
+  panel.hidden=false
+  get('saveMenu').hidden=true
+  get('copySave').hidden=true
+  review(saves.fresh(),'fresh')
+ }
  get('previousSave').onclick=()=>{
   close()
   origin=get('previousSave')
@@ -61,7 +75,14 @@ function initTransfer(){
   }
  }
  get('reviewSave').onclick=()=>{
-  try{review(saves.parseImport(code.value),'confirm')}catch{
+  try{
+   const data=saves.parseImport(code.value)
+   if(saves.restorePoint()&&saves.same(data,snapshot())){
+    message.textContent=English.transfer.identical
+    return
+   }
+   review(data,'confirm')
+  }catch{
    message.textContent=English.transfer.invalid
   }
  }
@@ -71,11 +92,22 @@ function initTransfer(){
   code.hidden=true
   get('reviewSave').hidden=true
   get('confirmSave').hidden=false
-  message.textContent=msg('transfer',key,{current:describe(snapshot()),backup:describe(pending)})
+  const current=describe(snapshot())
+  if(key==='fresh'){
+   message.textContent=msg('transfer',key,{current})
+   confirm.textContent=English.transfer.restart
+  }else message.textContent=msg('transfer',key,{current,backup:describe(pending)})
+  const previous=saves.restorePoint()
+  if(previous&&key!=='compare'){
+   message.textContent+='\n\n'+msg('transfer','replacing',{backup:describe(previous)})
+   notice.hidden=false
+   confirm.disabled=true
+  }
   get('cancelSave').focus()
  }
+ allow.onchange=()=>{confirm.disabled=!allow.checked}
  get('confirmSave').onclick=()=>{
-  if(!pending)return
+  if(!pending||(!notice.hidden&&!allow.checked))return
   if(!saves.store(pending,snapshot())){
    message.textContent=English.transfer.failed
    return

@@ -6,6 +6,17 @@ function create(data={}){
  const db={getItem:k=>data[k]??null,setItem:(k,v)=>data[k]=v}
  return system(gear,wardrobe,10,()=>db)
 }
+test('an identical import never displaces the previous journey',()=>{
+ const db={},a=create(db),original=a.load()
+ original.records[0]=300
+ const empty=a.fresh()
+ assert.ok(a.store(empty,original))
+ assert.ok(a.store(empty,empty))
+ const b=create(db)
+ assert.deepEqual(b.load(),empty)
+ assert.deepEqual(b.restorePoint(),original)
+})
+
 test('checkpoints keep one previous campaign and never nest it',()=>{
  const db={},a=create(db),first=a.load()
  const second={...first,highest:2}

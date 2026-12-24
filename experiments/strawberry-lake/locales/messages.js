@@ -12,9 +12,9 @@ function messages(catalog){
 function renderLabels(html,catalog){
  const text=messages(catalog)
  const entities={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}
- const rendered=html.replace(/\{\{ui\.(\w+)\}\}/g,(_,key)=>
-  text('ui',key).replace(/[&<>"']/g,c=>entities[c]))
- if(rendered.includes('{{ui.'))throw Error('Malformed UI reference')
+ const rendered=html.replace(/\{\{(ui|transfer)\.(\w+)\}\}/g,(_,group,key)=>
+  text(group,key).replace(/[&<>"']/g,c=>entities[c]))
+ if(rendered.includes('{{'))throw Error('Malformed UI reference')
  return rendered
 }
 if(typeof module!=='undefined')module.exports={messages,renderLabels}

@@ -11,6 +11,8 @@ test('menu labels are escaped in text and attributes before scripts run',()=>{
  assert.throws(()=>renderLabels('{{ui.missing}}',sample),/Missing/)
  assert.throws(()=>renderLabels('{{ui.quote}',sample),/Malformed/)
  assert.throws(()=>renderLabels('{{ui.power}}',english),/percent/)
+ assert.equal(renderLabels('{{transfer.previous}}',english),'Previous save')
+ assert.throws(()=>renderLabels('{{other.missing}}',english),/Malformed/)
 })
 
 test('message fields preserve zero and literal braces without recursive substitution',()=>{

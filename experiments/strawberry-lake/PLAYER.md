@@ -111,6 +111,13 @@ and stills decorative scenery.
 
 ## Back up and restore
 
+After finishing the campaign, **Settings > New Journey** on the title or
+results screen lets you start from Strawberry Lake with an empty kit.
+**Start fresh** resets scores, stars and outfits but keeps settings and
+moves your completed journey to **Previous save**. If that slot is already
+occupied, starting fresh or importing a code replaces it. To keep both
+campaigns, swap to the older one and back it up before proceeding.
+
 Saves stay in the current app or browser profile. Before moving the file,
 upgrading or clearing browser data, open **Settings > Back up** and keep
 the entire code somewhere safe. If saving fails, do this before closing.

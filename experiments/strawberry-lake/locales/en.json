@@ -98,6 +98,12 @@
     "manual": "Code selected. Use Copy from the context menu.",
     "invalid": "Invalid or unsupported save code. No changes made.",
     "previous": "Previous save",
+    "newJourney": "New Journey",
+    "identical": "This journey is already active. Both saves are unchanged.",
+    "restart": "Start fresh",
+    "fresh": "CURRENT\n{current}\n\nStart at Strawberry Lake with no cards, stars, records or outfits. Your settings stay. Your completed journey moves to Previous save.",
+    "replacing": "PREVIOUS SAVE TO REMOVE\n{backup}",
+    "overwrite": "Replace the previous save on this device",
     "compare": "CURRENT\n{current}\n\nPREVIOUS SAVE\n{backup}\n\nSwap saves and restart?",
     "confirm": "CURRENT\n{current}\n\nBACKUP\n{backup}\n\nReplace progress and restart? Your current save will become the previous save.",
     "failed": "Save changed or storage unavailable. No changes made. Back up before reloading."

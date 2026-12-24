@@ -108,7 +108,7 @@ function saveSystem(gear,wardrobe,count,storage){
     return false
    }
    // Rotate only on confirmed replacement, never on normal checkpoints.
-   const backup=current?parse(JSON.stringify(current)):recovery
+   const backup=current&&!same(clean,current)?parse(JSON.stringify(current)):recovery
    const text=JSON.stringify(backup?{...clean,restorePoint:backup}:clean)
    db.setItem(key,text)
    previous=text
@@ -118,6 +118,11 @@ function saveSystem(gear,wardrobe,count,storage){
    return true
   }catch{return false}
  }
- return {load,store,parse,parseImport,limit,restorePoint:()=>recovery,protected:()=>protectedSave}
+ const fresh=()=>legacy(()=>null)
+ function same(a,b){
+  const normalized=data=>JSON.stringify(parse(JSON.stringify(data)))
+  return normalized(a)===normalized(b)
+ }
+ return {load,store,parse,parseImport,fresh,same,limit,restorePoint:()=>recovery,protected:()=>protectedSave}
 }
 if(typeof module!=='undefined')module.exports=saveSystem
