@@ -46,6 +46,10 @@ section{margin-top:26px;padding-top:8px;border-top:1px solid #d9bec4}
 <label><span>Music</span><input id="music" type="range" value="45"></label>
 <section>
 <label><span>Effects</span><input id="effects" type="range" value="65"></label>
+<div>
+<button id="classic" aria-pressed="false">Original combat</button>
+<button id="fresh" aria-pressed="true">New combat</button>
+</div>
 <div id="pads"></div>
 </section>
 <output role="alert"></output>
@@ -54,7 +58,17 @@ section{margin-top:26px;padding-top:8px;border-top:1px solid #d9bec4}
 /* MIXER */
 const el=id=>document.getElementById(id)
 const track=document.querySelector('audio')
-const clips={point:'AUDIO:point_get.flac',coin:'AUDIO:get_coin.wav',loss:'AUDIO:game_over.wav',charm:'AUDIO:mochi_charm.wav'}
+const clips={point:'AUDIO:point_get.flac',coin:'AUDIO:get_coin.wav',loss:'AUDIO:game_over.wav',charm:'AUDIO:mochi_charm.wav',
+ leaf:'AUDIO:leaf_shot.wav',pop:'AUDIO:candy_pop.wav',spark:'AUDIO:link_spark.wav'}
+const bank={...cues}
+function combat(classic){
+ bus?.clear()
+ Object.assign(bank,classic?originalCombat:cues)
+ el('classic').setAttribute('aria-pressed',classic)
+ el('fresh').setAttribute('aria-pressed',!classic)
+}
+el('classic').onclick=()=>combat(true)
+el('fresh').onclick=()=>combat(false)
 let ctx,bus,level,eq
 const buffers={}
 function mix(active){
@@ -70,7 +84,7 @@ function volumes(){
 function start(){
  if(!ctx){
   ctx=new AudioContext()
-  bus=effectBus(ctx)
+  bus=effectBus(ctx,bank)
   level=ctx.createGain()
   level.connect(ctx.destination)
   eq=sceneEQ(ctx,track,level)
@@ -108,9 +122,10 @@ for(const [key,title] of Object.entries({shot:'Shot',charm:'Mochi',hit:'Hit',cha
  button.onclick=async()=>{
   try{
    await start()
-   const id=cues[key][0]
+   const id=bank[key][0]
    buffers[id]??=fetch(clips[id]).then(r=>r.arrayBuffer()).then(data=>ctx.decodeAudioData(data))
-   bus.play(key,await buffers[id])
+   const clip=await buffers[id]
+   if(bank[key][0]===id)bus.play(key,clip)
   }catch(error){fail(error)}
  }
  el('pads').append(button)

@@ -90,6 +90,33 @@
     "permission": null
   },
   {
+    "file": "leaf_shot.wav",
+    "role": "Leaf cannon fire",
+    "origin": "c009617",
+    "sha256": "2eabcce9a681df9d4b24debadddaad2e58d98176cdff5557d4ce5d7f2e764196",
+    "scope": "game",
+    "credit": "Generated with Sound",
+    "permission": null
+  },
+  {
+    "file": "candy_pop.wav",
+    "role": "Candy impact",
+    "origin": "c009617",
+    "sha256": "61051d565045c2cbe422217ff6a8608eec53bfeddb121486e81e136a105dbc82",
+    "scope": "game",
+    "credit": "Generated with Sound",
+    "permission": null
+  },
+  {
+    "file": "link_spark.wav",
+    "role": "Chain reaction",
+    "origin": "c009617",
+    "sha256": "98829d806cb818edac545e24e5065f5921d6219722bf4ea9d6233017a6776f2c",
+    "scope": "game",
+    "credit": "Generated with Sound",
+    "permission": null
+  },
+  {
     "file": "mochi_charm.wav",
     "role": "Mochi assist",
     "origin": "75eb0b5",

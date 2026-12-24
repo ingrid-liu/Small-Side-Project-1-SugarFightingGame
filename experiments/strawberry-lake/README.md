@@ -2,8 +2,8 @@
 
 Private audio review: run `node sound-lab.cjs Sugar-Sound-Lab.html` and open
 the file offline. A bypasses EQ. B applies the selected scene EQ to the same
-recording. Effect pads use the unchanged game cues in both modes. These
-presets are shared with the optional Scene music mix setting.
+recording. Compare Original combat and New combat separately with the
+Shot, Hit and Chain pads. The game uses New combat by default.
 
 Run `node build.cjs Sugar-Journey.html` here and open Sugar-Journey.html
 offline. The builder embeds art, scripts and the original repository's
@@ -78,13 +78,12 @@ feet at y=376. Keep this ratio when scaling the whole stage. The earlier
 12-second motion sheet is a close-up for checking joint animation.
 
 The backing track fades down during story, map, card and results screens.
-Regular impacts use the first 120 ms of the original point clip with a
-30 ms fade. The effect bus limits overlapping voices to four and suppresses
+Shots, pops and chain sparks use separate Sound recordings. The effect
+bus limits overlapping voices to four and suppresses
 repeated identical cues within 65 ms. The first frame of each boss lane
 warning plays a 160 ms excerpt starting 430 ms into the original loss
 recording. It can displace a shot when all four voices are occupied.
-The visual lane indicators stay active without audio. Existing tones support chain cues
-and browsers where FLAC decoding is unavailable.
+The visual lane indicators stay active without audio.
 
 This browser experiment uses simplified hitboxes. Ask
 players whether they can spot the safe route and trigger a chain deliberately.

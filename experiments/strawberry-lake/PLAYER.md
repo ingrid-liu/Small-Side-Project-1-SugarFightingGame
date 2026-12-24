@@ -11,6 +11,8 @@ place and play in one tab so you can find your progress again.
   fills half the meter. Popping sweets also builds charge.
 - At 100%, line up under a cluster and press **X** or click **Chain**.
   The shot jumps between nearby sweets. Space never spends your charge.
+  When a dotted line connects sweets, the number beside X estimates the
+  chain if you fire now. Moving targets and new shots can change the result.
 - **Berry Parry** (stage 7) turns the meter pink after a graze. Your next
   X shot scores double or deals 6 damage directly to a boss. Miss and the
   bonus is spent. **Vine Link** (stage 8) extends each jump by 40%.

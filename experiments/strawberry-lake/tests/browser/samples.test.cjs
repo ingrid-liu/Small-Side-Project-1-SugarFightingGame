@@ -75,7 +75,7 @@ test('ten projectiles use one shot sample and combat tails stop on draft, loss a
  })
  assert.equal(result.shots,10)
  assert.deepEqual(result.events,[
-  ['point',.075,.045],['charm',0,.32],['point',0,.24],'stop','stop','stop',
+  ['leaf',.018,.12],['charm',0,.32],['spark',.066,.32],'stop','stop','stop',
   ['coin',0,.45],'stop',['loss',0,.87],'stop'
  ])
 })

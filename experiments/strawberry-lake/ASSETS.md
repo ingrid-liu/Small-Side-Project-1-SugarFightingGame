@@ -24,6 +24,10 @@ local JavaScript. The other art studies are not bundled by this build.
 
 ## Audio
 
+Leaf shot, candy pop and link spark (c009617) are separate Sound effects.
+The original point clip remains available for the charged launch and
+comparison in Sound Lab. No generated music is included.
+
 The 0.6-second Mochi collar effect (75eb0b5) was generated with Sound
 for this game. It plays only on a successful assist. Listen in Sound Lab
 before approving the mix for release.

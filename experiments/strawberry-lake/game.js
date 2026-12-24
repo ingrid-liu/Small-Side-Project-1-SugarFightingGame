@@ -72,7 +72,7 @@ sceneMix.onchange=()=>{
  syncScene()
 }
 const samples={}
-const clips=['point','coin','loss','charm']
+const clips=['point','coin','loss','charm','leaf','pop','spark']
 function silentEffects(){
  return muted||away||document.hidden||state==='pause'||!mix.effects
 }
@@ -352,7 +352,7 @@ function charge(amount){
 function special(){
  if(state!=='play'||s.power<100)return
  s.power=0;s.streak=0;s.flash=.18;soundEffect('launch')
- s.shots.push({x:s.x,y:261,v:460,chain:true,parry:s.parry,stitch:s.ids.includes('stitch')})
+ s.shots.push({...Chain.launch(s.x),parry:s.parry,stitch:s.ids.includes('stitch')})
  s.parry=false
 }
 function maxLife(){return s.ids.includes('heart')?4:3}
@@ -437,7 +437,7 @@ function advance(dt){
  for(const b of s.shots){
   b.y-=dt*b.v
   b.x+=dt*(b.vx||0)
-  const m=s.sweets.find(m=>!m.dead&&m!==b.previous&&hypot(m.x-b.x,m.y-b.y)<((m.radius||30)+(b.chain?12:0)))
+  const m=Chain.contact(s.sweets,b)
   if(!m){
    const raging=s.boss?.enraged
    if(s.boss&&s.encounter.hit(s.boss,b)){
@@ -458,15 +458,11 @@ function advance(dt){
   if(b.chain){
    // Share the running total only among targets locked by this shot.
    const chain={points}
-   const reach=Gear.reach(s.ids)
-   let from=m
-   for(let n=2;n<=(s.ids.includes('pulse')?5:4);n++){
-    const distance=o=>hypot(o.x-from.x,o.y-from.y)
-    const to=s.sweets.filter(o=>!o.dead&&o.y>0&&o.y<375&&distance(o)<reach)
-      .sort((a,b)=>distance(a)-distance(b))[0]
-    if(!to)break
+   const route=Chain.path(m,s.sweets,s.ids)
+   for(let n=2;n<=route.length;n++){
+    const from=route[n-2],to=route[n-1]
     s.links.push({from,to,delay:(n-1)*.09,age:0,n,parry:b.parry,chain})
-    to.dead=true;from=to
+    to.dead=true
    }
   }
  }
@@ -554,6 +550,28 @@ function drawLink({from,to,age,delay,parry,done},steady){
  box(x-3,y-10,7,21,tint)
  box(x-4,y-4,9,9,'white')
 }
+function drawAim(targets){
+ const color=s.parry?pink:'#cafa69'
+ g.save()
+ g.beginPath()
+ g.moveTo(s.x,261)
+ for(const m of targets)g.lineTo(round(m.x),round(m.y))
+ g.setLineDash([6,6])
+ for(const [width,tint] of [[5,ink],[2,color]]){
+  g.strokeStyle=tint;g.lineWidth=width;g.stroke()
+ }
+ g.restore()
+ for(const m of targets){
+  const r=m.radius||30
+  for(const dx of [-1,1])for(const dy of [-1,1]){
+   const x=round(m.x)+dx*r,y=round(m.y)+dy*r
+   for(const [pad,tint] of [[3,ink],[1,color]]){
+    box(x-(dx>0?10:0)-pad,y-pad,11+2*pad,1+2*pad,tint)
+    box(x-pad,y-(dy>0?10:0)-pad,1+2*pad,11+2*pad,tint)
+   }
+  }
+ }
+}
 function draw(){
  if(state==='ready')return titleFrame(sceneTime)
  if(state==='recap')return recapFrame()
@@ -575,6 +593,8 @@ function draw(){
   box(start,168,end-start,212,'#ff164929')
  }
  if(s.boss)s.encounter.draw(g,steady&&s.boss.flash?{...s.boss,flash:0}:s.boss,reduced())
+ const aim=state==='play'&&!s.practice?Chain.preview(s,stage):[]
+ if(aim.length)drawAim(aim)
  const x=round(s.x)
  if(s.rush>0&&s.moving){
   for(let i=0;i<3;i++){
@@ -675,7 +695,8 @@ function draw(){
   box(285,402,230,34,s.parry?pink:'#cafa69')
   box(293,407,27,24)
   label('X',306,420,19)
-  label(s.parry?hud.berry:hud.ready,415,420,20,ink)
+  const prompt=aim.length&&!s.parry?msg('hud','chain',{count:aim.length}):s.parry?hud.berry:hud.ready
+  label(prompt,415,420,20,ink)
  }else{
   box(270,402,260,34);label(String(stage).padStart(2,'0')+'  '+levels[stage],400,420,17)
  }

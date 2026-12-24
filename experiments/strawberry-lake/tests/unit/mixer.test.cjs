@@ -2,9 +2,20 @@ const {test}=require('node:test')
 const assert=require('node:assert/strict')
 const {effectBus,musicFader}=require('../../mixer.js')
 
+test('chain sparks can replace gunfire but never a warning',()=>{
+ const stopped=[]
+ const bus=effectBus({currentTime:1,createGain:()=>({gain:{value:1},connect(){}})})
+ for(const key of ['warning','hit','shot','charge']){
+  bus.connect({connect:()=>({connect(){}}),disconnect(){},stop(){stopped.push(key)}},{},key)
+ }
+ assert.ok(bus.allow('chain'))
+ assert.deepEqual(stopped,['shot'])
+})
+
 test('sample windows stay in the existing recordings and close the volume envelope',()=>{
  const {cues}=require('../../mixer.js')
- const samples={point:{duration:.244},coin:{duration:.451},loss:{duration:.873},charm:{duration:.6}}
+ const samples={point:{duration:.244},coin:{duration:.451},loss:{duration:.873},charm:{duration:.6},
+  leaf:{duration:.4},pop:{duration:.5},spark:{duration:.6}}
  const calls=[]
  const context={
   currentTime:4,

@@ -15,6 +15,10 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | Chain aiming and refreshed combat effects
+
+Charged shots preview a dotted route calculated from moving sweets and shots already in flight. New arrivals and player input can change the result. Sound Lab compares three distinct combat recordings with the original clips independently of music EQ. Checked decoded source durations, playback offsets and signal levels; subjective listening is pending. Of 203 tests, 190 passed initially and 13 timed out on navigation. All 21 cases in the six affected suites passed on a two-worker rerun. Packaged offline and HTTP campaigns, restart, recap and Mac bundle checks passed.
+
 ## 2026-12-23 | Mochi collar cue
 
 The companion cue plays only on a successful assist and is available in Sound Lab. Source peak -4.11 dBFS, RMS -24.87 dBFS. Listening review pending. 33 focused checks passed plus an additional muted/cooldown case. Local packaged Chromium campaigns passed offline and over HTTP, as did Mac bundle checks.

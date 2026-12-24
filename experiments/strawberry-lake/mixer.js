@@ -1,9 +1,14 @@
 // Source clip, gain, source offset, maximum duration.
-const cues={
- charm:['charm',.32,0,.32],
+const originalCombat={
  shot:['point',.065,.075,.045],
  hit:['point',.24,0,.12],
- chain:['point',.34,0,.24],
+ chain:['point',.34,0,.24]
+}
+const cues={
+ charm:['charm',.32,0,.32],
+ shot:['leaf',.31,.018,.12],
+ hit:['pop',.30,.024,.29],
+ chain:['spark',.68,.066,.32],
  graze:['coin',.15,.08,.1],
  charge:['coin',.32,0,.3],
  launch:['point',.3,.04,.18],
@@ -16,7 +21,7 @@ const cues={
 }
 
 // Own the live effect voices so pauses and mute also silence tails in flight.
-function effectBus(context){
+function effectBus(context,bank=cues){
  const output=context.createGain()
  output.connect(context.destination)
  const active=new Map()
@@ -37,11 +42,12 @@ function effectBus(context){
   const now=context.currentTime
   if(!output.gain.value||now-(last.get(key)??-1)<.065)return false
   if(active.size>=4){
-   if(key!=='warning')return false
+   if(key!=='warning'&&key!=='chain')return false
    // Prefer dropping an ordinary shot over a damage or charge cue.
    let victim
    for(const [voice,kind] of active){
     if(kind==='warning')continue
+    if(key==='chain'&&kind!=='shot'&&kind!=='hit')continue
     victim??=voice
     if(kind==='shot'){victim=voice;break}
    }
@@ -60,7 +66,7 @@ function effectBus(context){
  }
  function play(key,buffer){
   if(!buffer)return
-  const [,gain,offset,limit]=cues[key]
+  const [,gain,offset,limit]=bank[key]
   const duration=Math.min(limit,buffer.duration-offset)
   if(duration<=0||!allow(key))return
   const voice=context.createBufferSource(),volume=context.createGain()
