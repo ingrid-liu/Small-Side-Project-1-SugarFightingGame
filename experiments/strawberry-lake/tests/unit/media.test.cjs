@@ -4,7 +4,7 @@ const inventory=require('../../media.json')
 const {review,mediaSource,embed}=require('../../media.cjs')
 
 test('all private preview assets match their recorded files and targets',()=>{
- assert.equal(inventory.filter(row=>row.scope==='game').length,15)
+ assert.equal(inventory.filter(row=>row.scope==='game').length,17)
  assert.equal(inventory.filter(row=>row.scope==='mac').length,1)
  for(const row of inventory){
   assert.match(row.origin,/^[a-f0-9]{7,40}$/)

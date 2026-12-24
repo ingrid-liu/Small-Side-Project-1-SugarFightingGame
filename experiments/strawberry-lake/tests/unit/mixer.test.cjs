@@ -2,6 +2,18 @@ const {test}=require('node:test')
 const assert=require('node:assert/strict')
 const {effectBus,musicFader}=require('../../mixer.js')
 
+test('hazard impacts replace ordinary shots without interrupting danger cues',()=>{
+ for(const key of ['zap','press']){
+  const stopped=[]
+  const bus=effectBus({currentTime:1,createGain:()=>({gain:{value:1},connect(){}})})
+  for(const kind of ['damage','warning','chain','shot']){
+   bus.connect({connect:()=>({connect(){}}),disconnect(){},stop(){stopped.push(kind)}},{},kind)
+  }
+  assert.ok(bus.allow(key))
+  assert.deepEqual(stopped,['shot'])
+ }
+})
+
 test('chain sparks can replace gunfire but never a warning',()=>{
  const stopped=[]
  const bus=effectBus({currentTime:1,createGain:()=>({gain:{value:1},connect(){}})})
@@ -15,7 +27,7 @@ test('chain sparks can replace gunfire but never a warning',()=>{
 test('sample windows stay in the existing recordings and close the volume envelope',()=>{
  const {cues}=require('../../mixer.js')
  const samples={point:{duration:.244},coin:{duration:.451},loss:{duration:.873},charm:{duration:.6},
-  leaf:{duration:.4},pop:{duration:.5},spark:{duration:.6}}
+  leaf:{duration:.4},pop:{duration:.5},spark:{duration:.6},zap:{duration:.36},press:{duration:.36}}
  const calls=[]
  const context={
   currentTime:4,

@@ -15,6 +15,8 @@ const cues={
  damage:['loss',.6,0,.23],
  arrival:['loss',.36,.18,.28],
  warning:['loss',.72,.43,.16],
+ zap:['zap',.49,0,.35],
+ press:['press',.55,0,.35],
  transition:['coin',.22,.03,.19],
  coin:['coin',.48,0,.45],
  loss:['loss',.85,0,.87]
@@ -42,12 +44,12 @@ function effectBus(context,bank=cues){
   const now=context.currentTime
   if(!output.gain.value||now-(last.get(key)??-1)<.065)return false
   if(active.size>=4){
-   if(key!=='warning'&&key!=='chain')return false
+   if(!['warning','damage','chain','zap','press'].includes(key))return false
    // Prefer dropping an ordinary shot over a damage or charge cue.
    let victim
    for(const [voice,kind] of active){
-    if(kind==='warning')continue
-    if(key==='chain'&&kind!=='shot'&&kind!=='hit')continue
+    if(kind==='warning'||kind==='damage')continue
+    if(key!=='warning'&&key!=='damage'&&kind!=='shot'&&kind!=='hit')continue
     victim??=voice
     if(kind==='shot'){victim=voice;break}
    }

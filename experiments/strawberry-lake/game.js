@@ -93,7 +93,7 @@ sceneMix.onchange=()=>{
  syncScene()
 }
 const samples={}
-const clips=['point','coin','loss','charm','leaf','pop','spark']
+const clips=['point','coin','loss','charm','leaf','pop','spark','zap','press']
 function silentEffects(){
  return muted||away||document.hidden||state==='pause'||!mix.effects
 }
@@ -468,6 +468,7 @@ function advance(dt){
    if(!s.life)s.fatal='strike'
   }
   if(strike==='graze')graze(s.x)
+  if(s.life)soundEffect(stage===8?'zap':'press')
  }
  if(!s.practice&&s.t>=bossArrival[stage]){
   if(!s.boss){

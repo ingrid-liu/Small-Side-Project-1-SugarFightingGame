@@ -15,6 +15,10 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | Lightning and press impact audio
+
+Two Sound recordings play on the strike, including clean dodges. A fatal strike leaves the loss cue clear. Under voice pressure, impacts may displace basic shots or hits, never damage or warnings. Sound Lab now includes Lightning and Press. Verified 20 targeted tests and 11 after extending mixer and browser coverage (overlapping), both local campaign builds and the Mac bundle. Levels and decoded playback checked programmatically; subjective listening and native launch still pending for this version.
+
 ## 2026-12-23 | Sky lightning and factory presses
 
 Stages 8 and 9 now lock single and paired hazard lanes for 1.4 enemy seconds. They share the boss stripe vocabulary, respect shields and freeze, and grant one graze per dodge. The presses leave a 75 px gap. Storm is unchanged.

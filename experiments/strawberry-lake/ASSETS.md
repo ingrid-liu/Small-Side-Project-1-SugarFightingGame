@@ -37,6 +37,11 @@ The 0.6-second Mochi collar effect (75eb0b5) was generated with Sound
 for this game. It plays only on a successful assist. Listen in Sound Lab
 before approving the mix for release.
 
+Sky Zap and Twin Press (760ebb3) are Sound-generated impacts for stages
+8 and 9. Both use 0.36 seconds of 32 kHz mono PCM with a tail fade and
+respective gains of 1 and 8 dB before the effects bus. Audition them with
+Lightning and Press in Sound Lab.
+
 Ingrid confirmed authorship of the original music in bgm.wav. This does
 not establish the origin of the three individual effects or approve a release.
 All four files come from [the original sound directory](../../sound/) at

@@ -80,6 +80,36 @@ test('ten projectiles use one shot sample and combat tails stop on draft, loss a
  ])
 })
 
+test('each strike plays its own sample once and respects mute and pause',async()=>{
+ const p=page()
+ await p.click('#map')
+ await p.waitForFunction(()=>audio.state==='running'&&samples.zap&&samples.press)
+ const result=await p.evaluate(()=>{
+  const calls=[]
+  effects.play=(key,buffer)=>{
+   if(['zap','press'].includes(key)&&samples[key]===buffer)calls.push(key)
+  }
+  for(const n of [8,9]){
+   status('ready')
+   toggle(n)
+   s.sweets=[]
+   s.next=s.rain=100
+   for(const t of [9,22]){
+    s.world=t
+    advance(.01)
+    s.x-=65
+    advance(1.41)
+    advance(.01)
+    get('sound').click()
+   }
+   toggle()
+   soundEffect('press')
+  }
+  return calls
+ })
+ assert.deepEqual(result,['zap','press'])
+})
+
 test('a failed sample decode leaves play and the media fallback usable',async()=>{
  const p=page()
  await p.evaluate(()=>{AudioContext.prototype.decodeAudioData=()=>Promise.reject(Error('codec unavailable'))})
@@ -90,10 +120,13 @@ test('a failed sample decode leaves play and the media fallback usable',async()=
   for(const id of clips)get(id).play=()=>{played.push(id);return Promise.resolve()}
   shoot()
   hit({x:100,y:100},1)
+  soundEffect('zap')
+  soundEffect('press')
   status('lost')
   get('sound').click()
   soundEffect('coin')
+  soundEffect('press')
   return [played,s.score,state]
  })
- assert.deepEqual(result,[['loss'],100,'lost'])
+ assert.deepEqual(result,[['zap','press','loss'],100,'lost'])
 })

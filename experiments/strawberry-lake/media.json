@@ -64,11 +64,32 @@
   },
   {
     "file": "red_thread.wav",
+    "localAudio": true,
     "role": "Story and map music",
     "origin": "7d245bd",
     "sha256": "66bf5201b9f48c55f2c01a3b2fb44a7f678a8a855490cc943ee2e485838aa6f2",
     "scope": "game",
     "credit": "Red Thread generated with Sound",
+    "permission": null
+  },
+  {
+    "file": "sky_zap.wav",
+    "localAudio": true,
+    "role": "Lightning impact",
+    "origin": "760ebb3",
+    "sha256": "4a77fdfceb1070d9ea18e3a4fbe0112cac219de9a75716f8844eb80cdfd2db65",
+    "scope": "game",
+    "credit": "Generated with Sound",
+    "permission": null
+  },
+  {
+    "file": "twin_press.wav",
+    "localAudio": true,
+    "role": "Factory impact",
+    "origin": "760ebb3",
+    "sha256": "f38d983cb524f462cdc8728c64c3bb918178ad495cb7471d2a4af4cf8d2d52d8",
+    "scope": "game",
+    "credit": "Generated with Sound",
     "permission": null
   },
   {
