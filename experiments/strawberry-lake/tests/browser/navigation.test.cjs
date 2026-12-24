@@ -2,6 +2,64 @@ const {test}=require('node:test')
 const assert=require('node:assert/strict')
 const page=require('./game-fixture.cjs').useGame()
 
+test('holding Space through the opening fires until release without crossing a draft',async()=>{
+ const p=page()
+ await p.keyboard.down('Space')
+ await p.waitForFunction(()=>state==='play'&&s.fired)
+ assert.equal(await p.evaluate(()=>triggers.size),1)
+ await p.evaluate(()=>draft())
+ await p.keyboard.down('Space')
+ assert.deepEqual(await p.evaluate(()=>[state,triggers.size,s.ids.length]),['draft',0,0])
+ await p.keyboard.press('1')
+ await p.keyboard.down('Space')
+ assert.deepEqual(await p.evaluate(()=>[state,triggers.size,s.ids.length]),['play',0,1])
+ await p.keyboard.up('Space')
+})
+
+test('Space release, blur or a non-play button never arms the opening volley',async()=>{
+ const p=page()
+ const rows=await p.evaluate(()=>{
+  const results=[]
+  for(const action of ['release','blur','sound','hold']){
+   reset()
+   status('ready')
+   const target=action==='sound'?get('sound'):get('start')
+   target.dispatchEvent(new KeyboardEvent('keydown',{code:'Space',bubbles:true,cancelable:true}))
+   if(action==='sound'){
+    if(!muted||state!=='ready')throw Error('Space must activate Mute')
+    toggle()
+   }
+   if(state!=='enter')throw Error('Expected the kitchen wipe')
+   if(action==='release')window.dispatchEvent(new KeyboardEvent('keyup',{code:'Space'}))
+   if(action==='blur'){
+    Object.defineProperty(document,'hasFocus',{configurable:true,value:()=>false})
+    focusChanged()
+    delete document.hasFocus
+    focusChanged()
+   }
+   toggle()
+   advance(.01)
+   results.push([state,s.shots.length,triggers.size])
+  }
+  return results
+ })
+ assert.deepEqual(rows,[0,0,0,1].map(n=>['play',n,n]))
+})
+
+test('story Play and Skip accept a held Space, including reduced motion',async()=>{
+ const p=page()
+ for(const mode of ['skip','reduce','normal']){
+  await p.emulateMedia({reducedMotion:mode==='reduce'?'reduce':'no-preference'})
+  await p.evaluate(()=>visit(3))
+  if(mode==='skip')await p.click('#start')
+  await p.focus('#start')
+  await p.keyboard.down('Space')
+  await p.waitForFunction(()=>state==='play'&&s.fired)
+  await p.keyboard.up('Space')
+  assert.deepEqual(await p.evaluate(()=>[stage,state,triggers.size]),[3,'play',0])
+ }
+})
+
 test('held movement crosses the kitchen wipe but never pause',async()=>{
  const p=page()
  await p.keyboard.down('ArrowRight')

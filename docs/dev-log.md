@@ -15,6 +15,11 @@ Updated 2026-12-24 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-24 | Hold Space into combat
+
+- Reproduced a held Space starting the opening but leaving the launcher idle. Carry the physical hold through the kitchen or chapter wipe, including Skip and reduced motion. Release, focus loss, pause or drafting clears it. Other focused buttons retain their own actions.
+- Passed 57 interface and story tests, including keyboard-only starts, cancellation and held Space across card selection. Verified all ten stages and restart in the offline and both loopback builds on Mac Chromium.
+
 ## 2026-12-24 | First hosted gameplay gate
 
 - [Run 51651407228](https://github.com/ingrid-liu/Small-Side-Project-1-SugarFightingGame/actions/runs/51651407228) verified 436a8ad on Ubuntu with Node 24: 148 unit, 61 combat, 49 progress, 21 audio, 33 interface and 21 story checks. All 333 passed without skips. No game archive was uploaded. This is separate from desktop packaging and human playtests.

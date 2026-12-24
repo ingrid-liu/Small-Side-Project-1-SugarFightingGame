@@ -7,6 +7,8 @@ place and play in one tab so you can find your progress again.
 ## First shots
 
 - **Left / Right arrows** move Taro. Tap **Space** to shoot or hold to repeat.
+  Hold Space through the opening or stage transition to fire as play begins.
+  Release it before the fight to enter without shooting.
 - Let a sweet pass close without touching you to **graze** it. Each graze
   adds 35% charge, or 50% for a stage hazard. A pop adds 8%; the
   third quick pop gives 20% instead (no more than two seconds apart).

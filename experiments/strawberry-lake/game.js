@@ -293,7 +293,8 @@ function status(next,restoring=false){
  }
  sceneTime=0
  const resuming=state==='pause'||state==='draft'
- if(state!=='enter'||next!=='play')held.clear()
+ const entering=state==='enter'&&next==='play'
+ if(!entering)held.clear()
  state=next
  const title=s.practice?ui.chainPractice:state==='ready'?ui.title:state==='map'?ui.journeyMap:levels[stage]
  canvas.setAttribute('aria-label',s.rehearsal?msg('ui','bossPractice',{title}):state==='recap'?recapSummary():title)
@@ -321,7 +322,8 @@ function status(next,restoring=false){
   const health=s.boss?battleText('left',stage,{health:s.boss.hp})+'. ':''
   get('encounter').textContent=result+' '+health+English.retryTips[s.tip]
  }
- triggers.clear();s.queued=false
+ if(!entering)triggers.clear()
+ s.queued=false
  const finale=!s.rehearsal&&state==='won'&&stage===finalStage
  get('back').hidden=!finale&&!['intro','map','recap'].includes(state)
  get('back').textContent=finale?ui.journey:state==='intro'?ui.backMap:ui.home
@@ -1088,6 +1090,15 @@ window.onkeydown=e=>{
  if(state==='won'&&stage===finalStage&&!s.rehearsal&&e.code==='Enter'&&!button)return
  // A mouse click can leave focus on Pause or Mute. Space must still fire.
  const activate=e.code==='Enter'||(e.code==='Space'&&state!=='play')
+ // Carry only a physical hold into combat. A tap that ends during the
+ // transition still starts/skips the scene without queuing a stray shot.
+ if(e.code==='Space'&&['ready','intro','enter'].includes(state)&&(!button||e.target===get('start'))){
+  e.preventDefault()
+  if(e.repeat||away)return
+  toggle()
+  if(state==='enter'||state==='play')triggers.add('key')
+  return
+ }
  if(activate&&button){
   e.preventDefault()
   if(!e.repeat)e.target.click()
@@ -1114,7 +1125,10 @@ window.onkeyup=e=>{
 }
 function focusChanged(){
  away=document.hidden||!document.hasFocus()
- if(away)held.clear()
+ if(away){
+  held.clear()
+  triggers.clear()
+ }
  if(away&&state==='play'){status('pause');draw()}
  else syncAudio()
  last=performance.now()
