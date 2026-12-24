@@ -15,6 +15,10 @@ Updated 2026-12-24 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-24 | First hosted gameplay gate
+
+- [Run 51651407228](https://github.com/ingrid-liu/Small-Side-Project-1-SugarFightingGame/actions/runs/51651407228) verified 436a8ad on Ubuntu with Node 24: 148 unit, 61 combat, 49 progress, 21 audio, 33 interface and 21 story checks. All 333 passed without skips. No game archive was uploaded. This is separate from desktop packaging and human playtests.
+
 ## 2026-12-24 | Modular gameplay checks
 
 - Split rule, combat, progress, story, audio and interface checks into independent jobs. Build one temporary offline HTML per browser invocation, retaining fresh browser profiles and the single-file fallback. Keep diagnostic frame timing and long balance runs opt-in.
