@@ -58,7 +58,7 @@ function validate(catalog){
   unlockGear:['note','stage'],
   spentItem:['item']
  })
- section('hud','heal counter triple crack close parry graze lightning press freeze score berry ready xp over blocked saved goalClear goalChain goalClean master stars clear complete perfect allClear',{
+ section('hud','heal counter triple crack close parry graze lightning press freeze score berry ready xp over blocked saved goalClear goalChain goalClean master stars clear complete perfect allClear thread',{
   star:['amount'],
   chain:['count'],
   rush:['seconds'],

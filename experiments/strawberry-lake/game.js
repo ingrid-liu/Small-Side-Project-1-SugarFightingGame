@@ -406,7 +406,8 @@ function special(){
  if(state!=='play'||s.power<100)return
  s.fired=true
  s.power=0;s.streak=0;s.flash=.18;soundEffect('launch')
- s.shots.push({...Chain.launch(s.x),parry:s.parry,stitch:s.ids.includes('stitch')})
+ s.shots.push({...Chain.launch(s.x),parry:s.parry,stitch:s.ids.includes('stitch'),thread:Chain.threaded(s)})
+ s.threadUntil=null
  s.parry=false
 }
 function maxLife(){return s.ids.includes('heart')?4:3}
@@ -439,10 +440,12 @@ function resolveLink(link){
  if(link.done)return
  link.done=true
  link.chain.points+=hit(link.to,link.n,link.parry)
- s.chainToast={points:link.chain.points,n:link.n,parry:link.parry,until:s.t+1.1}
+ const thread=!!link.chain.thread&&link.n>=3
+ s.chainToast={points:link.chain.points,n:link.n,parry:link.parry,thread,until:s.t+(thread?1.6:1.1)}
 }
 function graze(x){
  s.xp++
+ if(!s.practice&&!s.rehearsal)s.threadUntil=s.t+Chain.threadSeconds
  const prime=!s.parry&&s.ids.includes('parry')
  if(prime){
   s.parry=true
@@ -538,8 +541,8 @@ function advance(dt){
   const points=hit(m,1,b.parry)
   if(b.chain){
    // Share the running total only among targets locked by this shot.
-   const chain={points}
    const route=Chain.path(m,s.sweets,s.ids)
+   const chain={points,thread:b.thread&&route.length>=3}
    for(let n=2;n<=route.length;n++){
     const from=route[n-2],to=route[n-1]
     s.links.push({from,to,delay:(n-1)*.09,age:0,n,parry:b.parry,chain})
@@ -605,18 +608,22 @@ function titleFrame(time){
  }
 }
 const carrot=carrotShot()
-function drawLink({from,to,age,delay,parry,done},steady){
+function drawLink({from,to,age,delay,parry,done,chain},steady){
  if(!done)sweet(to)
  const progress=done?1:steady?0:1+(age-delay)/.09
  if(progress<=0)return
  const x=round(from.x+(to.x-from.x)*progress)
  const y=round(from.y+(to.y-from.y)*progress)
- const tint=parry?pink:'#dcff64'
+ const tint=chain.thread?'#ff4266':parry?pink:'#dcff64'
  g.beginPath()
  g.moveTo(from.x,from.y)
  g.lineTo(x,y)
  for(const [width,color] of [[8,ink],[5,tint],[2,'white']]){
   g.lineWidth=width;g.strokeStyle=color;g.stroke()
+ }
+ if(chain.thread&&done){
+  Mastery.star(g,round(from.x),round(from.y),true,2)
+  Mastery.star(g,x,y,true,2)
  }
  if(done)return
  box(x-10,y-3,21,7,tint)
@@ -624,7 +631,7 @@ function drawLink({from,to,age,delay,parry,done},steady){
  box(x-4,y-4,9,9,'white')
 }
 function drawAim(targets){
- const color=s.parry?pink:'#cafa69'
+ const color=targets.length>=3&&Chain.threaded(s)?'#ff4266':s.parry?pink:'#cafa69'
  g.save()
  g.beginPath()
  g.moveTo(s.x,261)
@@ -754,9 +761,16 @@ function draw(){
  const toast=s.chainToast
  if(toast&&s.t<toast.until){
   const tint=toast.parry?pink:gold
-  box(608,57,176,29,ink)
-  label(msg('hud','chain',{count:toast.n}),651,72,16,tint,false,80)
-  label('+'+toast.points,739,72,18)
+  if(toast.thread){
+   box(608,57,176,52,ink)
+   box(611,60,170,21,'#b52852')
+   Mastery.star(g,623,69,true)
+   Mastery.star(g,766,69,true)
+   label(hud.thread,696,71,15,'white',false,120)
+  }else box(608,57,176,29,ink)
+  const y=toast.thread?95:72
+  label(msg('hud','chain',{count:toast.n}),651,y,16,tint,false,80)
+  label('+'+toast.points,739,y,18)
  }
  if(s.practice)return Practice.hud()
  if(warning)dangerLanes(s.hazard||s.boss,warning)
@@ -775,6 +789,12 @@ function draw(){
   label('X',306,420,19)
   const prompt=aim.length&&!s.parry?msg('hud','chain',{count:aim.length}):s.parry?hud.berry:hud.ready
   label(prompt,415,420,20,ink)
+  if(Chain.threaded(s)){
+   box(285,436,230,8,ink)
+   const width=max(1,round(222*(s.threadUntil-s.t)/Chain.threadSeconds))
+   box(289,438,width,4,'#ff4266')
+   box(289+width-2,437,4,6,gold)
+  }
  }else{
   box(270,402,260,34);label(String(stage).padStart(2,'0')+'  '+levels[stage],400,420,17)
  }

@@ -15,6 +15,10 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | Thread Combo
+
+A campaign graze opens a two-second window on the simulation clock. Launch X in that window to thread three or more sweets together. A red route, stitched stars and a score callout celebrate the move without changing damage, points or mastery. The window is captured on launch, not on impact. Verified 22 tests, two local packaged campaigns and the Mac bundle. Captured a staged four-target sequence with the actual game simulation (1,000 points).
+
 ## 2026-12-23 | Sugar Rush boss soundtrack and draft focus
 
 Boss fights and drills have an independent soundtrack switch. Sugar Rush starts at arrival, loops, ducks for drafts, resumes after pauses and falls back to the original battle track if playback fails. Included in Sound Lab. Measured levels and playback only; a listening review is pending. Fixed a stale draft key handler swallowing Escape immediately after a pick. Eight rapid input probes and 32 regression tests passed after the fix; both local packaged campaigns and Mac bundle checks passed.

@@ -3,6 +3,8 @@ const Chain=(()=>{
  const gear=typeof module==='undefined'?Gear:require('./gear.js')
  const waves=typeof module==='undefined'?Waves:require('./waves.js')
  const tower=typeof module==='undefined'?Tower:require('./tower.js')
+ const threadSeconds=2
+ function threaded(run){return run.threadUntil!=null&&run.t<=run.threadUntil}
  function launch(x){return {x,y:261,v:460,chain:true}}
  function contact(sweets,shot){
   const bonus=shot.chain?12:0
@@ -76,6 +78,6 @@ const Chain=(()=>{
   }
   return []
  }
- return {launch,contact,path,preview}
+ return {launch,contact,path,preview,threadSeconds,threaded}
 })()
 if(typeof module!=='undefined')module.exports=Chain
