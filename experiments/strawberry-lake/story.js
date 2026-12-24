@@ -26,6 +26,7 @@ function retryTip(stage,run){
   return run.fired?'lead':'fire'
  }
  if(run.fatal==='volley')return 'volley'
+ if(run.fatal==='strike')return 'strike'
  if(run.fatal==='double')return 'shell'
  if(run.fatal==='chocolate')return 'chocolate'
  if(!run.fired)return 'fire'
@@ -189,6 +190,37 @@ function forecast(stage){
 function countdown(stage,time){
  const left=Math.ceil(bossArrival[stage]-time)
  return left>0&&left<=5?left:0
+}
+function stageStrike(stage,hazard,impact){
+ for(const x of (hazard||impact).centers){
+  if(stage===8){
+   for(const [pad,color] of [[3,ink],[0,'#785197']]){
+    for(const [dx,y,w,h] of [[-35,108,70,20],[-19,96,30,26],[-11,90,16,14],[7,101,19,18],[-41,114,82,9]]){
+     box(x+dx-pad,y-pad,w+2*pad,h+2*pad,color)
+    }
+   }
+   box(x-13,98,17,4,'#d4a4ee')
+   box(x-21,112,7,7,ink)
+   box(x+14,112,7,7,ink)
+   for(let i=0;i<(impact?6:1);i++){
+    const y=129+i*41
+    for(const [pad,color] of [[3,ink],[0,gold]]){
+     for(let j=0;j<10;j++){
+      const left=x+5-(j%5)*4
+      box(left-pad,y+j*4-pad,(j===4?26:9)+2*pad,5+2*pad,color)
+     }
+    }
+   }
+  }else{
+   const y=impact?376:142
+   box(x-11,0,22,y,ink)
+   box(x-7,0,14,y,'#a5adce')
+   box(x-45,y-29,90,29)
+   box(x-42,y-26,84,18,'#ab4555')
+   for(let i=-40;i<40;i+=16)box(x+i,y-23,9,12,gold)
+  }
+  if(impact)box(x-45,376,90,6,gold)
+ }
 }
 function dangerLanes(b,{centers,bands,opening}){
  const fill=Math.max(0,Math.min(1,1-(b.next-b.time)/b.warning))

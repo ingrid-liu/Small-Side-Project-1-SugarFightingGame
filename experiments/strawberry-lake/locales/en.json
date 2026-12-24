@@ -110,6 +110,7 @@
     "finish": "One direct X hit could finish the boss.",
     "lead": "Fire just ahead of the moving boss.",
     "volley": "Move toward the mint arrow as the bars fill.",
+    "strike": "Leave the striped lane before the bar fills.",
     "shell": "Hit a stacked macaron twice to pop it.",
     "chocolate": "Dodge small chocolates early. They fall fast.",
     "ice": "Step aside before the frozen sweets thaw.",
@@ -180,6 +181,8 @@
     "close": "Too close!",
     "parry": "PARRY!",
     "graze": "GRAZE",
+    "lightning": "Lightning! Move out of the striped lane.",
+    "press": "Twin presses! Move out of the striped lanes.",
     "freeze": "FREEZE",
     "chain": "{count}x CHAIN",
     "score": "SCORE",
@@ -261,13 +264,13 @@
       "title": "Cotton Candy Sky",
       "intro": "Taro holds tight as the thread lifts her past the Ferris wheel.",
       "return": "From the Ferris wheel, Taro spots a spool turning in a factory.",
-      "wave": "Drifting sweets"
+      "wave": "Dodge lightning"
     },
     "9": {
       "title": "Chocolate Factory",
       "intro": "Taro smells strawberries. Someone is winding up her thread!",
       "return": "The spool is empty. The last inch of thread leads to a golden crown.",
-      "wave": "Lane changes"
+      "wave": "Dodge twin presses"
     },
     "10": {
       "title": "The Sugar King",

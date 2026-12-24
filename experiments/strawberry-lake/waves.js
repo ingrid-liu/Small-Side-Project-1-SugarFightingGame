@@ -20,6 +20,29 @@ const Waves=(()=>{
   }
   return {centers,bands,opening}
  }
+ // Lock to the player's position once, then use enemy time so Deep Freeze
+ // suspends both the warning meter and impact.
+ function strike(run,stage){
+  if(stage!==8&&stage!==9||run.practice)return
+  const now=run.world
+  if(run.impact&&now>=run.impact.until)run.impact=null
+  if(!run.hazard){
+   if(now<(run.nextStrike??9)||run.t>=58)return
+   const x=Math.round(run.x)
+   const centers=stage===8?[x]:[x,x+(x>400?-165:165)]
+   run.hazard={centers,warning:1.4,next:now+1.4,time:now}
+   run.nextStrike=now+(stage===8?12:9)
+   return 'warn'
+  }
+  const h=run.hazard
+  h.time=now
+  if(now<h.next)return
+  run.hazard=null
+  run.impact={centers:h.centers,until:now+.18}
+  const distance=Math.min(...h.centers.map(x=>Math.abs(run.x-x)))
+  if(distance<gap)return 'hit'
+  return distance<(run.ids.includes('magnet')?117:87)?'graze':'miss'
+ }
  // Leave the final approach predictable even in the factory.
  function move(m,stage,now,dt){
   const age=now-m.born
@@ -65,6 +88,6 @@ const Waves=(()=>{
   }
   g.restore()
  }
- return {move,crystal,warning,gap,left,right}
+ return {move,crystal,warning,strike,gap,left,right}
 })()
 if(typeof module!=='undefined')module.exports=Waves

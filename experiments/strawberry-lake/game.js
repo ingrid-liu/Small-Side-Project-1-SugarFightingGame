@@ -432,6 +432,19 @@ function resolveLink(link){
  link.chain.points+=hit(link.to,link.n,link.parry)
  s.chainToast={points:link.chain.points,n:link.n,parry:link.parry,until:s.t+1.1}
 }
+function graze(x){
+ s.xp++
+ const prime=!s.parry&&s.ids.includes('parry')
+ if(prime){
+  s.parry=true
+  burst(s.x,242,hud.parry,pink)
+ }
+ if(s.power<100){
+  charge(50)
+  if(s.power<100)soundEffect('graze')
+  if(!prime)burst(x,242,hud.graze,gold)
+ }
+}
 function advance(dt){
  s.t+=dt;s.safe-=dt;s.flash-=dt;s.rush=max(0,s.rush-dt)
  s.ice+=dt
@@ -444,6 +457,18 @@ function advance(dt){
  s.moving=abs(s.x-prev)>.01
  if(s.moving){s.face=Math.sign(dx);s.dist+=abs(s.x-prev)}
  if(s.pet)Mochi.step(s.pet,dt,s.x)
+ const strike=Waves.strike(s,stage)
+ if(strike==='warn'){
+  soundEffect('warning')
+  get('encounter').textContent=stage===8?hud.lightning:hud.press
+ }else if(strike){
+  get('encounter').textContent=''
+  if(strike==='hit'&&s.safe<=0){
+   takeHit()
+   if(!s.life)s.fatal='strike'
+  }
+  if(strike==='graze')graze(s.x)
+ }
  if(!s.practice&&s.t>=bossArrival[stage]){
   if(!s.boss){
    s.encounter=stage===1?Shortcake:Foes
@@ -527,19 +552,7 @@ function advance(dt){
    }
   }else if(m.y>=331){
    m.passed=true
-   const graze=gap<(s.ids.includes('magnet')?117:87)
-   if(!graze)continue
-   s.xp++
-   const prime=!s.parry&&s.ids.includes('parry')
-   if(prime){
-    s.parry=true
-    burst(s.x,242,hud.parry,pink)
-   }
-   if(s.power<100){
-    charge(50)
-    if(s.power<100)soundEffect('graze')
-    if(!prime)burst(s.practice?m.x:s.x,242,hud.graze,gold)
-   }
+   if(gap<(s.ids.includes('magnet')?117:87))graze(s.practice?m.x:s.x)
   }
  }
  s.sweets=s.sweets.filter(m=>!m.dead&&m.y<490)
@@ -636,7 +649,8 @@ function draw(){
  if(stage===3)Tower.background(g)
  const steady=quiet.checked||reduced()
  if(s.practice)Practice.lanes()
- const warning=s.boss?.lanes.length?Waves.warning(s.boss.lanes):null
+ const warning=s.hazard?Waves.warning(s.hazard.centers):s.boss?.lanes.length?Waves.warning(s.boss.lanes):null
+ if(s.hazard||s.impact)stageStrike(stage,s.hazard,s.impact)
  if(warning)for(const {start,end} of warning.bands){
   box(start,168,end-start,212,'#ff164929')
  }
@@ -729,7 +743,7 @@ function draw(){
   label('+'+toast.points,739,72,18)
  }
  if(s.practice)return Practice.hud()
- if(warning)dangerLanes(s.boss,warning)
+ if(warning)dangerLanes(s.hazard||s.boss,warning)
  encounterHud()
  box(15,14,174,39)
  for(let i=0;i<maxLife();i++)label('♥',31+20*i,34,19,i<s.life?pink:'#83566d')

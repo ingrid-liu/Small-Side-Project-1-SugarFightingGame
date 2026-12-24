@@ -34,6 +34,7 @@ function replay({seed,priority}){
     const threats=s.sweets.filter(m=>!m.passed&&m.y>180&&m.y<332)
     let best=Infinity,aim=s.x
     for(let x=65;x<=735;x+=10){
+     if(s.hazard?.centers.some(center=>Math.abs(center-x)<65))continue
      const cost=Math.abs(x-target)+Math.abs(x-s.x)*.4+threats.reduce((v,m)=>v+(Math.abs(x-m.x)<55?600:0),0)
      if(cost<best){best=cost;aim=x}
     }

@@ -15,6 +15,12 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | Sky lightning and factory presses
+
+Stages 8 and 9 now lock single and paired hazard lanes for 1.4 enemy seconds. They share the boss stripe vocabulary, respect shields and freeze, and grant one graze per dodge. The presses leave a 75 px gap. Storm is unchanged.
+
+With the same seven cards and sustained fire, stationary runs lost after 34.4 s and 28.4 s. At 15 Hz, moving roughly 80 px on each warning cleared both without damage (tests/bench/dodge.cjs). These are scripted runs, not human difficulty ratings. Both campaign strategies together still earn 30 stars. Passed 15 focused tests, four dodge cases, campaign replay, offline and HTTP archive runs and Mac bundle verification. Native launch not repeated.
+
 ## 2026-12-23 | A loose thread in the kitchen
 
 The first title screen now shows the lake prologue. The thread unwinds from the felt star into the title without delaying play. The live region includes the opening objective, every campaign return and Home Again, excluding boss drills. 27 opening and campaign tests plus seven return and recap tests passed. Inspected the title render and verified local HTTP and offline campaigns and Mac bundle. Native launch and real screen reader playback not tested here.

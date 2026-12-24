@@ -52,9 +52,14 @@ sweets still falling from the previous wave.
 | 5. Chocolate River | Defeat Truffle |
 | 6. Ice Cream Mountain | Survive |
 | 7. Caramel Volcano | Defeat Molten Pudding |
-| 8. Cotton Candy Sky | Survive |
-| 9. Chocolate Factory | Survive |
+| 8. Cotton Candy Sky | Dodge lightning and survive |
+| 9. Chocolate Factory | Dodge twin presses and survive |
 | 10. The Sugar King | Defeat Sugar King |
+
+Lightning and presses lock onto your position, then strike after 1.4 seconds.
+Shots cannot stop them. Leave the stripes before the gold meter fills.
+A close dodge charges Chain once, even between two presses. Deep Freeze
+pauses the meter and Fiber Shield can absorb a strike.
 
 **Retry** restores the gear you entered with. **Next** carries your cards
 forward. Clearing a stage again replaces the next stage's starting gear.
