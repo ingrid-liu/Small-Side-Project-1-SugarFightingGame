@@ -42,6 +42,42 @@ function validate(catalog){
   for(const key of keys)text(group,key)
   for(const [key,tokens] of Object.entries(templates))text(group,key,tokens)
  }
+ section('collection','mint copper glacier ruby lavender gold golden felt wearFelt wearGold equipped spent unknown none Common Silver Gold Purple',{
+  temporary:['text'],
+  unlock:['item','level'],
+  collect:['item','level'],
+  locked:['item','level'],
+  detail:['item','status'],
+  photo:['title'],
+  single:['score','title'],
+  summary:['score','stars','title'],
+  complete:['count'],
+  photos:['count','total'],
+  stars:['count','total'],
+  best:['chain'],
+  unlockGear:['note','stage'],
+  spentItem:['item']
+ })
+ section('hud','heal counter triple crack close parry graze freeze score berry ready xp over blocked saved goalClear goalChain goalClean master stars clear complete perfect allClear',{
+  star:['amount'],
+  chain:['count'],
+  rush:['seconds'],
+  run:['chain','score'],
+  record:['score'],
+  personal:['score'],
+  mapBest:['chain','score'],
+  newStars:['count'],
+  result:['chain','score'],
+  best:['score'],
+  next:['level'],
+  mochi:['level'],
+  gift:['name'],
+  recap:['chain','total'],
+  summary:['chain','title','total'],
+  bestChain:['chain'],
+  newRecord:['score'],
+  bestScore:['score']
+ })
  section('practice','again title chain ready paused clear points boss win timeout same only',{
   graze:['count'],progress:['count'],damage:['dealt','total'],time:['seconds'],change:['amount']
  })

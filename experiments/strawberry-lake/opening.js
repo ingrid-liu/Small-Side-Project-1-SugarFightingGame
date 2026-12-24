@@ -131,9 +131,9 @@ const Opening=(()=>{
   g.lineJoin='round'
   g.lineWidth=9
   g.strokeStyle='#542035'
-  g.strokeText('Sugar Fighting',556,350,445)
+  g.strokeText(English.ui.brand,556,350,445)
   g.fillStyle='#ffe6af'
-  g.fillText('Sugar Fighting',556,350,445)
+  g.fillText(English.ui.brand,556,350,445)
   if(p.thread>0){
    g.beginPath()
    g.moveTo(347,369)

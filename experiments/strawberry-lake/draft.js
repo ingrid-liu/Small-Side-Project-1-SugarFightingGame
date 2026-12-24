@@ -46,7 +46,7 @@ function refreshKit(){
  const visible=s.pet&&!s.ids.includes('mochi')?[...s.ids,'mochi']:s.ids
  get('kit').replaceChildren(...visible.map(id=>{
   const icon=gearIcon(Gear.cards.find(c=>c.id===id))
-  if(s.used.includes(id)){icon.style.opacity=.45;icon.title+=' (spent)'}
+  if(s.used.includes(id)){icon.style.opacity=.45;icon.alt=icon.title=msg('collection','spentItem',{item:icon.title})}
   return icon
  }))
 }
@@ -54,7 +54,7 @@ function cardFace(card,i){
   const btn=document.createElement('button')
   btn.className='card '+card.rarity
   const tier=document.createElement('small'),name=document.createElement('strong'),effect=document.createElement('span')
-  tier.textContent=(i+1)+' / '+card.rarity
+  tier.textContent=(i+1)+' / '+collection[card.rarity]
   name.textContent=card.name
   effect.textContent=card.effect
   btn.append(tier,gearIcon(card),name,effect)
@@ -67,14 +67,14 @@ function openGuide(){
   const btn=document.createElement('button')
   btn.className='card '+card.rarity
   const tier=document.createElement('small'),name=document.createElement('strong')
-  tier.textContent=card.rarity
+  tier.textContent=collection[card.rarity]
   name.textContent=card.name
   const icon=gearIcon(card)
   icon.alt=icon.title=''
   btn.append(tier,icon,name)
   const equipped=s.ids.includes(card.id)||(card.id==='mochi'&&s.pet)
   const spent=s.used.includes(card.id)
-  const label=spent?'Spent':equipped?'Equipped':''
+  const label=spent?collection.spent:equipped?collection.equipped:''
   if(label){
    const mark=document.createElement('span')
    mark.className=spent?'equipped spent':'equipped'
@@ -87,7 +87,7 @@ function openGuide(){
    for(const item of buttons)item.setAttribute('aria-pressed',String(item===btn))
    const heading=document.createElement('strong')
    heading.textContent=card.name+(label?' / '+label:'')
-   get('gearDetail').replaceChildren(heading,'Unlocks at stage '+Gear.unlockStage(card.id)+'. '+card.note)
+   get('gearDetail').replaceChildren(heading,msg('collection','unlockGear',{stage:Gear.unlockStage(card.id),note:card.note}))
   }
   return btn
  })
@@ -134,7 +134,7 @@ function takeHit(){
   const id=available('shield')?'shield':'revive'
   s.used.push(id)
   refreshKit()
-  burst(s.x,290,id==='shield'?'Blocked!':'Saved!',gold)
+  burst(s.x,290,id==='shield'?hud.blocked:hud.saved,gold)
  }else{
   s.damage++
   s.life--;soundEffect('damage');burst(s.x,290,'-1',pink)

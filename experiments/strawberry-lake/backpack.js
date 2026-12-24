@@ -10,9 +10,13 @@ function initBackpack(selection){
  }
  function showOutfit(item){
   const worn=selection[item.slot]===item.stage
+  const level=levels[item.stage]
+  const text=msg('collection','detail',{item:item.name,status:worn?collection.equipped:level})
   get('note').textContent=item.stage>clearedStages()
-   ?'Clear '+levels[item.stage]+' to unlock '+item.name+'.'
-   :item.name+'  /  '+(worn?'Equipped':levels[item.stage])+(temporary?' (session only)':'')
+   ?msg('collection','unlock',{level,item:item.name}):sessionNote(text)
+ }
+ function sessionNote(text){
+  return temporary?msg('collection','temporary',{text}):text
  }
  function updateOutfit(){
   const outfit=Wardrobe.outfit(selection)
@@ -23,7 +27,7 @@ function initBackpack(selection){
    const locked=item.stage>clearedStages()
    button.classList.toggle('locked',locked)
    button.setAttribute('aria-pressed',String(selection[item.slot]===item.stage))
-   button.title=button.ariaLabel=item.name+(locked?' - Clear '+levels[item.stage]:'')
+   button.title=button.ariaLabel=locked?msg('collection','locked',{item:item.name,level:levels[item.stage]}):item.name
   }
  }
  for(const item of Wardrobe.items){
@@ -65,19 +69,22 @@ function initBackpack(selection){
  get('closet').onclick=()=>shelfPage(true)
  function showToy(n,play=false){
   const owned=[false,unlocked,musicBox,badge][n]
-  const name=['','Strawberry Pin','Candy Music Box','Starlight Badge'][n]
+  const name=['',ui.pin,ui.musicBox,ui.badge][n]
   const level=levels[n]
-  get('note').textContent=owned?name+'  /  '+level:'Clear '+level+' to collect the '+name+'.'
-  if(n===3&&owned)get('note').textContent=(wearing?name:'Felt Star')+'  /  Equipped'
+  get('note').textContent=owned?msg('collection','detail',{item:name,status:level}):
+   msg('collection','collect',{level,item:name})
+  if(n===3&&owned)get('note').textContent=sessionNote(msg('collection','detail',{
+   item:wearing?name:collection.felt,status:collection.equipped
+  }))
   if(owned&&play&&n<3)soundEffect('coin')
  }
  function dress(){
   get('badge').classList.toggle('locked',!badge)
   get('badge').classList.toggle('felt',wearing)
-  get('badge').ariaLabel=wearing?'Felt Star':'Starlight Badge'
+  get('badge').ariaLabel=wearing?collection.felt:ui.badge
   get('chest').hidden=!wearing
   get('wear').hidden=!badge
-  get('wear').textContent=wearing?'Wear felt star':'Wear gold star'
+  get('wear').textContent=wearing?collection.wearFelt:collection.wearGold
  }
  function openRoom(){
   get('pin').classList.toggle('locked',!unlocked)

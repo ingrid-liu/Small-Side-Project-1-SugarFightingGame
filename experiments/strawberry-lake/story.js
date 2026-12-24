@@ -22,17 +22,17 @@ function mapRecords(){
  const marks=Mastery.marks(stop<=cleared,record)
  const total=Mastery.total(cleared,mastery)
  box(0,400,800,50)
- label(String(stop).padStart(2,'0')+'  '+levels[stop],126,415,16,gold)
- label('Best '+records[stop]+'   Chain '+record.chain,126,436,14)
- const goals=['Clear','Chain 3+','No HP lost']
+ label(String(stop).padStart(2,'0')+'  '+levels[stop],126,415,16,gold,false,240)
+ label(msg('hud','mapBest',{score:records[stop],chain:record.chain}),126,436,14,'white',false,240)
+ const goals=[hud.goalClear,hud.goalChain,hud.goalClean]
  const centers=[295,404,541]
  marks.forEach((earned,i)=>{
-  Mastery.star(g,centers[i]-goals[i].length*4.6-15,424,earned)
+  Mastery.star(g,centers[i]-textWidth(goals[i],15)/2-15,424,earned)
   label(goals[i],centers[i],426,15,earned?gold:'#ebcedf')
  })
  if(total===finalStage*3){
   box(634,406,157,38,gold)
-  label('STAR MASTER',712,418,15,ink)
+  label(hud.master,712,418,15,ink)
   label('30 / 30',712,435,14,ink)
  }else{
   Mastery.star(g,675,424,true,3)
@@ -45,7 +45,7 @@ function resultStars(x,y){
  box(x-144,y-16,288,32,ink)
  marks.forEach((on,i)=>Mastery.star(g,x-124+i*25,y-1,on,3))
  const total=Mastery.total(clearedStages(),mastery)
- label(total===finalStage*3?'STAR MASTER':s.newStars?'+'+s.newStars+' NEW':'STARS',x+1,y,14,gold)
+ label(total===finalStage*3?hud.master:s.newStars?msg('hud','newStars',{count:s.newStars}):hud.stars,x+1,y,14,gold)
  label(total+' / '+finalStage*3,x+98,y,16)
 }
 
@@ -57,10 +57,10 @@ function lakeClear(){
  g.restore()
  box(447,302,334,130,'#36152cef')
  resultStars(614,284)
- label('Stage Clear!',614,329,27,gold)
- label('Score '+s.score+'   Chain '+s.best,614,359,17)
- label((s.record?'New record!  ':'Best  ')+records[1],614,383,16)
- label('Next: '+levels[2]+' + Mochi',614,410,17,pink)
+ label(hud.clear,614,329,27,gold)
+ label(msg('hud','result',{score:s.score,chain:s.best}),614,359,17,'white',false,310)
+ label(msg('hud',s.record?'record':'best',{score:records[1]}),614,383,16)
+ label(msg('hud','mochi',{level:levels[2]}),614,410,17,pink,false,310)
 }
 
 function victoryFrame(){
@@ -73,13 +73,13 @@ function victoryFrame(){
   const x=stage===3?170:630
   box(x-148,54,296,148,'#36152cef')
   resultStars(x,36)
-  label('Stage Clear!',x,80,24,gold)
-  label('Score '+s.score+'   Chain '+s.best,x,112,17)
-  label((s.record?'New record!  ':'Best  ')+records[stage],x,142,16)
-  label('Next: '+levels[stage+1],x,177,16,pink)
+  label(hud.clear,x,80,24,gold)
+  label(msg('hud','result',{score:s.score,chain:s.best}),x,112,17,'white',false,276)
+  label(msg('hud',s.record?'record':'best',{score:records[stage]}),x,142,16)
+  label(msg('hud','next',{level:levels[stage+1]}),x,177,16,pink,false,276)
   if(s.gift||stage===3){
    box(x-148,207,296,36,'#36152cef')
-   label(s.gift?'New: '+s.gift.name:'Starlight Badge',x,225,17,gold)
+   label(s.gift?msg('hud','gift',{name:s.gift.name}):ui.badge,x,225,17,gold,false,276)
   }
  }
  if(!still&&s.lastFrame&&sceneTime<1.2){
@@ -93,23 +93,23 @@ function nextChallenge(){
 function recapSummary(){
  const total=Mastery.total(finalStage,mastery)
  const best=Math.max(...mastery.map(m=>m.chain))
- return campaign.ending.title+'. '+total+' of 30 stars. Best chain: '+best+'.'
+ return msg('hud','summary',{title:campaign.ending.title,total,chain:best})
 }
 function recapFrame(){
  Scenes.draw(g,kitchen,finalStage,sceneTime,'ending',reduced())
  const target=nextChallenge()
  const x=610
  box(435,34,350,240,'#36152cee')
- label(target?'Journey complete':'A Perfect Journey',x,66,25,gold)
+ label(target?hud.complete:hud.perfect,x,66,25,gold)
  const total=Mastery.total(finalStage,mastery)
  const best=Math.max(...mastery.map(m=>m.chain))
- label(total+' / 30 stars    Chain '+best+'x',x,99,17)
+ label(msg('hud','recap',{total,chain:best}),x,99,17)
  mastery.forEach((record,i)=>{
   const col=x+67*(i%5-2),row=139+57*Math.floor(i/5)
   label(String(i+1).padStart(2,'0'),col,row,15,target===i+1?pink:'white')
   Mastery.row(g,col,row+20,Mastery.marks(true,record))
  })
- label(target?'Next: '+levels[target]:'STAR MASTER',x,252,17,gold)
+ label(target?msg('hud','next',{level:levels[target]}):hud.master,x,252,17,gold,false,330)
 }
 
 function homecoming(){
@@ -117,13 +117,13 @@ function homecoming(){
  Scenes.draw(g,kitchen,stage,sceneTime,'ending',still)
  box(479,54,300,147,'#36152ce6')
  resultStars(629,36)
- label(Mastery.total(clearedStages(),mastery)===finalStage*3?'A Perfect Journey':'10 / 10  ALL CLEAR',629,80,22,gold)
- label(campaign.stages[stage].boss+'  '+s.score,629,115,19)
- label('Best chain  '+s.best,629,144,18)
- label((s.record?'New record  ':'Best score  ')+records[stage],629,173,17,pink)
+ label(Mastery.total(clearedStages(),mastery)===finalStage*3?hud.perfect:hud.allClear,629,80,22,gold)
+ label(campaign.stages[stage].boss+'  '+s.score,629,115,19,'white',false,280)
+ label(msg('hud','bestChain',{chain:s.best}),629,144,18)
+ label(msg('hud',s.record?'newRecord':'bestScore',{score:records[stage]}),629,173,17,pink)
  if(s.gift){
   box(479,206,300,36,'#36152ce6')
-  label('New: '+s.gift.name,629,224,16,gold)
+  label(msg('hud','gift',{name:s.gift.name}),629,224,16,gold,false,280)
  }
 }
 
@@ -160,8 +160,8 @@ function encounterHud(){
  }
  box(239,9,322,36)
  const color=b.enraged?'#ff415b':pink
- label(b.enraged?battleText('rage',stage):campaign.stages[stage].boss,352,22,16,b.enraged?gold:'white')
- label(battleText('health',stage,{remaining:b.hp,total:b.maxHp}),508,22,15,gold)
+ label(b.enraged?battleText('rage',stage):campaign.stages[stage].boss,352,22,16,b.enraged?gold:'white',false,210)
+ label(battleText('health',stage,{remaining:b.hp,total:b.maxHp}),508,22,15,gold,false,88)
  box(245,33,310,7,'#805669')
  box(245,33,Math.ceil(310*b.hp/b.maxHp),7,color)
 }
@@ -170,11 +170,11 @@ function storyFrame(time,still){
  if(stage===2&&!still)rainOnGlass(g,time)
  const goal=objective(stage)
  const detail=forecast(stage)
- const width=Math.max(goal.length*10,detail.length*9)+28
+ const width=Math.min(360,Math.max(textWidth(goal,16),textWidth(detail,14))+28)
  const left=[3,10].includes(stage)?18:782-width
  box(left,16,width,58,'#36152ce6')
- label(goal,left+width/2,34,16,gold)
- label(detail,left+width/2,57,14)
+ label(goal,left+width/2,34,16,gold,false,width-24)
+ label(detail,left+width/2,57,14,'white',false,width-24)
 }
 
 // Stay inside the upper right window pane throughout the camera move.

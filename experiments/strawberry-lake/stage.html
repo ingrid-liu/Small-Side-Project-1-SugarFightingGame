@@ -19,8 +19,9 @@ dialog::backdrop{background:#221426ec}
 #shelf:not(.outfits) #garments{display:none}
 #garments{position:absolute;inset:0;pointer-events:none}
 #garments button{position:absolute;pointer-events:auto;min-width:0;min-height:0;background:none;padding:0;width:7.6%;height:14%;transform:rotate(3deg)}
-#garments button.locked{filter:grayscale(1) brightness(.55);opacity:.65}
+#garments button.locked>span{filter:grayscale(1) brightness(.55);opacity:.65}
 #garments button:hover,#garments button:focus-visible{outline:2px dashed #ffdc89;outline-offset:-2px}
+#garments button:focus-visible{outline:3px solid #fff7ad;box-shadow:0 0 0 3px #371b31}
 #garments [aria-pressed=true]::after{content:"";position:absolute;bottom:3%;right:0;width:23%;height:23%;background:#aeff86;clip-path:polygon(0 50%,18% 33%,38% 56%,85% 0,100% 18%,38% 94%)}
 .sewn{position:absolute;display:block;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 26%,#fffa,transparent 17%),radial-gradient(circle,var(--fill) 52%,var(--edge) 54%,var(--fill) 60%,var(--edge) 72%);box-shadow:0 3px 0 var(--edge),0 5px 6px #210e1c99}
 .sewn::before{content:"";position:absolute;inset:28%;background:radial-gradient(circle,#45182c 36%,#fffa 41%,transparent 48%) 0 0/50% 50%;transform:rotate(22deg)}

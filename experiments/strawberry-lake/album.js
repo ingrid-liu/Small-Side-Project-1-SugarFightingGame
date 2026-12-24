@@ -20,7 +20,7 @@ function initAlbum(){
    card.disabled=true
    const stamp=textNode('span',number)
    stamp.className='unknown'
-   card.append(stamp,textNode('span','Not collected'))
+   card.append(stamp,textNode('span',collection.unknown))
    return card
   }
   const photo=surface(384,216)
@@ -31,9 +31,10 @@ function initAlbum(){
   Mastery.row(stars,26,8,marks)
   const score=textNode('small',records[n].toLocaleString('en-US'))
   score.prepend(stars.canvas)
-  const summary=levels[n]+', '+marks.filter(Boolean).length+' stars, best score '+records[n]
-  card.setAttribute('aria-label','View on map: '+summary)
-  card.title='View on map: '+levels[n]
+  card.setAttribute('aria-label',msg('collection',marks.filter(Boolean).length===1?'single':'summary',{
+   title:levels[n],stars:marks.filter(Boolean).length,score:records[n]
+  }))
+  card.title=msg('collection','photo',{title:levels[n]})
   card.append(photo.canvas,textNode('span',levels[n]),score)
   card.onclick=()=>{
    album.close()
@@ -53,9 +54,9 @@ function initAlbum(){
    const total=Mastery.total(cleared,mastery)
    const best=Math.max(...mastery.map(m=>m.chain))
    get('albumSummary').replaceChildren(
-    textNode('span',completed?'All 10 photos collected':cleared+' / '+finalStage+' photos'),
-    textNode('span',total+' / '+finalStage*3+' stars'),
-    textNode('span','Best chain on clear: '+(best?best+'x':'None')))
+    textNode('span',msg('collection',completed?'complete':'photos',{count:cleared,total:finalStage})),
+    textNode('span',msg('collection','stars',{count:total,total:finalStage*3})),
+    textNode('span',msg('collection','best',{chain:best?best+'x':collection.none})))
    get('prints').replaceChildren(...levels.slice(1).map((_,i)=>print(i+1,cleared)))
   }
   tab(showCredits)

@@ -50,6 +50,8 @@ function cut(im,x,y,w,h){
 }
 const mix={music:22,effects:65}
 const ui=English.ui
+const collection=English.collection
+const hud=English.hud
 const fadeMusic=musicFader(get('music'))
 let audioStarted=false,effects
 let musicEQ
@@ -372,7 +374,7 @@ function hit(m,n,parry=false){
   s.used.push('mint')
   s.life++
   refreshKit()
-  burst(s.x,270,'+1 HP','#a9ffbf')
+  burst(s.x,270,hud.heal,'#a9ffbf')
  }
  return points
 }
@@ -436,7 +438,7 @@ function advance(dt){
     b.dead=true
     s.score+=b.parry?600:b.chain?300:100
     soundEffect(b.chain?'chain':'hit')
-    const impact=b.stitch?(b.parry?'STAR! 8 DMG':'STAR! 5 DMG'):b.parry?'PARRY! +600':b.chain?'Triple!':'+100'
+    const impact=b.stitch?msg('hud','star',{amount:b.parry?8:5}):b.parry?hud.counter:b.chain?hud.triple:'+100'
     burst(b.x,b.y,impact,b.stitch?'#ffbaff':gold)
    }
    continue
@@ -444,7 +446,7 @@ function advance(dt){
   if(b.pierce){b.pierce=false;b.previous=m}
   else b.dead=true
   // Charged shots break both shells; ordinary shots only peel one layer.
-  if(!b.chain&&!Tower.damage(m)){burst(m.x,m.y,'Crack!',gold);continue}
+  if(!b.chain&&!Tower.damage(m)){burst(m.x,m.y,hud.crack,gold);continue}
   const points=hit(m,1,b.parry)
   if(b.chain){
    // Share the running total only among targets locked by this shot.
@@ -470,7 +472,7 @@ function advance(dt){
   const gap=abs(m.x-s.x)
   if(gap<(m.gap||45)&&m.y<370){
    m.dead=true
-   if(s.practice)burst(m.x,237,'Too close!',pink)
+   if(s.practice)burst(m.x,237,hud.close,pink)
    else if(s.safe<=0)takeHit()
   }else if(m.y>=331){
    m.passed=true
@@ -480,12 +482,12 @@ function advance(dt){
    const prime=!s.parry&&s.ids.includes('parry')
    if(prime){
     s.parry=true
-    burst(s.x,242,'PARRY!',pink)
+    burst(s.x,242,hud.parry,pink)
    }
    if(s.power<100){
     charge(50)
     if(s.power<100)soundEffect('graze')
-    if(!prime)burst(s.practice?m.x:s.x,242,'GRAZE',gold)
+    if(!prime)burst(s.practice?m.x:s.x,242,hud.graze,gold)
    }
   }
  }
@@ -502,10 +504,14 @@ function advance(dt){
  }else if(!s.picked&&s.xp>=8)draft()
 }
 function box(x,y,w,h,col=ink){g.fillStyle=col;g.fillRect(x,y,w,h)}
-function label(str,x,y,z,col='white',outline=false){
+function textWidth(str,z){
+ g.font='bold '+z+'px Menlo,monospace'
+ return Math.ceil(g.measureText(str).width)
+}
+function label(str,x,y,z,col='white',outline=false,width=800){
  g.textAlign='center';g.textBaseline='middle';g.font='bold '+z+'px Menlo,monospace'
- if(outline){g.strokeStyle=ink;g.lineWidth=4;g.strokeText(str,x,y)}
- g.fillStyle=col;g.fillText(str,x,y)
+ if(outline){g.strokeStyle=ink;g.lineWidth=4;g.strokeText(str,x,y,width)}
+ g.fillStyle=col;g.fillText(str,x,y,width)
 }
 function sweet(m){
  if(stage<3||!Tower.draw(g,m)){
@@ -608,7 +614,7 @@ function draw(){
  if(Gear.frozen(s.ids,s.ice)){
   box(0,0,800,376,'#6bdfff44')
   box(96,402,116,34)
-  label('FREEZE',154,420,17,'#a5f6ff')
+  label(hud.freeze,154,420,17,'#a5f6ff')
  }
  for(const b of s.shots){
   if(b.pet){box(round(b.x)-6,round(b.y)-6,12,12,ink);box(round(b.x)-4,round(b.y)-4,8,8,gold);continue}
@@ -628,7 +634,8 @@ function draw(){
    const r=10+o.age*83
    box(round(o.x+r*cos(i*.7)),round(o.y+r*sin(i*.7)),4,4,i%2?gold:pink)
   }
-  label(o.label,o.x,o.y-14-65*o.age,18,o.col,true)
+  const inset=textWidth(o.label,18)/2+4
+  label(o.label,max(inset,min(800-inset,o.x)),o.y-14-65*o.age,18,o.col,true)
  }
  get('chain').textContent=s.power===100?ui.readyChain:msg('ui','power',{percent:s.power})
  get('chain').classList.toggle('ready',s.power===100)
@@ -637,7 +644,7 @@ function draw(){
  if(toast&&s.t<toast.until){
   const tint=toast.parry?pink:gold
   box(608,57,176,29,ink)
-  label(toast.n+'x CHAIN',651,72,16,tint)
+  label(msg('hud','chain',{count:toast.n}),651,72,16,tint,false,80)
   label('+'+toast.points,739,72,18)
  }
  if(s.practice)return Practice.hud()
@@ -648,22 +655,24 @@ function draw(){
  box(111,29,65,10,'#805669')
  box(111,29,round(65*s.power/100),10,s.parry?pink:'#cafa69')
  if(s.parry)label('2x',144,34,14,'white',true)
- box(608,14,176,39);label('SCORE',650,34,15,pink);label(String(s.score).padStart(6,'0'),730,34,20)
+ box(608,14,176,39)
+ label(hud.score,640,34,15,pink,false,54)
+ label(String(s.score).padStart(6,'0'),725,34,20,'white',false,106)
  if(s.power===100){
   box(285,402,230,34,s.parry?pink:'#cafa69')
   box(293,407,27,24)
   label('X',306,420,19)
-  label(s.parry?'BERRY PARRY 2x':'CHAIN READY!',415,420,20,ink)
+  label(s.parry?hud.berry:hud.ready,415,420,20,ink)
  }else{
   box(270,402,260,34);label(String(stage).padStart(2,'0')+'  '+levels[stage],400,420,17)
  }
  if(s.rush>0){
   box(630,402,154,34)
-  label('RUSH '+s.rush.toFixed(1)+'s',707,416,16,gold)
+  label(msg('hud','rush',{seconds:s.rush.toFixed(1)}),707,416,16,gold)
   box(638,428,round(138*s.rush/5),4,pink)
  }else if(!s.picked){
   box(630,402,154,34)
-  label('XP',657,420,16,gold)
+  label(hud.xp,657,420,16,gold)
   for(let i=0;i<8;i++)box(680+12*i,413,10,12,s.xp>i?'#cafa69':'#805669')
  }
  if(state!=='ready'){
@@ -673,9 +682,9 @@ function draw(){
  if(s.rehearsal)return Rehearsal.hud()
  if(['pause','lost'].includes(state)){
   box(0,0,800,450,'#24132788');box(160,115,480,220)
-  label(state==='pause'?'Paused':s.life>0?"Time's up!":'Game Over',400,157,34,gold)
-  label('Score '+s.score+'   Best chain '+s.best,400,200,19)
-  label((s.record?'New record!  ':'Personal best  ')+records[stage],400,231,18,gold)
+  label(state==='pause'?English.practice.paused:s.life>0?English.practice.timeout:hud.over,400,157,34,gold)
+  label(msg('hud','run',{score:s.score,chain:s.best}),400,200,19,'white',false,456)
+  label(msg('hud',s.record?'record':'personal',{score:records[stage]}),400,231,18,gold)
   if(state==='lost'&&s.boss)label(battleText('left',stage,{health:s.boss.hp}),400,268,21,pink)
   label(get('start').textContent,400,304,18)
  }

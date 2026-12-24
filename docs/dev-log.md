@@ -15,6 +15,10 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | Battle and collection text
+
+Added 74 English HUD and collection resources. Constrained scores, boss labels and edge hits to their available space. Kept locked outfit focus visible and fixed one-star album descriptions. Final checks: 86 unit tests, 28 targeted Chromium cases, HTTP and offline campaign reinstalls. The game remains English only.
+
 ## 2026-12-23 | English interface resources
 
 Moved 113 navigation, static label, practice and save transfer messages into the English catalog. Render escaped HTML labels at build time and substitute named runtime fields without changing save data. Remaining work includes combat overlays, collection text and album details. Passed 86 unit and 94 browser tests plus HTTP and offline campaign reinstall checks.
