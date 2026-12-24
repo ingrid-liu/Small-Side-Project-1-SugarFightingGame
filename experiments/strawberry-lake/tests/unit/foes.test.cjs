@@ -81,6 +81,45 @@ test('misses, two-hit fan cap, chain damage, defeat and reset',()=>{
  }
 })
 
+test('the Queen preserves pending warnings and alternates aimed and open volleys',()=>{
+ const b=Foes.create(3)
+ Foes.step(b,1.1,assert.fail,112)
+ const pending=structuredClone(b.lanes)
+ for(let i=0;i<4;i++)Foes.hit(b,{...b,chain:true})
+ assert.equal(b.enraged,true)
+ const drops=[]
+ const release=(x,y,kind)=>drops.push({x,y,kind})
+ Foes.step(b,.91,release,700)
+ assert.deepEqual(drops,pending)
+ for(const aimed of [true,false,true]){
+  drops.length=0
+  Foes.step(b,1.55,assert.fail,201)
+  assert.equal(b.lockedX,aimed?201:null)
+  const forecast=structuredClone(b.lanes)
+  Foes.step(b,.94,release,630)
+  assert.deepEqual(drops,forecast)
+  assert.equal(b.lockedX,null)
+  assert.equal(b.next,2+2.5*b.wave)
+  Foes.step(b,.01,assert.fail)
+ }
+})
+
+test('every Queen lock leaves a safe position reachable at base speed before release',()=>{
+ const waves=require('../../waves.js')
+ const speed=require('../../gear.js').speed([],0)
+ for(let x=waves.left;x<=waves.right;x++){
+  const b=Foes.create(3)
+  for(let i=0;i<12;i++)Foes.hit(b,b)
+  Foes.step(b,1.06,assert.fail,x)
+  assert.equal(b.lanes[0].x,x)
+  assert.ok(b.lanes.every(m=>m.x>=32&&m.x<=768))
+  const refuge=x+(x<400?157:-157)
+  assert.ok(refuge>=waves.left&&refuge<=waves.right)
+  assert.ok(b.lanes.every(m=>Math.abs(m.x-refuge)>=waves.gap+18))
+  assert.ok(Math.abs(x-refuge)/speed<b.warning-.3)
+ }
+})
+
 test('half-health King honors pending lanes then increases speed and density',()=>{
  const b=Foes.create(10)
  Foes.step(b,1.5,assert.fail)

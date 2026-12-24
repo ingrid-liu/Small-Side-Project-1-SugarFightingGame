@@ -2,6 +2,41 @@ const {test}=require('node:test')
 const assert=require('node:assert/strict')
 const page=require('./game-fixture.cjs').useGame()
 
+test('Queen lock freezes with enemy time and clears on release without tracking Taro',async()=>{
+ const result=await page().evaluate(()=>{
+  toggle(3)
+  s.sweets=[]
+  s.t=bossArrival[3]
+  advance(0)
+  for(let i=0;i<4;i++)s.shots.push({chain:true,v:0,x:s.boss.x,y:s.boss.y})
+  advance(1/120)
+  const split=get('encounter').textContent
+  s.x=150
+  for(let i=0;i<135;i++)advance(1/120)
+  const b=s.boss
+  const lanes=JSON.stringify(b.lanes)
+  const clock=b.time
+  status('pause')
+  status('play')
+  s.x=680
+  s.ids=['freeze']
+  s.ice=10
+  for(let i=0;i<120;i++)advance(1/120)
+  draw()
+  const rail=Array.from(g.getImageData(128,215,1,1).data)
+  const refuge=Array.from(g.getImageData(307,382,1,1).data)
+  const frozen=b.time===clock&&JSON.stringify(b.lanes)===lanes
+  const notice=get('encounter').textContent
+  s.ice=12
+  while(!b.wave)advance(1/120)
+  return [split,frozen,rail,notice,s.sweets.map(m=>m.x),get('encounter').textContent,refuge]
+ })
+ assert.match(result[0],/shell cracked/)
+ assert.deepEqual(result.slice(1,3),[true,[255,242,203,255]])
+ assert.match(result[3],/locked on/)
+ assert.deepEqual(result.slice(4),[[150,226,388,464],'',[116,255,207,255]])
+})
+
 test('the edge of a boss warning is the first safe position',async()=>{
  const result=await page().evaluate(()=>{
   return [1,3,5,7,10].map(n=>{

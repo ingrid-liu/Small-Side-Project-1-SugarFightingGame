@@ -15,6 +15,11 @@ Updated 2026-12-24 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-24 | Macaron Queen: cracked shell and aimed pairs
+
+- At 12 HP or below, keep the Queen's current warning, then alternate aimed and standard volleys at the original cadence. Brackets mark the captured position; the mint arrow identifies the reachable gap between pairs.
+- Passed 39 targeted checks including all 677 integer lock positions, threshold skips, freeze, practice retry, boss rush and both campaign replays. Captured and inspected the shell change and escape marker in a staged combat replay.
+
 ## 2026-12-24 | Local playtest reports and build identity
 
 - Build b3edff5d1f92 identifies the assembled HTML, English text, scripts and game media across both exports. Settings offers an optional difficulty rating and a copy-only attempt summary. No automatic submission or save data is included.

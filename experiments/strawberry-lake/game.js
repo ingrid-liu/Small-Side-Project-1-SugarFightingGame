@@ -640,8 +640,10 @@ function advance(dt){
   if(enemyDt){
    const warned=s.boss.lanes.length>0
    const vent=s.encounter.step(s.boss,enemyDt,spawn,s.x)
+   if(warned&&!s.boss.lanes.length&&get('encounter').textContent===hud.queenLock)get('encounter').textContent=''
    if(stage===7&&vent!==undefined)strikeResult(Waves.resolveStrike(s,[vent]))
    if(!warned&&s.boss.lanes.length){
+    if(s.boss.lockedX!=null)get('encounter').textContent=hud.queenLock
     if(s.boss.lanes[0].vent)get('encounter').textContent=hud.vent
     if(stage===5&&s.boss.wave%2===0)get('encounter').textContent=hud.guards
     soundEffect('warning')
@@ -675,7 +677,7 @@ function advance(dt){
   if(!m){
    const raging=s.boss?.enraged
    if(s.boss&&s.encounter.hit(s.boss,b)){
-    if(!raging&&s.boss.enraged)get('encounter').textContent=battleText('enraged',stage)
+    if(!raging&&s.boss.enraged)get('encounter').textContent=stage===3?hud.queenSplit:battleText('enraged',stage)
     b.dead=true
     s.score+=b.parry?600:b.chain?300:100
     soundEffect(b.chain?'chain':'hit')

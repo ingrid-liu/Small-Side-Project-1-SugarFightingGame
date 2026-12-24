@@ -283,6 +283,8 @@
     "saved": "Saved!",
     "goalClear": "Clear",
     "goalChain": "Chain 3+",
+    "queenSplit": "The Queen's shell cracked! Watch for aimed pairs.",
+    "queenLock": "Macaron pair locked on. Step away from the brackets!",
     "pair": "PAIR +100",
     "goalClean": "No HP lost",
     "missing": "Still needed: {goals}",

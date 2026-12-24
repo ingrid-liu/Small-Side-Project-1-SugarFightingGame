@@ -2,6 +2,24 @@ const test=require('node:test')
 const assert=require('node:assert/strict')
 const page=require('./game-fixture.cjs').useGame()
 
+test('a charged threshold crossing activates the Queen lock and retry restores her shell',async()=>{
+ const result=await page().evaluate(()=>{
+  highest=4
+  visit(3)
+  Rehearsal.start()
+  get('choices').firstElementChild.click()
+  for(let i=0;i<10;i++)Foes.hit(s.boss,s.boss)
+  Foes.hit(s.boss,{...s.boss,chain:true})
+  for(let i=0;i<140;i++)advance(1/120)
+  const before=[s.boss.hp,s.boss.enraged,s.boss.lockedX===s.x]
+  s.life=0
+  advance(1/120)
+  Rehearsal.start()
+  return [before,s.boss.hp,s.boss.enraged,s.boss.lanes.length,s.boss.lockedX??null]
+ })
+ assert.deepEqual(result,[[11,true,true],24,false,0,null])
+})
+
 test('only cleared bosses allow borrowing, with campaign time and card gates',async()=>{
  const results=await page().evaluate(()=>{
   const results=[]

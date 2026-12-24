@@ -18,6 +18,14 @@ const Foes = (() => {
   const n=b.wave, side=n%2?-1:1
   switch(b.stage){
    case 3:{
+    if(b.enraged&&b.aimNext){
+     // Keep a refuge on the inside even when Taro hugs the arena edge.
+     b.lockedX=Math.round(playerX)
+     const inward=b.lockedX<400?1:-1
+     return [0,76,238,314].map((offset,i)=>({
+      x:b.lockedX+inward*offset,y:i<2?168:112,kind:i%2
+     }))
+    }
     // Twin sandwiches with a broad opening between the pairs.
     const center=400+Math.round(140*Math.sin(n*2))
     return [-204,-128,128,204].map((dx,i)=>({x:center+dx,y:i===1||i===2?168:126,kind:i%2}))
@@ -73,10 +81,14 @@ const Foes = (() => {
    if(t<b.next)break
    if(b.lanes[0].vent)eruption=b.lanes[0].x
    else for(const {x,y,kind} of b.lanes)spawn(x,y,kind)
+   if(b.stage===3&&b.enraged){
+    b.aimNext=b.lockedX==null
+    b.lockedX=null
+   }
    b.lanes=[]
    b.wave++
    b.warning=b.stage===7&&b.wave%2?1.4:warning
-   b.next+=b.enraged?1.48:styles[b.stage].period
+   b.next+=b.stage===10&&b.enraged?1.48:styles[b.stage].period
   }
   return eruption
  }
@@ -92,7 +104,10 @@ const Foes = (() => {
   }
   b.hp=Math.max(0,b.hp-(shot.chain?chainDamage(shot):1))
   b.flash=.12
-  if(b.stage===10&&b.hp<=style.hp/2)b.enraged=true
+  if((b.stage===10||b.stage===3)&&!b.enraged&&b.hp>0&&b.hp<=style.hp/2){
+   b.enraged=true
+   if(b.stage===3)b.aimNext=true
+  }
   if(!b.hp)b.lanes=[]
   return true
  }
@@ -153,7 +168,16 @@ const Foes = (() => {
    slab(-13,-10,26,8,'#ff96ba')
    r(-11,-9,17,1,cream)
    for(let i=-16;i<16;i+=4)r(i,-1,2,2,'#db3978')
-   tiara(-14,mint)
+   if(b.enraged){
+    for(const [x,y] of [[0,-10],[-1,-9],[-2,-8],[-1,-7],[0,-6],[-1,-5],[-2,-4]]){
+     r(x,y,2,1,ink)
+     r(x+2,y,1,1,cream)
+    }
+    pair(8,-8,3,1,ink)
+    pair(7,-7,2,1,ink)
+    if(b.lockedX!=null)pair(18,-3,2,2,ruby)
+   }
+   tiara(-14,b.enraged?ruby:mint)
    pair(8,-6,2,1,ink)
    pair(10,-2,3,1,'#df2969')
   }

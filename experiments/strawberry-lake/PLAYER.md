@@ -61,6 +61,10 @@ walls and bounce off the floor once. From stage 8, a marked sweet shows
 an exclamation point before spitting two small sweets. Shoot it early
 or include the pair in a chain. Missed sweets do not cost hearts.
 
+At half health the Macaron Queen cracks her shell and alternates aimed
+pairs with her usual volleys. The white brackets lock onto your position
+once. Step out of the red lanes or shoot through the incoming pair.
+
 In Gummy Forest, a red thread connects two Gummy Twins. Shoot either
 bear for 100 extra points while both are present. This counts as one
 direct hit, not a Chain. A charged shot links the twins before jumping

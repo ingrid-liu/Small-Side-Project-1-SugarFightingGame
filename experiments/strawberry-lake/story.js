@@ -419,6 +419,14 @@ function dangerLanes(b,{centers,bands,opening}){
  // Keep Truffle's lane markers above the moving escort.
  for(const x of centers){
   const y=b.stage===5?(x<205||x>595?114:57):201
+  if(x===b.lockedX){
+   for(const side of [-1,1]){
+    const edge=x+side*22
+    box(edge-2,y-3,5,39,ink)
+    box(edge-1,y,3,32,'#fff2cb')
+    for(const dy of [0,30])box(side<0?edge:edge-8,y+dy,9,3,'#fff2cb')
+   }
+  }
   box(x-12,y,24,32)
   box(x-15,y+3,30,26)
   box(x-3,y+4,6,14,gold)
@@ -427,7 +435,8 @@ function dangerLanes(b,{centers,bands,opening}){
   box(x-22,383,Math.round(44*fill),5,gold)
  }
  if(opening){
-  const x=opening.x
+  // The middle gap of the Queen's aimed pairs is always within one short run.
+  const x=b.lockedX==null?opening.x:(centers[1]+centers[2])/2
   for(let i=0;i<5;i++)box(x-17+i*3,375+i*3,34-i*6,8)
   for(let i=0;i<4;i++)box(x-13+i*3,378+i*3,26-i*6,3,'#74ffcf')
   box(x-9,378,18,2,'white')
