@@ -76,9 +76,15 @@ const Gear = (() => {
   return ids.includes('freeze') && elapsedSeconds >= 10 && elapsedSeconds % 10 < 2
  }
 
+ function protection(run){
+  const ready=id=>run.ids.includes(id)&&!run.used.includes(id)
+  if(ready('shield'))return 'shield'
+  if(run.life===1&&ready('revive'))return 'revive'
+ }
+
  function reach(ids){
   return ids.includes('vine')?203:145
  }
- return {cards, unlockStage, offer, speed, cooldown, volley, frozen, reach}
+ return {cards, unlockStage, offer, speed, cooldown, volley, frozen, reach, protection}
 })()
 if (typeof module !== 'undefined' && module.exports) module.exports = Gear

@@ -10,6 +10,27 @@ function run(stage=1){
   ids:[],parry:false,sweets:[],shots:[]}
 }
 
+test('a locked strike invalidates a late chain unless the player can survive it',()=>{
+ const field={...run(),boss:null,life:1,used:[],hazard:{next:.1,centers:[400,565]},
+  sweets:[400,500].map(x=>({x,origin:x,y:45,v:0,born:0,volley:true}))}
+ assert.equal(Chain.preview(field,9).length,0)
+ for(const safe of [{life:2},{safe:.11},{ids:['shield']},{ids:['freeze'],ice:10}]){
+  assert.equal(Chain.preview({...field,...safe},9).length,2)
+ }
+ assert.equal(Chain.preview({...field,safe:.09},9).length,0)
+})
+
+test('an impact on the last tick still scores, but the next tick cannot',()=>{
+ const s={...run(),boss:null,life:1,used:[],
+  sweets:[400,500].map(x=>({x,origin:x,y:216,v:0,born:0,volley:true}))}
+ const terminal={hazard:{next:1/120,centers:[400]}}
+ for(const last of [terminal,{t:59.999}]){
+  assert.equal(Chain.preview({...s,...last},8).length,2)
+  const later=s.sweets.map(m=>({...m,y:213}))
+  assert.equal(Chain.preview({...s,...last,sweets:later},8).length,0)
+ }
+})
+
 test('a new boss or combat ending can invalidate an otherwise clear route',()=>{
  const s=run()
  s.sweets=[400,490].map(x=>({x,origin:x,y:45,v:0,born:0}))

@@ -732,7 +732,7 @@ function advance(dt){
    const chain={points,thread:b.thread&&route.length>=3}
    for(let n=2;n<=route.length;n++){
     const from=route[n-2],to=route[n-1]
-    s.links.push({from,to,delay:(n-1)*.09,age:0,n,parry:b.parry,chain})
+    s.links.push({from,to,delay:(n-1)*Chain.linkDelay,age:0,n,parry:b.parry,chain})
     to.dead=true
    }
   }
@@ -854,7 +854,7 @@ function titleFrame(time){
 const carrot=carrotShot()
 function drawLink({from,to,age,delay,parry,done,chain},steady){
  if(!done)sweet(to)
- const progress=done?1:steady?0:1+(age-delay)/.09
+ const progress=done?1:steady?0:1+(age-delay)/Chain.linkDelay
  if(progress<=0)return
  const x=round(from.x+(to.x-from.x)*progress)
  const y=round(from.y+(to.y-from.y)*progress)

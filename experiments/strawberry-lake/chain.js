@@ -9,6 +9,7 @@ const Chain=(()=>{
   return stage===1?require('./boss.js'):require('./foes.js')
  }
  const threadSeconds=2
+ const linkDelay=.09
  function threaded(run){return run.threadUntil!=null&&run.t<=run.threadUntil}
  function launch(x){return {x,y:261,v:460,chain:true}}
  function contact(sweets,shot){
@@ -58,18 +59,36 @@ const Chain=(()=>{
   const probe={...launch(s.x),parry:s.parry,stitch:s.ids.includes('stitch')},dt=1/120
   let boss=s.boss&&{...s.boss,lanes:s.boss.lanes.slice()}
   let encounter=s.encounter,world=s.world,t=s.t??0,ice=s.ice
+  // A probe flies for less than the 1.3s hit immunity. Only an unprotected
+  // last heart can end the run before the projectile reaches its target.
+  let fragile=s.life===1&&!gear.protection(s),safe=s.safe??0
+  let heal=Infinity
+  const canHeal=fragile&&s.ids.includes('mint')&&!s.used.includes('mint')
+  if(canHeal){
+   for(const link of s.links)if(!link.done&&link.n>=3)heal=Math.min(heal,link.delay-link.age)
+  }
+  let strike=s.hazard
   while(probe.y>0){
+   let lethalStrike=false
    t+=dt
    ice+=dt
+   safe-=dt
    if(!boss&&t>=arrivals[stage]){
     encounter=encounterFor(stage)
     boss=encounter.create(stage)
    }
    if(!gear.frozen(s.ids,ice)){
     world+=dt
-    if(boss)encounter.step(boss,dt,(x,y,kind)=>{
-     sweets.push(waves.candy(x,y,kind,stage,t,world,true))
-    },s.x)
+    if(strike&&world>=strike.next){
+     lethalStrike=fragile&&safe<=0&&strike.centers.some(x=>Math.abs(x-s.x)<waves.gap)
+     strike=null
+    }
+    if(boss){
+     const vent=encounter.step(boss,dt,(x,y,kind)=>{
+      sweets.push(waves.candy(x,y,kind,stage,t,world,true))
+     },s.x)
+     if(stage===7&&fragile&&safe<=0&&Math.abs(vent-s.x)<waves.gap)lethalStrike=true
+    }
     waves.tick(sweets,stage,world,dt,s.x,boss)
    }
    for(const b of shots){
@@ -83,7 +102,11 @@ const Chain=(()=>{
     }
     if(b.pierce){b.pierce=false;b.previous=m}
     else b.dead=true
-    if(b.chain)for(const target of path(m,sweets,s.ids))target.dead=true
+    if(b.chain){
+     const route=path(m,sweets,s.ids)
+     if(route.length>=3&&canHeal)heal=Math.min(heal,2*linkDelay)
+     for(const target of route)target.dead=true
+    }
     else if(tower.damage(m)){
      m.dead=true
      const twin=partner(m,sweets)
@@ -102,15 +125,22 @@ const Chain=(()=>{
     const hp=boss.hp
     if(encounter.hit(boss,probe))return s.boss?{route:[],damage:hp-boss.hp}:miss
    }
-   if(boss?.hp===0||t>=60)return miss
+   // Shots on the final tick still score, even on a losing trade.
+   if(lethalStrike||boss?.hp===0||t>=60)return miss
+   // Pending links resolve after shots but before body contact.
+   heal-=dt
+   if(heal<=0)fragile=false
    for(const m of sweets){
-    if(!m.passed&&m.y>=269&&m.y<370&&Math.abs(s.x-m.x)<(m.gap||waves.gap))m.dead=true
+    if(!m.dead&&!m.passed&&m.y>=269&&m.y<370&&Math.abs(s.x-m.x)<(m.gap||waves.gap)){
+     if(fragile&&safe<=0)return miss
+     m.dead=true
+    }
     if(m.y>=331)m.passed=true
    }
   }
   return miss
  }
  function preview(s,stage){return aim(s,stage).route}
- return {launch,contact,path,partner,preview,aim,encounterFor,threadSeconds,threaded}
+ return {launch,contact,path,partner,preview,aim,encounterFor,threadSeconds,threaded,linkDelay}
 })()
 if(typeof module!=='undefined')module.exports=Chain

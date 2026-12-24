@@ -207,10 +207,9 @@ function draft(offer,heading,onPick,onExit){
  get('choose').focus()
 }
 function takeHit(){
- const available=id=>s.ids.includes(id)&&!s.used.includes(id)
+ const id=Gear.protection(s)
  s.safe=1.3
- if(available('shield')||s.life===1&&available('revive')){
-  const id=available('shield')?'shield':'revive'
+ if(id){
   s.used.push(id)
   if(id==='revive')s.life=2
   refreshKit()
