@@ -331,14 +331,187 @@ const Worlds = (() => {
    }
   }
  }
- function draw(g,stage,elapsed=0){
+ const midnight = '#25204f', brass = '#e99962', lamp = '#ffe597'
+ function lakeside(){
+  const layer = canvas()
+  const ctx = layer.getContext('2d')
+  const {box,oval} = brush(ctx)
+  box(0,0,267,90,'#202059')
+  for(let y=0;y<90;y+=3){
+   ctx.globalAlpha = y/90
+   box(0,y,267,3,'#e089b4')
+  }
+  ctx.globalAlpha = 1
+  for(let i=0;i<93;i++){
+   const x = 3+i*71%261, y = 3+(i*i*13+i*3)%55
+   box(x,y,1,1,i%3?'#ada6ed':cream)
+   if(i%13===0){
+    box(x-1,y,3,1,cream)
+    box(x,y-2,1,5,cream)
+   }
+  }
+  ctx.globalAlpha = .12
+  for(const r of [26,21,18]) oval(94,34,r,r,lamp)
+  ctx.globalAlpha = 1
+  oval(94,34,15,15,lamp)
+  oval(93,33,14,14,'#fff8d7')
+  for(const [x,y] of [[54,40],[121,47],[163,31],[2,26],[249,36]]){
+   oval(x,y,20,1,'#ae83be')
+   oval(x-5,y-2,9,3,'#ae83be')
+   box(x-18,y+3,25,1,'#eaabbf')
+  }
+  for(let x=0;x<267;x++){
+   const y = Math.round(67+6*Math.sin(x*.052)+3*Math.cos(x*.11))
+   box(x,y,1,90-y,'#75599c')
+   const h = Math.round(8+4*Math.cos(x*.076))+x*19%5
+   box(x,88-h,1,h,'#484882')
+  }
+  for(let x=0;x<267;x+=4){
+   const h = 2+x*13%9
+   box(x,89-h,4,h,'#34376d')
+   if(x%3) box(x+1,90-h,1,1,brass)
+  }
+  box(0,88,267,37,'#4067a2')
+  for(let y=88;y<125;y++){
+   ctx.globalAlpha = (y-88)/40
+   box(0,y,267,1,'#212555')
+  }
+  ctx.globalAlpha = 1
+  for(let i=0;i<100;i++) box(i*67%267,89+i*7%35,2+i%10,1,i%2?'#516faa':'#384786')
+
+  // Stagger the gables around a little clock tower.
+  for(const [x,w,y] of [[54,8,73],[32,8,55],[15,11,68],[43,9,77],[1,8,78]]){
+   const tower = x===32
+   box(x-w, y,2*w+1,91-y,midnight)
+   box(x-w+2,y,2*w-3,89-y,'#80527e')
+   box(x-w+2,y,5,89-y,'#543e77')
+   const height = tower?23:w+3
+   for(let i=0;i<height;i++){
+    const r = Math.floor((w+3)*i/height)
+    box(x-r,y-height+i,2*r+1,1,midnight)
+    box(x-r+1,y-height+i,r,1,tower?'#4376a0':'#a14573')
+    box(x+r,y-height+i,2,1,tower?'#89cada':'#f48b96')
+   }
+   box(x-w-2,y,2*w+5,1,brass)
+   for(let j=y+(tower?15:4);j<87;j+=8){
+    for(const d of [-4,2]){
+     box(x+d-1,j-1,5,6,midnight)
+     box(x+d,j,3,4,lamp)
+     box(x+d+1,j,1,4,brass)
+    }
+   }
+   if(tower){
+    box(x,26,1,7,midnight)
+    oval(x,26,1,1,lamp)
+    oval(x,62,6,6,midnight)
+    oval(x,62,5,5,lamp)
+    box(x,58,1,5,midnight)
+    box(x-2,62,3,1,midnight)
+   }
+  }
+  for(const [x,w] of [[0,66],[183,84]]){
+   box(x,90,w,5,midnight)
+   box(x,90,w,1,'#c27a95')
+   for(let i=3;i<w;i+=10) box(x+i,95,2,5,midnight)
+  }
+  // Lacquered boardwalk with brass star inlays.
+  box(0,125,267,25,midnight)
+  box(0,126,267,2,'#ffa675')
+  for(let row=0;row<3;row++){
+   const y = 129+row*7
+   for(let x=-row*15;x<267;x+=31){
+    box(x,y,30,6,'#583e70')
+    box(x,y,30,1,'#996080')
+    box(x+4,y+3,14,1,'#704974')
+    box(x+27,y+2,1,1,brass)
+   }
+  }
+  for(let x=10;x<267;x+=31){
+   oval(x,138,5,5,midnight)
+   for(let i=-3;i<=3;i++){
+    const r = [3,1,0,0][Math.abs(i)]
+    box(x-r,138+i,2*r+1,1,lamp)
+   }
+  }
+  return layer
+ }
+ function waltz(ctx,t){
+  const {box,oval} = brush(ctx)
+  for(const x of [12,32,51,94,204,225,246]){
+   for(let i=0;i<14;i++){
+    const moon = x===94
+    const w = moon?17-i:3+i%5
+    const dx = Math.round(Math.sin(t*1.6+i*7+x)*4)
+    box(x+dx-(w>>1),(moon?89:96)+i*2,w,1,
+     moon?(i%3?'#ffcea3':cream):(i%3?'#946690':brass))
+   }
+  }
+  const cx = 225
+  oval(cx,86,37,4,midnight)
+  oval(cx,84,36,4,brass)
+  oval(cx,83,35,3,'#944670')
+  // Back riders pass behind the spindle, front riders pass in front.
+  for(const front of [false,true]){
+   if(front){
+    box(cx-4,49,9,35,midnight)
+    box(cx-3,49,7,34,brass)
+    for(let i=0;i<6;i++) box(cx-3,51+i*5,7,2,lamp)
+   }
+   for(let i=0;i<6;i++){
+    const a = t*.62+i*Math.PI/3+.3
+    const depth = Math.sin(a)
+    if((depth>=0)!==front) continue
+    const x = cx+Math.round(29*Math.cos(a))
+    const base = 83+Math.round(3*depth)
+    const y = base-12+Math.round(2*Math.sin(t*2+i))
+    box(x,52,1,base-52,front?lamp:brass)
+    const coat = front?cream:'#ad83ac'
+    const mane = front?(i%2?'#ff6386':'#51d5cc'):'#624179'
+    const d = front?1:-1
+    for(let j=0;j<5;j++){
+     box(x+d*(4+j),y+j,2,2,mane)
+     box(x-d*(3+(j>>1)),y-3+j,2,5,coat)
+    }
+    for(const leg of [-1,1]) box(x+leg*4,y+1,2,5,coat)
+    oval(x,y,5,2,coat)
+    box(x-2,y-2,5,3,mane)
+    box(x-d*5,y-8,1,3,coat)
+    oval(x-d*5,y-5,3,2,coat)
+    box(x-d*6,y-6,1,1,midnight)
+    box(x-d*3,y-6,2,4,mane)
+   }
+  }
+  box(cx,21,1,12,brass)
+  for(let i=0;i<10;i++) box(cx+1+i,22+(i>>2),1,6-(i>>1),'#ff6988')
+  oval(cx,21,1,1,lamp)
+  for(let i=0;i<=20;i++){
+   const r = 3+Math.floor(36*(i/20)**1.45)
+   box(cx-r,31+i,2*r+1,1,midnight)
+   for(let j=0;j<7;j++){
+    const start = Math.round(j*(2*r+1)/7)
+    const end = Math.round((j+1)*(2*r+1)/7)
+    box(cx-r+start,31+i,end-start,1,j%2?'#ffca98':'#d44973')
+   }
+  }
+  for(let j=-3;j<=3;j++){
+   const x = cx+j*11
+   oval(x,52,6,5,midnight)
+   oval(x,52,5,4,brass)
+   oval(x,51,5,4,'#a93266')
+   oval(x,53,1,1,Math.sin(t*3+j)>0?cream:brass)
+  }
+  box(cx-39,50,79,2,lamp)
+ }
+ function draw(g,stage,elapsed=0,reduced=false){
   const p = palettes[stage-4]
-  if(!p) return
-  if(!cache.has(stage)) cache.set(stage,scenery(stage,p))
+  if(stage!==2 && !p) return
+  if(!cache.has(stage)) cache.set(stage,stage===2?lakeside():scenery(stage,p))
   const frame = buffer || (buffer = canvas())
   const ctx = frame.getContext('2d')
   ctx.drawImage(cache.get(stage),0,0)
-  animate(ctx,stage,elapsed,p)
+  const time = reduced?0:elapsed
+  if(stage===2) waltz(ctx,time)
+  else animate(ctx,stage,time,p)
   g.save()
   g.imageSmoothingEnabled = false
   // Pin the walkable edge exactly between destination rows 375 and 376.
