@@ -15,6 +15,10 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | Red Thread story soundtrack
+
+Map, story and campaign victory scenes crossfade to a new Sound instrumental. Combat keeps Ingrid’s track. The Story soundtrack preference persists separately from scene EQ. Replaced the initial FLAC after reproducing a Chromium seek failure. The final PCM file measured -26.84 dBFS RMS and -8.24 dBFS peak. Verified loop rollover, fallback, mute, EQ and switching in Sound Lab; subjective listening remains open. 32 focused tests and both packaged campaigns passed locally. Mac bundle verified, new native build not launched.
+
 ## 2026-12-23 | Chain aiming and refreshed combat effects
 
 Charged shots preview a dotted route calculated from moving sweets and shots already in flight. New arrivals and player input can change the result. Sound Lab compares three distinct combat recordings with the original clips independently of music EQ. Checked decoded source durations, playback offsets and signal levels; subjective listening is pending. Of 203 tests, 190 passed initially and 13 timed out on navigation. All 21 cases in the six affected suites passed on a two-worker rerun. Packaged offline and HTTP campaigns, restart, recap and Mac bundle checks passed.

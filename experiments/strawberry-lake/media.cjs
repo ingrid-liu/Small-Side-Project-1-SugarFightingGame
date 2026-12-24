@@ -20,7 +20,7 @@ function mediaSource(file,scope,rows=inventory){
  const [row]=matches
  if(!row.role?.trim()||!row.origin?.trim())throw Error('Incomplete provenance: '+file)
  const folder=file.endsWith('.png')?'docs/art/strawberry-lake':'sound'
- const source=path.join(__dirname,'../..',folder,file)
+ const source=file==='red_thread.wav'?path.join(__dirname,'audio',file):path.join(__dirname,'../..',folder,file)
  const bytes=fs.readFileSync(source)
  if(createHash('sha256').update(bytes).digest('hex')!==row.sha256)throw Error('Media changed; review '+file)
  return {source,bytes}

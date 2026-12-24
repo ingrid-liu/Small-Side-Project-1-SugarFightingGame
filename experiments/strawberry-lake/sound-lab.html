@@ -29,7 +29,11 @@ section{margin-top:26px;padding-top:8px;border-top:1px solid #d9bec4}
 <header></header>
 <main>
 <h1>Sugar Sound Lab</h1>
-<p>Original music by Ingrid</p>
+<p>Battle by Ingrid / Red Thread generated with Sound</p>
+<select id="trackChoice" aria-label="Soundtrack">
+<option value="battle">Battle</option>
+<option value="story">Red Thread</option>
+</select>
 <div>
 <button id="dry" aria-pressed="true">A / Original</button>
 <button id="wet" aria-pressed="false">B / New mix</button>
@@ -37,7 +41,8 @@ section{margin-top:26px;padding-top:8px;border-top:1px solid #d9bec4}
 <option>Story</option><option>Menu</option><option>Battle</option><option>Boss</option>
 </select>
 </div>
-<audio loop preload="auto" src="AUDIO:bgm.wav"></audio>
+<audio id="battle" loop preload="auto" src="AUDIO:bgm.wav"></audio>
+<audio id="story" loop preload="auto" src="AUDIO:red_thread.wav"></audio>
 <div>
 <button aria-label="Play" id="play">&#9654;</button>
 <input aria-label="Seek" id="seek" type="range" min="0" value="0" step=".01">
@@ -57,7 +62,7 @@ section{margin-top:26px;padding-top:8px;border-top:1px solid #d9bec4}
 <script>
 /* MIXER */
 const el=id=>document.getElementById(id)
-const track=document.querySelector('audio')
+let track=el('battle')
 const clips={point:'AUDIO:point_get.flac',coin:'AUDIO:get_coin.wav',loss:'AUDIO:game_over.wav',charm:'AUDIO:mochi_charm.wav',
  leaf:'AUDIO:leaf_shot.wav',pop:'AUDIO:candy_pop.wav',spark:'AUDIO:link_spark.wav'}
 const bank={...cues}
@@ -87,7 +92,7 @@ function start(){
   bus=effectBus(ctx,bank)
   level=ctx.createGain()
   level.connect(ctx.destination)
-  eq=sceneEQ(ctx,track,level)
+  eq=track.eq=sceneEQ(ctx,track,level)
   level.gain.value=0
   volumes()
   mix(el('wet').ariaPressed==='true')
@@ -105,16 +110,33 @@ el('play').onclick=async()=>{
   else track.pause()
  }catch(error){fail(error)}
 }
-track.onplay=track.onpause=()=>{
+function showPlayback(){
  el('play').ariaLabel=track.paused?'Play':'Pause'
  el('play').textContent=track.paused?'\u25b6':'II'
 }
 el('seek').oninput=()=>track.currentTime=Number(el('seek').value)
-track.ontimeupdate=track.onloadedmetadata=()=>{
+function showTime(){
  const t=Math.floor(track.currentTime)
- el('seek').max=track.duration
+ el('seek').max=track.duration||0
  el('seek').value=track.currentTime
  document.querySelector('time').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')
+}
+for(const audio of document.querySelectorAll('audio')){
+ audio.onplay=audio.onpause=showPlayback
+ audio.ontimeupdate=audio.onloadedmetadata=showTime
+}
+el('trackChoice').onchange=async()=>{
+ const playing=!track.paused
+ track.pause()
+ track=el(el('trackChoice').value)
+ showTime()
+ showPlayback()
+ if(!ctx)return
+ try{
+  eq=track.eq??=sceneEQ(ctx,track,level)
+  mix(el('wet').ariaPressed==='true')
+  if(playing)await track.play()
+ }catch(error){fail(error)}
 }
 for(const [key,title] of Object.entries({shot:'Shot',charm:'Mochi',hit:'Hit',chain:'Chain',transition:'Portal',coin:'Reward',warning:'Warning',loss:'Defeat'})){
  const button=document.createElement('button')

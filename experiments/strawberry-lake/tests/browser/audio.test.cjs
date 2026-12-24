@@ -33,11 +33,11 @@ test('reduced flashes persist and suppress boss flashes without hiding lane warn
 test('story and drafts duck music while actual hit samples follow master mute',async()=>{
  const p=page()
  await p.click('#map')
- await p.waitForFunction(()=>get('music').currentTime>0&&Math.abs(get('music').volume-.22*.68)<.001)
+ await p.waitForFunction(()=>get('thread').currentTime>0&&Math.abs(get('thread').volume-.22*.68)<.001)
  await p.click('#start')
- await p.waitForFunction(()=>samples.point&&get('music').currentTime>0,null,{timeout:4000})
+ await p.waitForFunction(()=>samples.point&&get('thread').currentTime>0,null,{timeout:4000})
  assert.ok(await p.evaluate(()=>samples.point.duration>.23&&samples.point.duration<.26))
- await p.waitForFunction(()=>Math.abs(get('music').volume-.22*.58)<.001,null,{timeout:2000})
+ await p.waitForFunction(()=>Math.abs(get('thread').volume-.22*.58)<.001,null,{timeout:2000})
  await p.click('#start')
  await p.waitForFunction(()=>state==='play'&&get('music').volume===.22)
  const counts=await p.evaluate(()=>{
@@ -69,7 +69,7 @@ test('offline audio decodes, plays, pauses and remembers the mix',async()=>{
  await p.locator('#effectsLevel').fill('32')
  await p.click('#closeMix')
  await p.click('#start')
- await p.waitForFunction(()=>get('music').currentTime>0,null,{timeout:5000})
+ await p.waitForFunction(()=>get('music').currentTime>0&&get('music').volume===.17,null,{timeout:5000})
  assert.deepEqual(await p.evaluate(()=>[get('music').volume,get('coin').volume,get('loss').volume]),[.17,.32,.32])
  await p.click('#sound')
  assert.equal(await p.evaluate(()=>get('music').volume),0)

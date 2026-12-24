@@ -85,10 +85,11 @@ function effectBus(context,bank=cues){
 // Ease the existing backing track under story beats and card decisions.
 function musicFader(clip){
  let pending
- return function set(volume,immediate=false){
+ return function set(volume,immediate=false,onSilent){
   cancelAnimationFrame(pending)
-  if(immediate||!volume||clip.paused||clip.volume===volume){
+  if(immediate||(!volume&&!onSilent)||clip.paused||clip.volume===volume){
    clip.volume=volume
+   if(!volume)onSilent?.()
    return
   }
   const from=clip.volume,start=performance.now()
@@ -96,6 +97,7 @@ function musicFader(clip){
    const fraction=Math.min(1,Math.max(0,(now-start)/320))
    clip.volume=fraction===1?volume:from+(volume-from)*fraction
    if(fraction<1)pending=requestAnimationFrame(tick)
+   else if(!volume)onSilent?.()
   }
   pending=requestAnimationFrame(tick)
  }

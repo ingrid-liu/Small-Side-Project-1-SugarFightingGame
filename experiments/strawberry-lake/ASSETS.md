@@ -24,9 +24,14 @@ local JavaScript. The other art studies are not bundled by this build.
 
 ## Audio
 
+Red Thread (7d245bd) is a 30-second instrumental generated with Sound.
+The [embedded WAV](audio/red_thread.wav) uses 32 kHz stereo PCM, 3 dB
+gain and short boundary fades. The original battle recording is unchanged.
+The story track is optional and does not require an online connection.
+
 Leaf shot, candy pop and link spark (c009617) are separate Sound effects.
 The original point clip remains available for the charged launch and
-comparison in Sound Lab. No generated music is included.
+comparison in Sound Lab.
 
 The 0.6-second Mochi collar effect (75eb0b5) was generated with Sound
 for this game. It plays only on a successful assist. Listen in Sound Lab
@@ -39,7 +44,7 @@ commit a00a315. The [Python prototype](../../legacy/SugarFighting_prototype.py)
 names bgm.wav, get_coin.wav and game_over.wav. Repository presence is the
 evidence for point_get.flac. The browser loops the backing track and uses
 short sections of the recordings for effects; see [mixer source](mixer.js).
-No replacement soundtrack or external stream is embedded.
+No external stream is required.
 
 ## Checks before public distribution
 

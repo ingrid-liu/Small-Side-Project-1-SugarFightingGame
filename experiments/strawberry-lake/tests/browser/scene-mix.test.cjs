@@ -13,9 +13,14 @@ test('scene mix is opt-in, outputs music offline and follows the story and boss'
  await p.click('#map')
  await p.waitForFunction(()=>musicEQ?.filters[2].gain.value < -4.9)
  await p.evaluate(()=>{
-  const meter=audio.createAnalyser()
-  musicEQ.filters[2].connect(meter)
+  const meters=new Map()
   window.hasSignal=()=>{
+   if(!meters.has(musicEQ)){
+    const analyser=audio.createAnalyser()
+    musicEQ.filters[2].connect(analyser)
+    meters.set(musicEQ,analyser)
+   }
+   const meter=meters.get(musicEQ)
    const data=new Float32Array(meter.fftSize)
    meter.getFloatTimeDomainData(data)
    return data.some(x=>Math.abs(x)>.0001)
@@ -26,6 +31,7 @@ test('scene mix is opt-in, outputs music offline and follows the story and boss'
  await p.waitForFunction(()=>musicEQ.filters[0].gain.value < -2.9)
  await p.evaluate(()=>{s.t=41})
  await p.waitForFunction(()=>musicEQ.filters[0].gain.value>2.9)
+ await p.waitForFunction(()=>hasSignal()&&get('thread').paused)
  await p.click('#sound')
  await p.waitForFunction(()=>!hasSignal())
  await p.click('#sound')

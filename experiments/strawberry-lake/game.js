@@ -52,20 +52,41 @@ const mix={music:22,effects:65}
 const ui=English.ui
 const collection=English.collection
 const hud=English.hud
-const fadeMusic=musicFader(get('music'))
+const storyMusic=get('storyMusic')
+try{storyMusic.checked=localStorage.getItem('taro.storyMusic')!=='no'}catch{}
+storyMusic.onchange=()=>{
+ try{localStorage.setItem('taro.storyMusic',storyMusic.checked?'yes':'no')}catch{}
+ syncAudio()
+}
+const tracks=['music','thread'].map(id=>{
+ const clip=get(id)
+ clip.volume=0
+ return {clip,fade:musicFader(clip)}
+})
+get('thread').onerror=()=>{
+ storyMusic.checked=false
+ storyMusic.disabled=true
+ syncAudio()
+}
+function activeTrack(){
+ const story=['ready','intro','map','won','recap'].includes(state)&&!s?.rehearsal
+ return tracks[Number(storyMusic.checked&&story)]
+}
 let audioStarted=false,effects
 let musicEQ
 const sceneMix=get('sceneMix')
 sceneMix.disabled=!window.AudioContext
 try{sceneMix.checked=!sceneMix.disabled&&localStorage.getItem('taro.sceneMix')==='yes'}catch{}
 function syncScene(){
+ const track=activeTrack()
+ musicEQ=track.eq
  if(sceneMix.checked&&!musicEQ&&audio?.state==='running'){
-  try{musicEQ=sceneEQ(audio,get('music'))}catch{
+  try{musicEQ=track.eq=sceneEQ(audio,track.clip)}catch{
    sceneMix.checked=false
    sceneMix.disabled=true
   }
  }
- musicEQ?.select(sceneMix.checked?scenePreset(state,!!s?.boss):null)
+ for(const channel of tracks)channel.eq?.select(sceneMix.checked?scenePreset(state,!!s?.boss):null)
 }
 sceneMix.onchange=()=>{
  try{localStorage.setItem('taro.sceneMix',sceneMix.checked?'yes':'no')}catch{}
@@ -96,20 +117,27 @@ function startAudio(){
 }
 function syncAudio(){
  syncScene()
- const music=get('music')
  const silent=muted||away||document.hidden
  const stopped=state==='pause'||silent
  const duck={draft:.38,intro:.58,map:.68,lost:.25,won:.55,recap:.55}[state]??1
  const target=silent?0:mix.music/100*duck
- fadeMusic(target,stopped)
+ const selected=activeTrack()
+ for(const track of tracks){
+  const {clip,fade}=track
+  if(!audioStarted||!target||stopped){
+   fade(0,true)
+   clip.pause()
+  }else if(track===selected){
+   if(clip.paused)clip.play().catch(()=>{})
+   fade(target)
+  }else fade(0,false,()=>clip.pause())
+ }
  effects?.level(stopped?0:mix.effects/100)
  for(const id of clips){
   const clip=get(id)
   clip.volume=silent?0:mix.effects/100*(clip.paused?1:cues[id]?.[1]??1)
   if(stopped||!clip.volume)clip.pause()
  }
- if(!audioStarted||!target||stopped)music.pause()
- else if(music.paused)music.play().catch(()=>{})
  get('sound').ariaLabel=get('sound').title=muted?ui.unmute:ui.mute
  get('waves').setAttribute('d',muted?'M16 9l6 6m0-6-6 6':'M15 9q3 3 0 6M18 5q7 7 0 14')
 }

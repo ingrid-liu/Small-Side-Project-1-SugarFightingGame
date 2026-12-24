@@ -89,8 +89,10 @@ after defeating the Sugar King.
 
 In **Settings**, adjust music and effects separately or turn on **Reduce
 flashes**. Use the sound button during play to mute everything.
-**Scene music mix** changes the tone of the original track between menus,
-stories, battles and bosses. Leave it off for the original recording.
+**Story soundtrack** plays Red Thread on the map, during stories and on
+victory. Combat keeps Ingrid's original recording. Turn Story soundtrack
+off to hear the original throughout. **Scene music mix** optionally changes
+the tone of the active track between scenes.
 **Auto-play after story** starts the fight after five seconds. Your
 system's reduced-motion setting overrides auto-play, skips the transition
 and stills decorative scenery.

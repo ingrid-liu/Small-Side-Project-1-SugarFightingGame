@@ -63,6 +63,15 @@
     "permission": null
   },
   {
+    "file": "red_thread.wav",
+    "role": "Story and map music",
+    "origin": "7d245bd",
+    "sha256": "66bf5201b9f48c55f2c01a3b2fb44a7f678a8a855490cc943ee2e485838aa6f2",
+    "scope": "game",
+    "credit": "Red Thread generated with Sound",
+    "permission": null
+  },
+  {
     "file": "bgm.wav",
     "role": "Background music",
     "origin": "a00a315",

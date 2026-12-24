@@ -163,6 +163,7 @@ dialog output{font-size:14px;line-height:1.45}
 <dt>{{ui.original}}</dt><dd>Ingrid</dd>
 <dt>{{ui.team}}</dt><dd>{{ui.artist}}</dd>
 <dt>{{ui.musicCredit}}</dt><dd>Ingrid</dd>
+<dt>{{ui.storyMusic}}</dt><dd>Red Thread / Sound</dd>
 <dt>{{ui.samples}}</dt><dd>{{ui.archive}}</dd>
 </dl>
 <p>{{ui.thanks}}</p>
@@ -179,6 +180,7 @@ dialog output{font-size:14px;line-height:1.45}
 <header><strong id="mixTitle">{{ui.settings}}</strong><button id="closeMix" aria-label="{{ui.closeMix}}">&times;</button></header>
 <label>{{ui.music}} <input id="musicLevel" type="range" min="0" max="100" value="22"><output id="musicValue"></output></label>
 <label>{{ui.effects}} <input id="effectsLevel" type="range" min="0" max="100" value="65"><output id="effectsValue"></output></label>
+<label class="comfort">{{ui.storyMusic}} <input id="storyMusic" type="checkbox" checked></label>
 <label class="comfort">{{ui.sceneMix}} <input id="sceneMix" type="checkbox"></label>
 <label class="comfort">{{ui.quiet}} <input id="quiet" type="checkbox"></label>
 <label class="comfort">{{ui.autoStory}} <input id="autoStory" type="checkbox"></label>
@@ -201,6 +203,7 @@ dialog output{font-size:14px;line-height:1.45}
 </div>
 </dialog>
 <audio id="music" loop preload="none" src="AUDIO:bgm.wav"></audio>
+<audio id="thread" loop preload="none" src="AUDIO:red_thread.wav"></audio>
 <audio id="coin" preload="none" src="AUDIO:get_coin.wav"></audio>
 <audio id="point" preload="none" src="AUDIO:point_get.flac"></audio>
 <audio id="charm" preload="none" src="AUDIO:mochi_charm.wav"></audio>
