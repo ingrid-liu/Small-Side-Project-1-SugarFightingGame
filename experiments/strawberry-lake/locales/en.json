@@ -102,6 +102,22 @@
     "confirm": "CURRENT\n{current}\n\nBACKUP\n{backup}\n\nReplace progress and restart? Your current save will become the previous save.",
     "failed": "Save changed or storage unavailable. No changes made. Back up before reloading."
   },
+  "retryTips": {
+    "title": "NEXT TRY",
+    "trade": "Keep one heart through the final hit.",
+    "fire": "Hold Space to keep firing as you move.",
+    "direct": "Aim X at the boss for a direct hit.",
+    "finish": "One direct X hit could finish the boss.",
+    "lead": "Fire just ahead of the moving boss.",
+    "volley": "Move toward the mint arrow as the bars fill.",
+    "shell": "Hit a stacked macaron twice to pop it.",
+    "chocolate": "Dodge small chocolates early. They fall fast.",
+    "ice": "Step aside before the frozen sweets thaw.",
+    "shift": "Wait for the lane change, then dodge.",
+    "chain": "Press X when the dotted line links sweets.",
+    "graze": "Two close dodges fill the chain meter.",
+    "move": "Move left or right to slip past sweets."
+  },
   "practice": {
     "again": "Try again",
     "title": "PRACTICE",

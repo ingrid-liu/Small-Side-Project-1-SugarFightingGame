@@ -16,6 +16,43 @@ function outcome(stage,run){
  return null
 }
 
+function retryTip(stage,run){
+ if(!run.life&&run.boss?.hp===0)return 'trade'
+ if(run.life>0&&run.boss){
+  if(run.power===100){
+   const damage=run.encounter.chainDamage({parry:run.parry,stitch:run.ids.includes('stitch')})
+   return run.boss.hp<=damage?'finish':'direct'
+  }
+  return run.fired?'lead':'fire'
+ }
+ if(run.fatal==='volley')return 'volley'
+ if(run.fatal==='double')return 'shell'
+ if(run.fatal==='chocolate')return 'chocolate'
+ if(!run.fired)return 'fire'
+ if(!run.dist)return 'move'
+ if(stage===6)return 'ice'
+ if(stage===9)return 'shift'
+ if(run.power===100&&!run.best)return 'chain'
+ return 'graze'
+}
+
+function lossFrame(){
+ const tips=campaign.retryTips
+ box(0,0,800,450,'#24132788')
+ box(146,94,508,262)
+ box(150,98,500,254,'#622745')
+ box(152,100,496,250)
+ label(s.life>0?English.practice.timeout:hud.over,400,134,32,gold)
+ label(msg('hud','run',{score:s.score,chain:s.best}),400,175,19,'white',false,464)
+ label(msg('hud',s.record?'record':'personal',{score:records[stage]}),400,204,17,gold,false,464)
+ if(s.boss)label(battleText('left',stage,{health:s.boss.hp}),400,234,18,pink)
+ box(166,258,468,78,'#622745')
+ Mastery.star(g,335,279,true)
+ label(tips.title,400,280,16,gold)
+ Mastery.star(g,463,279,true)
+ label(tips[s.tip],400,311,16,'white',false,452)
+}
+
 function mapRecords(){
  const cleared=clearedStages()
  const record=mastery[stop-1]
@@ -266,4 +303,4 @@ function pixelDissolve(progress,outgoing){
  g.restore()
 }
 
-if(typeof module!=='undefined')module.exports={outcome,objective,rainOnGlass,countdown,forecast,bossArrival,finalStage}
+if(typeof module!=='undefined')module.exports={outcome,objective,rainOnGlass,countdown,forecast,bossArrival,finalStage,retryTip}

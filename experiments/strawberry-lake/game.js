@@ -226,6 +226,12 @@ function status(next,restoring=false){
  syncAudio()
  if(next==='won'||next==='draft')soundEffect('coin')
  if(next==='lost'&&!restoring)soundEffect('loss')
+ if(next==='lost'&&!s.rehearsal){
+  s.tip=retryTip(stage,s)
+  const result=s.life>0?English.practice.timeout:hud.over
+  const health=s.boss?battleText('left',stage,{health:s.boss.hp})+'. ':''
+  get('encounter').textContent=result+' '+health+English.retryTips[s.tip]
+ }
  triggers.clear();s.queued=false
  const finale=!s.rehearsal&&state==='won'&&stage===finalStage
  get('back').hidden=!finale&&!['intro','map','recap'].includes(state)
@@ -347,6 +353,7 @@ function burst(x,y,label,col){
  s.fx.push({x,y,label,col,age:0})
 }
 function shoot(){
+ s.fired=true
  soundEffect('shot')
  if(s.pet){
   const assist=Mochi.assist(s.pet,s.sweets,s.boss)
@@ -379,6 +386,7 @@ function charge(amount){
 }
 function special(){
  if(state!=='play'||s.power<100)return
+ s.fired=true
  s.power=0;s.streak=0;s.flash=.18;soundEffect('launch')
  s.shots.push({...Chain.launch(s.x),parry:s.parry,stitch:s.ids.includes('stitch')})
  s.parry=false
@@ -504,7 +512,10 @@ function advance(dt){
   if(gap<(m.gap||Waves.gap)&&m.y<370){
    m.dead=true
    if(s.practice)burst(m.x,237,hud.close,pink)
-   else if(s.safe<=0)takeHit()
+   else if(s.safe<=0){
+    takeHit()
+    if(!s.life)s.fatal=m.volley?'volley':m.type==='double'&&m.hp===1?'normal':m.type
+   }
   }else if(m.y>=331){
    m.passed=true
    const graze=gap<(s.ids.includes('magnet')?117:87)
@@ -742,12 +753,12 @@ function draw(){
   box(15,402,72,34);label(remaining===60?'1:00':'0:'+String(remaining).padStart(2,'0'),51,420,18)
  }
  if(s.rehearsal)return Rehearsal.hud()
- if(['pause','lost'].includes(state)){
+ if(state==='lost')return lossFrame()
+ if(state==='pause'){
   box(0,0,800,450,'#24132788');box(160,115,480,220)
-  label(state==='pause'?English.practice.paused:s.life>0?English.practice.timeout:hud.over,400,157,34,gold)
+  label(English.practice.paused,400,157,34,gold)
   label(msg('hud','run',{score:s.score,chain:s.best}),400,200,19,'white',false,456)
   label(msg('hud',s.record?'record':'personal',{score:records[stage]}),400,231,18,gold)
-  if(state==='lost'&&s.boss)label(battleText('left',stage,{health:s.boss.hp}),400,268,21,pink)
   label(get('start').textContent,400,304,18)
  }
 }

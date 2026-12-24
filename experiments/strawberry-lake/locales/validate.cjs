@@ -78,6 +78,7 @@ function validate(catalog){
   newRecord:['score'],
   bestScore:['score']
  })
+ section('retryTips','title trade fire direct finish lead volley shell chocolate ice shift chain graze move',{})
  section('practice','again title chain ready paused clear points boss win timeout same only',{
   graze:['count'],progress:['count'],damage:['dealt','total'],time:['seconds'],change:['amount']
  })

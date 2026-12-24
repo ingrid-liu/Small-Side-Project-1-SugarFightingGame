@@ -15,6 +15,10 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | Contextual loss tips
+
+Campaign losses show one English tip based on the final collision, movement, charge and boss health. A possible finishing shot uses the same damage rules as combat. Pause and practice stay separate. Verified 45 related tests, four retry cases again after adding the simultaneous knockout check, offline and HTTP campaigns, restart and Mac bundle. Native launch not repeated.
+
 ## 2026-12-23 | Red Thread story soundtrack
 
 Map, story and campaign victory scenes crossfade to a new Sound instrumental. Combat keeps Ingrid’s track. The Story soundtrack preference persists separately from scene EQ. Replaced the initial FLAC after reproducing a Chromium seek failure. The final PCM file measured -26.84 dBFS RMS and -8.24 dBFS peak. Verified loop rollover, fallback, mute, EQ and switching in Sound Lab; subjective listening remains open. 32 focused tests and both packaged campaigns passed locally. Mac bundle verified, new native build not launched.

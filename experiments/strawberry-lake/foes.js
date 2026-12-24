@@ -57,6 +57,9 @@ const Foes = (() => {
    b.next+=b.enraged?1.48:styles[b.stage].period
   }
  }
+ function chainDamage(shot){
+  return (shot.parry?6:3)+(shot.stitch?2:0)
+ }
  function hit(b,shot){
   const style=styles[b.stage]
   if(!b.hp||Math.abs(shot.x-b.x)>style.width||Math.abs(shot.y-b.y)>style.height)return false
@@ -64,8 +67,7 @@ const Foes = (() => {
    if(shot.volley.hits>=2)return false
    shot.volley.hits++
   }
-  const chainDamage=(shot.parry?6:3)+(shot.stitch?2:0)
-  b.hp=Math.max(0,b.hp-(shot.chain?chainDamage:1))
+  b.hp=Math.max(0,b.hp-(shot.chain?chainDamage(shot):1))
   b.flash=.12
   if(b.stage===10&&b.hp<=style.hp/2)b.enraged=true
   if(!b.hp)b.lanes=[]
@@ -229,6 +231,6 @@ const Foes = (() => {
   if(b.flash)slab(-15,-9,30,18,'#ffffff88')
   g.restore()
  }
- return {create,step,hit,draw}
+ return {create,step,hit,draw,chainDamage}
 })()
 if(typeof module!=='undefined')module.exports=Foes

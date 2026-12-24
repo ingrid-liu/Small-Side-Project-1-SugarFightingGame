@@ -19,13 +19,14 @@ const Shortcake = (() => {
    b.next+=b.hp<=health/2?1.75:2.3
   }
  }
+ function chainDamage(){return 3}
  function hit(b,shot){
   if(!b.hp||Math.abs(shot.x-b.x)>76||Math.abs(shot.y-b.y)>44)return false
   if(shot.volley){
    if(shot.volley.hits>=2)return false
    shot.volley.hits++
   }
-  b.hp=Math.max(0,b.hp-(shot.chain?3:1))
+  b.hp=Math.max(0,b.hp-(shot.chain?chainDamage():1))
   b.flash=.12
   return true
  }
@@ -60,6 +61,6 @@ const Shortcake = (() => {
   if(b.flash)rect(-18,-7,36,16,'#ffffff99')
   g.restore()
  }
- return {create,step,hit,draw}
+ return {create,step,hit,draw,chainDamage}
 })()
 if(typeof module!=='undefined')module.exports=Shortcake

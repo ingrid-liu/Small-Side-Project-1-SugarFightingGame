@@ -60,6 +60,9 @@ sweets still falling from the previous wave.
 forward. Clearing a stage again replaces the next stage's starting gear.
 Starting at the lake always gives you a fresh kit.
 
+After a loss, **Next try** offers one tip for that attempt. A knockout
+still counts as a loss if you defeat the boss on the same frame.
+
 If you lose after reaching a boss, choose **Boss practice** to jump
 straight to the fight. You keep that attempt's cards and start with full
 health and fresh defenses. Practice doesn't change scores or progress.
