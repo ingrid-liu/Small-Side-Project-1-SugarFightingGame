@@ -142,7 +142,7 @@ combat stats. See the [reward table](../../docs/toy-room.md).
 ## Gear draft
 
 Open Field Guide before a run or while paused to inspect the eighteen cards.
-Enemies shows eight in-game portraits and counters. While paused it selects
+Enemies shows nine in-game portraits and counters. While paused it selects
 the newest special threat type present, including split offspring and bolts.
 Juicer unlocks at 2, Double Greens at 4, Freeze at 5 and Veggie Storm at 6.
 Candy Magnet widens grazes; Leaf Battery fills the meter; Berry Heart grants

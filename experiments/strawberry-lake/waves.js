@@ -150,12 +150,29 @@ const Waves=(()=>{
   const t=Math.min(1,Math.max(0,(y-100)/164))
   return origin+(target-origin)*t*(2-t)
  }
- function tick(sweets,stage,now,dt,playerX){
+ function tick(sweets,stage,now,dt,playerX,boss){
+  // Anchor the escort to enemy time so Freeze and the aim preview agree.
+  if(stage===5&&boss?.hp&&boss.lanes.length&&boss.wave%2===0&&boss.escort!==boss.wave){
+   boss.escort=boss.wave
+   for(const offset of [-52,0,52]){
+    sweets.push({role:'guard',type:'chocolate',hp:1,radius:25,
+     offset,until:boss.next+.55,volley:true})
+   }
+  }
   const count=sweets.length
   let locked=false
   for(let i=0;i<count;i++){
    const m=sweets[i]
    if(m.dead)continue
+   if(m.role==='guard'){
+    if(!boss?.hp||boss.time>=m.until)m.dead=true
+    else{
+     const spread=Math.max(0,(boss.time-m.until+.22)/.22)
+     m.x=boss.x+m.offset*(1+spread)
+     m.y=218-36*spread
+    }
+    continue
+   }
    move(m,stage,now,dt)
    if(m.role==='cannon'&&!m.fired&&m.y===100){
     if(m.cast==null){

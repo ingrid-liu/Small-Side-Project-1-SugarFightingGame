@@ -55,6 +55,10 @@ walls and bounce off the floor once. From stage 8, a marked sweet shows
 an exclamation point before spitting two small sweets. Shoot it early
 or include the pair in a chain. Missed sweets do not cost hearts.
 
+Truffle calls three Cocoa Guards before every other volley. Each shield
+blocks one shot. Break a lane, pierce it with Juicer or line up a Chain.
+The guards scatter after the volley and never fall on Taro.
+
 In Chocolate Factory and The Sugar King, a Cherry Cannon stops to aim.
 The dotted gold arc locks onto your position for one second. The shot
 cannot track you after that. Step away from the marked spot, destroy

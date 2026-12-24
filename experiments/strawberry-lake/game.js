@@ -584,6 +584,7 @@ function advance(dt){
    if(stage===7&&vent!==undefined)strikeResult(Waves.resolveStrike(s,[vent]))
    if(!warned&&s.boss.lanes.length){
     if(s.boss.lanes[0].vent)get('encounter').textContent=hud.vent
+    if(stage===5&&s.boss.wave%2===0)get('encounter').textContent=hud.guards
     soundEffect('warning')
    }
   }
@@ -604,7 +605,7 @@ function advance(dt){
  }
  s.shot=max(0,s.shot-dt)
  if(!s.shot&&(triggers.size||s.queued))shoot()
- if(enemyDt&&Waves.tick(s.sweets,stage,s.world,enemyDt,s.x)){
+ if(enemyDt&&Waves.tick(s.sweets,stage,s.world,enemyDt,s.x,s.boss)){
   get('encounter').textContent=s.hazard?(stage===9?hud.press:hud.crown)+' '+hud.cannon:hud.cannon
   soundEffect('warning')
  }
@@ -703,6 +704,17 @@ function sweet(m){
  drawSweet(g,m,stage)
 }
 function drawSweet(g,m,level){
+ if(m.role==='guard'){
+  const x=round(m.x),y=round(m.y)
+  for(const [inset,color] of [[0,ink],[3,gold],[6,'#7f3751']]){
+   g.fillStyle=color
+   const r=25-inset
+   g.fillRect(x-r,y-r,r*2,r+12)
+   for(let i=0;i<4;i++)g.fillRect(x-r+i*5,y+12+i*3,2*(r-i*5),3)
+  }
+  Tower.draw(g,{type:'chocolate',x,y:y-2})
+  return
+ }
  if(m.role==='cannon')return Cherry.draw(g,m)
  if(m.role==='bolt')return Cherry.shot(g,m)
  if(m.role==='drop'){

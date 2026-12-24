@@ -15,6 +15,12 @@ Updated 2026-12-24 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-24 | Truffle summons Cocoa Guards
+
+- Three one-hit guards escort Truffle during alternate attacks. Punch a hole, pierce the line or cash it in as a Chain. Keep boss health and the deadline unchanged. The guide now has nine portraits.
+- Compare five fixed seeds per steering strategy against a3da6c2. Mean stage 5 kill times: baseline 7.23 to 7.92 seconds, offense 8.91 to 9.68, survival 13.88 to 16.10. Both versions finished 14 of 15 campaigns. These are automated comparisons, not player win rates.
+- Passed 196 tests including the steering comparisons, 30-star replay, five visible lane markers, temporary escort timing, piercing and aim parity. Verified offline and both loopback campaigns in Mac Chromium. Reviewed a charged three-guard clear for 600 points and zero direct boss damage.
+
 ## 2026-12-24 | Direct boss practice
 
 - Revisit any cleared boss intro and borrow a stage-eligible card for practice. Retain it for retries. Exit restores the stage entry without the loan and waits for Play. Failed campaign attempts still restore their original loss.

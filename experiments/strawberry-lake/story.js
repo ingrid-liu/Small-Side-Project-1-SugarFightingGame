@@ -369,11 +369,13 @@ function dangerLanes(b,{centers,bands,opening}){
    box(x+3,383,5,3,pink)
   }
  }
+ // Keep Truffle's lane markers above the moving escort.
  for(const x of centers){
-  box(x-12,201,24,32)
-  box(x-15,204,30,26)
-  box(x-3,205,6,14,gold)
-  box(x-3,223,6,6,gold)
+  const y=b.stage===5?(x<205||x>595?114:57):201
+  box(x-12,y,24,32)
+  box(x-15,y+3,30,26)
+  box(x-3,y+4,6,14,gold)
+  box(x-3,y+22,6,6,gold)
   box(x-24,380,48,12)
   box(x-22,383,Math.round(44*fill),5,gold)
  }

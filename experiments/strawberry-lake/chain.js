@@ -61,7 +61,7 @@ const Chain=(()=>{
     if(boss)encounter.step(boss,dt,(x,y,kind)=>{
      sweets.push(waves.candy(x,y,kind,stage,t,world,true))
     },s.x)
-    waves.tick(sweets,stage,world,dt,s.x)
+    waves.tick(sweets,stage,world,dt,s.x,boss)
    }
    for(const b of shots){
     if(b.dead)continue
