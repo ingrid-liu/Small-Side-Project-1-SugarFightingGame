@@ -73,15 +73,24 @@ final class Journey: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         if smoke { check() }
     }
 
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        fail("The WebKit game process stopped unexpectedly.")
+    }
+
     private func check() {
         // The hidden preview uses an isolated store and never touches a player's run.
         let script = """
         (() => {
+          if (!document.getElementById('startup')?.hidden) return 'game assets failed to load'
           if (document.getElementById('room')?.disabled !== false) return 'loading'
           localStorage.setItem('preview', 'ok')
           if (localStorage.getItem('preview') !== 'ok') return 'storage failed'
           get('sound').click()
-          toggle(1)
+          get('start').click()
+          // Hidden windows may not schedule animation frames. Finish the wipe
+          // explicitly after checking that the real button requested it.
+          if (state === 'enter') status('play')
+          if (state !== 'play' || stage !== 1) return 'start failed'
           const before = s.x
           window.dispatchEvent(new KeyboardEvent('keydown', {code:'ArrowRight'}))
           window.dispatchEvent(new KeyboardEvent('keydown', {code:'Space'}))
@@ -95,13 +104,17 @@ final class Journey: NSObject, NSApplicationDelegate, WKNavigationDelegate {
           get('choices').firstElementChild.click()
           if (!s.picked || state !== 'play') return 'choice failed'
           status('lost')
-          toggle()
+          get('start').click()
           if (state !== 'play' || s.life !== 3 || s.t !== 0) return 'retry failed'
           return 'passed'
         })()
         """
         view.evaluateJavaScript(script) { value, error in
-            if let error = error { return self.fail(error.localizedDescription) }
+            if let error = error {
+                let details = (error as NSError).userInfo
+                let message = details["WKJavaScriptExceptionMessage"] as? String
+                return self.fail(message ?? error.localizedDescription)
+            }
             let result = value as? String ?? "Unexpected game state"
             if result == "loading", self.tries < 75 {
                 self.tries += 1

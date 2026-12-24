@@ -11,6 +11,13 @@ const entries=files.map(file=>folder+'/'+file)
 const tar=process.platform==='win32'?'tar.exe':'bsdtar'
 function run(args,cwd){
  const options={cwd,encoding:'utf8',env:{...process.env,COPYFILE_DISABLE:'1'}}
+ // Windows tar can lose non-ASCII characters in command-line paths.
+ // Node opens the archive using the native path; tar reads its stdin.
+ if(process.platform==='win32'&&args[0]!=='-a'){
+  const fd=fs.openSync(args[1],'r')
+  try{return execFileSync(tar,[args[0],'-'],{...options,stdio:[fd,'pipe','pipe']})}
+  finally{fs.closeSync(fd)}
+ }
  try{return execFileSync(tar,args,options)}
  catch(error){
   if(error.code!=='ENOENT'||process.platform==='win32')throw error
@@ -29,7 +36,7 @@ function validate(list){
 }
 function pack(root){
  const zip=path.join(root,name)
- run(['-a','-cf',zip,...entries],root)
+ run(['-a','-cf',name,...entries],root)
  validate(run(['-tf',zip],root))
  return zip
 }

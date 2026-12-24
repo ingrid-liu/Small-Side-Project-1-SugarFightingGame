@@ -15,6 +15,10 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | Windows archive path fix
+
+Hosted Windows tar lost a star character in an absolute path. Pack using the working directory and read archives through a Node-opened file descriptor on Windows. Retained Unicode coverage and asserted ZIP format. The Mac smoke test now clicks Start and Retry and reports startup errors. Local archive tests and Mac bundle checks passed; hosted retest pending.
+
 ## 2026-12-23 | Cross-platform playtest entry point
 
 Added a Windows Edge and Apple silicon test matrix without publishing artifacts. Local Chromium offline and HTTP campaigns and five packaging/server tests passed. Verified the Mac architecture, icon, signature and embedded HTML. The local isolated native launch still exited with SIGABRT without diagnostic output. Hosted checks pending.

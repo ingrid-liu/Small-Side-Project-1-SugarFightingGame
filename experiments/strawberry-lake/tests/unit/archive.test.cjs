@@ -29,6 +29,7 @@ test('archive survives extraction and replacement under non-ASCII paths',t=>{
    fs.writeFileSync(path.join(root,file),Buffer.from([version,index,13,10,0,255]))
   }
   const archive=pack(root)
+  assert.equal(fs.readFileSync(archive).readUInt32LE(0),0x04034b50,'Expected a ZIP archive')
   extract(archive,install)
   for(const file of files){
    assert.deepEqual(fs.readFileSync(path.join(install,file)),fs.readFileSync(path.join(root,file)))
