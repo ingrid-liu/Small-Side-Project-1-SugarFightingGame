@@ -162,6 +162,8 @@
     "ready": "X  Chain ready!",
     "progress": "Chain  {count} / 4",
     "paused": "Paused",
+    "round": "Dodge or shoot   {count} / 3",
+    "dodged": "3 / 3 clear!",
     "clear": "4x CHAIN!",
     "points": "+1,000 points",
     "boss": "BOSS PRACTICE",

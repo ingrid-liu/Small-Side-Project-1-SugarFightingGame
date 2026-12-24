@@ -39,6 +39,10 @@ place and play in one tab so you can find your progress again.
   You get one pick per stage. Check **Field Guide** while paused.
   Open **Enemies** for a counter to a sweet on screen. The stage
   above each portrait marks its first appearance.
+  From the title or a paused run, choose Ricochet, Split Sweet or Cherry
+  Cannon and select **Practice**. Dodge or shoot through three waves.
+  Contact repeats the wave. Exit practice to return to the same guide
+  entry without changing your run.
 
 Select **Practice** on the title screen and move between the two donuts
 to graze both. Aim under the cluster

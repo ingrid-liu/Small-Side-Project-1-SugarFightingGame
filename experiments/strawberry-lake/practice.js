@@ -1,5 +1,47 @@
 'use strict'
 const Practice=(()=>{
+ let origin
+ function drill(role,level){
+  origin??={s,state,stage,notice:get('encounter').textContent}
+  startAudio()
+  stage=level
+  reset([])
+  s.practice={role,count:0}
+  s.next=s.rain=Infinity
+  s.sweets=[]
+  nextEnemy()
+  status('play')
+ }
+ function nextEnemy(){
+  const {role,count}=s.practice
+  const x=role==='bounce'?[110,690,175][count]:[520,260,400][count]
+  spawn(x,20,1,{role})
+ }
+ function drillStep(){
+  const drill=s.practice
+  if(s.sweets.length||s.links.length)return
+  if(!drill.until){
+   drill.until=s.t+.6
+   if(drill.touched)burst(s.x,188,English.practice.again,pink)
+   else drill.count++
+  }
+  if(s.t<drill.until)return
+  if(drill.count===3)return status('practiced')
+  drill.until=0
+  drill.touched=false
+  s.shots=[]
+  nextEnemy()
+ }
+ function leaveDrill(){
+  const {role}=s.practice
+  stage=origin.stage
+  s=origin.s
+  refreshKit()
+  status(origin.state,true)
+  get('encounter').textContent=origin.notice
+  origin=null
+  openGuide(role)
+ }
  function target(x,y,kind,v=0){
   spawn(x,y,kind)
   s.sweets.at(-1).v=v
@@ -21,6 +63,7 @@ const Practice=(()=>{
   status('play')
  }
  function step(){
+  if(s.practice.role)return drillStep()
   if(!s.practice.aim){
    if(s.power===100){
     s.practice.aim=true
@@ -40,6 +83,7 @@ const Practice=(()=>{
   }
  }
  function lanes(){
+  if(s.practice.role)return
   if(!s.practice.aim){
    const inside=abs(s.x-400)<=20
    box(380,64,40,315,inside?'#cdff7566':'#fffad255')
@@ -61,18 +105,19 @@ const Practice=(()=>{
   label(English.practice.chain,650,34,16,pink)
   box(690,29,78,10,'#805669')
   box(690,29,round(78*s.power/100),10,'#cafa69')
-  const aim=s.practice.aim
+  const {aim,role,count}=s.practice
   box(265,402,270,34)
-  const prompt=!aim?msg('practice','graze',{count:s.power/50}):
+  const prompt=role?msg('practice','round',{count}):!aim?msg('practice','graze',{count:s.power/50}):
    s.power===100?English.practice.ready:msg('practice','progress',{count:s.best})
   label(prompt,400,420,19,aim?'#cafa69':gold)
+  if(role)label(English.enemies[role].name,400,34,19,'white',true)
   if(state==='play')return
   box(0,0,800,450,'#24132777')
   box(230,165,340,115)
-  label(state==='pause'?English.practice.paused:English.practice.clear,400,204,32,gold)
-  label(state==='pause'?English.ui.practice:English.practice.points,400,248,19)
+  label(state==='pause'?English.practice.paused:role?English.practice.dodged:English.practice.clear,400,204,32,gold)
+  label(role?English.enemies[role].name:state==='pause'?English.ui.practice:English.practice.points,400,248,19)
  }
- return {start,step,lanes,hud}
+ return {start,step,lanes,hud,drill,leaveDrill}
 })()
 
 const Rehearsal=(()=>{

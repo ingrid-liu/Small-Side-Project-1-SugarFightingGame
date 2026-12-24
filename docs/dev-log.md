@@ -15,6 +15,11 @@ Updated 2026-12-24 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-24 | Practice late enemies from the Field Guide
+
+- From the title or a paused run, rehearse three clean waves of Ricochet, Split Sweet or Cherry Cannon. Keep split targets and active shots in the drill until resolved. Restore the selected guide entry, stage, loadout and frozen campaign on exit.
+- Use fixed 120 Hz combat steps to match charged-shot previews. Verified a grazing two-target shot at simulated 60, 90, 120, 144 and 165 Hz. Browser tests also cover three drill types, replay, contact retry and a narrow paused-game round trip.
+
 ## 2026-12-24 | Choose a replay from Home Again
 
 - Select any cleared stop by pointer or arrow keys. Show its missing goals before walking back across the map. Keep campaign records untouched until the next clear.

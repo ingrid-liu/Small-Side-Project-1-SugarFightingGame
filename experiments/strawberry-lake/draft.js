@@ -64,7 +64,7 @@ function cardFace(card,i){
  btn.append(tier,icon,name,effect)
   return btn
 }
-function enemyPages(){
+function enemyPages(selected){
  const entries=[
   ['basic',1,{kind:2}],['double',3,{type:'double',hp:2}],
   ['chocolate',3,{type:'chocolate'}],['triple',5,{type:'triple',hp:3}],
@@ -73,7 +73,7 @@ function enemyPages(){
   ['spitter',8,{role:'spitter',kind:1,cast:1}],['cannon',9,{role:'cannon'}]
  ]
  const active=state==='pause'?s.sweets.filter(m=>!m.dead):[]
- const index=entries.findLastIndex(([id])=>active.some(m=>
+ const index=selected?entries.findIndex(([id])=>id===selected):entries.findLastIndex(([id])=>active.some(m=>
   m.role===id||m.type===id||(id==='iced'&&m.iced)||(id==='cannon'&&m.role==='bolt')||
   (id==='spitter'&&m.role==='drop')))
  const buttons=entries.map(([id,level,sample])=>{
@@ -93,12 +93,22 @@ function enemyPages(){
    const heading=document.createElement('strong')
    heading.textContent=enemy.name
    get('gearDetail').replaceChildren(heading,enemy.note)
+   if(['ready','pause'].includes(state)&&['bounce','spitter','cannon'].includes(id)){
+    const drill=document.createElement('button')
+    drill.id='tryEnemy'
+    drill.textContent=ui.practice
+    drill.onclick=()=>{
+     get('book').close()
+     Practice.drill(id,level)
+    }
+    get('gearDetail').prepend(drill)
+   }
   }
   return btn
  })
  return {buttons,index:Math.max(0,index)}
 }
-function openGuide(){
+function openGuide(selected=null){
  if(!s||!['ready','pause','won','lost','recap'].includes(state))return
  const book=get('book'),pages=get('pages')
  const buttons=[...Gear.cards].sort((a,b)=>Gear.unlockStage(a.id)-Gear.unlockStage(b.id)).map(card=>{
@@ -130,7 +140,7 @@ function openGuide(){
   return btn
  })
  function show(enemies){
-  const list=enemies?enemyPages():{buttons,index:0}
+  const list=enemies?enemyPages(selected):{buttons,index:0}
   get('guideGear').setAttribute('aria-pressed',String(!enemies))
   get('guideEnemies').setAttribute('aria-pressed',String(enemies))
   pages.setAttribute('aria-label',enemies?ui.enemies:ui.gear)
@@ -142,11 +152,12 @@ function openGuide(){
  }
  get('guideGear').onclick=()=>show(false)
  get('guideEnemies').onclick=()=>show(true)
- show(false)
  book.showModal()
  pages.scrollTop=book.scrollTop=0
+ show(!!selected)
+ if(selected)get('tryEnemy').focus()
 }
-document.getElementById('guide').onclick=openGuide
+document.getElementById('guide').onclick=()=>openGuide()
 document.getElementById('closeBook').onclick=()=>get('book').close()
 function draft(offer,heading,onPick,onExit){
  const modal=get('draft')

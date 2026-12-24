@@ -325,7 +325,7 @@ function status(next,restoring=false){
  const entering=state==='enter'&&next==='play'
  if(!entering)held.clear()
  state=next
- const title=s.practice?ui.chainPractice:state==='ready'?ui.title:state==='map'?ui.journeyMap:levels[stage]
+ const title=s.practice?.role?English.enemies[s.practice.role].name:s.practice?ui.chainPractice:state==='ready'?ui.title:state==='map'?ui.journeyMap:levels[stage]
  canvas.setAttribute('aria-label',s.rehearsal?msg('ui','bossPractice',{title}):state==='recap'?recapSummary():title)
  if(!['pause','draft'].includes(state)&&!(state==='play'&&resuming))get('encounter').textContent=state==='intro'?
   title+'. '+campaign.stages[stage].intro+' '+objective(stage)+'. '+forecast(stage)+'.':''
@@ -472,7 +472,7 @@ get('other').onchange=e=>{
 function toggle(destination=0){
  if(!plate)return
  startAudio()
- if(state==='practiced')return Practice.start()
+ if(state==='practiced')return s.practice.role?Practice.drill(s.practice.role,stage):Practice.start()
  if(s.rushRun&&(state==='lost'||state==='won'))return BossRush.next()
  if(s.rehearsal&&(state==='lost'||state==='won'))return Rehearsal.start()
  if(!destination&&state==='ready'&&completed){
@@ -517,7 +517,7 @@ function shoot(){
  }
 }
 function pressFire(source){
- if(state!=='play'||s.practice)return
+ if(state!=='play'||(s.practice&&!s.practice.role))return
  triggers.add(source)
  if(s.shot<=0)shoot()
  else if(s.shot<=.1)s.queued=true
@@ -694,7 +694,10 @@ function advance(dt){
   const gap=abs(m.x-s.x)
   if(gap<(m.gap||Waves.gap)&&m.y<370){
    m.dead=true
-   if(s.practice)burst(m.x,237,hud.close,pink)
+   if(s.practice){
+    if(s.practice.role)s.practice.touched=true
+    burst(m.x,237,hud.close,pink)
+   }
    else if(s.safe<=0){
     takeHit()
     if(!s.life)s.fatal=m.role==='bolt'?'bolt':m.volley?'volley':m.hp>1?'double':m.type==='chocolate'?'chocolate':'normal'
@@ -1045,6 +1048,16 @@ function drawCombat(finishing=false){
   label(get('start').textContent,400,304,18)
  }
 }
+// Sample collisions at the same rate as the charged-shot preview, even at 144 Hz.
+function simulateFrame(dt){
+ if(state!=='play')return
+ s.pendingTicks=(s.pendingTicks||0)+dt*120
+ while(state==='play'&&s.pendingTicks>=1-1e-9){
+  s.pendingTicks=max(0,s.pendingTicks-1)
+  advance(1/120)
+ }
+ if(state!=='play')s.pendingTicks=0
+}
 function loop(now){
  let dt=max(0,min(.1,(now-last)/1000));last=now
  if(away||document.hidden){requestAnimationFrame(loop);return}
@@ -1063,7 +1076,7 @@ function loop(now){
  if(state==='intro'&&!holdIntro&&sceneTime>=5&&autoStory.checked&&!reduced()&&
     document.activeElement!==get('rehearse'))status('enter')
  if(state==='enter'&&(reduced()||sceneTime>=1.2)){status('play');dt=0}
- while(state==='play'&&dt>0){advance(min(dt,1/120));dt-=1/120}
+ simulateFrame(dt)
  const frozen=state==='pause'||state==='draft'||state==='lost'||state==='practiced'||(state==='won'&&s.rehearsal)
  if(!frozen||!frozenDrawn)draw()
  frozenDrawn=!!frozen
@@ -1100,6 +1113,7 @@ get('leaveConfirm').onclick=()=>{
 }
 get('practice').onclick=()=>{
  get('practice').blur()
+ if(s.practice?.role)return Practice.leaveDrill()
  if(s.practice){reset();status('ready')}
  else if(state==='ready')Practice.start()
 }

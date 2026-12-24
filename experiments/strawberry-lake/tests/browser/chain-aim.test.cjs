@@ -2,6 +2,24 @@ const {test}=require('node:test')
 const assert=require('node:assert/strict')
 const page=require('./game-fixture.cjs').useGame()
 
+test('ricochet aim and collision ticks agree across display refresh rates',async()=>{
+ const rows=await page().evaluate(()=>[60,90,120,144,165].map(hz=>{
+  visit(6)
+  toggle(6)
+  s.power=100
+  s.next=s.rain=Infinity
+  s.sweets=[]
+  s.x=369
+  spawn(367,120,0,{role:'bounce'})
+  spawn(290,120,1,{role:'spitter'})
+  const predicted=Chain.preview(s,6).length
+  special()
+  for(let i=0;i<hz;i++)simulateFrame(1/hz)
+  return [predicted,s.best,Math.round(s.t*120),s.sweets.length]
+ }))
+ assert.deepEqual(rows,Array(5).fill([2,2,120,0]))
+})
+
 test('preview predicts moving targets without changing combat',async()=>{
  const results=await page().evaluate(()=>{
   const rows=[]

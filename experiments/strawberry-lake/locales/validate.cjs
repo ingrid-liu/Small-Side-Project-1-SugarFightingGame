@@ -88,7 +88,8 @@ function validate(catalog){
   best:['seconds'],record:['seconds'],
   round:['number'],progress:['count'],result:['score','seconds'],prepare:['boss'],label:['boss','number']
  })
- section('practice','again title chain ready paused clear points boss borrow win timeout same only',{
+ section('practice','again title chain ready paused clear points boss borrow win timeout same only dodged',{
+  round:['count'],
   graze:['count'],progress:['count'],damage:['dealt','total'],time:['seconds'],change:['amount']
  })
  section('transfer','complete paste copied manual invalid failed previous backupPrevious unavailable newJourney restart overwrite identical',{
