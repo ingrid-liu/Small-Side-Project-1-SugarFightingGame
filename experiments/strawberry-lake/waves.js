@@ -69,13 +69,23 @@ const Waves=(()=>{
    const x=start+col*spacing
    const kind=Math.floor(rng()*3)
    const special=!swarm&&j===0
-   const role=special&&stage>=8&&index%4===2?'spitter':
+   const role=special&&stage>=9&&index%4===0&&time<(stage===10?24:54)?'cannon':
+    special&&stage>=8&&index%4===2?'spitter':
     special&&stage>=6&&index%3===1?'bounce':null
    group.push({x,y:-32-offset,kind,role,swarm,roll:rng()})
   }
   return {group,delay:(swarm?3.25:late?1.35:time>=15?2.05:2.85)*(.88+rng()*.24)}
  }
  function move(m,stage,now,dt){
+  if(m.role==='bolt'){
+   m.y+=m.v*dt
+   m.x=boltX(m.origin,m.targetX,m.y)
+   return
+  }
+  if(m.role==='cannon'){
+   m.y=m.fired?m.y+m.v*dt:Math.min(100,m.y+125*dt)
+   return
+  }
   if(m.role==='bounce'||m.role==='drop'){
    m.x+=m.vx*dt
    if(m.x<35||m.x>765){
@@ -135,12 +145,29 @@ const Waves=(()=>{
   }
   g.restore()
  }
- function tick(sweets,stage,now,dt){
+ // Finish the diagonal before entering the player's collision band.
+ function boltX(origin,target,y){
+  const t=Math.min(1,Math.max(0,(y-100)/164))
+  return origin+(target-origin)*t*(2-t)
+ }
+ function tick(sweets,stage,now,dt,playerX){
   const count=sweets.length
+  let locked=false
   for(let i=0;i<count;i++){
    const m=sweets[i]
    if(m.dead)continue
    move(m,stage,now,dt)
+   if(m.role==='cannon'&&!m.fired&&m.y===100){
+    if(m.cast==null){
+     m.cast=now+1
+     m.targetX=playerX
+     locked=true
+    }else if(now>=m.cast){
+     m.fired=true
+     const v=164/Math.max(.62,Math.abs(m.targetX-m.x)/520)
+     sweets.push({...candy(m.x,100,0,stage,0,now,false),role:'bolt',targetX:m.targetX,v,radius:15,gap:30})
+    }
+   }
    if(m.role!=='spitter'||m.fired||m.y<55)continue
    m.cast??=now+.72
    if(now<m.cast)continue
@@ -149,7 +176,8 @@ const Waves=(()=>{
     sweets.push({...candy(m.x,m.y,1,stage,0,now,false),role:'drop',v:185,vx:sign*104,radius:17,gap:32})
    }
   }
+  return locked
  }
- return {candy,formation,tick,move,crystal,warning,strike,resolveStrike,gap,left,right}
+ return {candy,formation,tick,move,boltX,crystal,warning,strike,resolveStrike,gap,left,right}
 })()
 if(typeof module!=='undefined')module.exports=Waves

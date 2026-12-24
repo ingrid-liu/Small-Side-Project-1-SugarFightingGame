@@ -58,7 +58,7 @@ function validate(catalog){
   unlockGear:['note','stage'],
   spentItem:['item']
  })
- section('hud','heal counter triple crack close parry graze lightning press crown vent freeze score berry ready xp over blocked saved goalClear goalChain goalClean master stars clear complete perfect allClear thread',{
+ section('hud','heal counter triple crack close parry graze lightning cannon press crown vent freeze score berry ready xp over blocked saved goalClear goalChain goalClean master stars clear complete perfect allClear thread',{
   star:['amount'],
   chain:['count'],
   direct:['damage'],
@@ -79,7 +79,7 @@ function validate(catalog){
   newRecord:['score'],
   bestScore:['score']
  })
- section('retryTips','title trade fire direct finish lead volley strike shell chocolate ice shift chain graze move',{})
+ section('retryTips','title trade fire direct finish lead volley strike bolt shell chocolate ice shift chain graze move',{})
  section('rush','title exit restart next win lost clear',{
   best:['seconds'],record:['seconds'],
   round:['number'],progress:['count'],result:['score','seconds'],prepare:['boss'],label:['boss','number']

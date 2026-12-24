@@ -602,7 +602,10 @@ function advance(dt){
  }
  s.shot=max(0,s.shot-dt)
  if(!s.shot&&(triggers.size||s.queued))shoot()
- if(enemyDt)Waves.tick(s.sweets,stage,s.world,enemyDt)
+ if(enemyDt&&Waves.tick(s.sweets,stage,s.world,enemyDt,s.x)){
+  get('encounter').textContent=s.hazard?(stage===9?hud.press:hud.crown)+' '+hud.cannon:hud.cannon
+  soundEffect('warning')
+ }
  for(const b of s.shots){
   b.y-=dt*b.v
   b.x+=dt*(b.vx||0)
@@ -647,7 +650,7 @@ function advance(dt){
    if(s.practice)burst(m.x,237,hud.close,pink)
    else if(s.safe<=0){
     takeHit()
-    if(!s.life)s.fatal=m.volley?'volley':m.hp>1?'double':m.type==='chocolate'?'chocolate':'normal'
+    if(!s.life)s.fatal=m.role==='bolt'?'bolt':m.volley?'volley':m.hp>1?'double':m.type==='chocolate'?'chocolate':'normal'
    }
   }else if(m.y>=331){
    m.passed=true
@@ -655,6 +658,9 @@ function advance(dt){
   }
  }
  s.sweets=s.sweets.filter(m=>!m.dead&&m.y<490)
+ if(get('encounter').textContent===hud.cannon&&!s.sweets.some(m=>m.role==='cannon'&&m.cast&&!m.fired)){
+  get('encounter').textContent=''
+ }
  s.shots=s.shots.filter(b=>!b.dead&&b.y>-30&&b.y<450&&b.x>-30&&b.x<830)
  s.fx=s.fx.filter(o=>(o.age+=dt)<.52)
  s.links=s.links.filter(l=>l.age<l.delay+.25)
@@ -677,7 +683,23 @@ function label(str,x,y,z,col='white',outline=false,width=800){
  if(outline){g.strokeStyle=ink;g.lineWidth=4;g.strokeText(str,x,y,width)}
  g.fillStyle=col;g.fillText(str,x,y,width)
 }
+function cannonSight(m){
+ const target=round(m.targetX),progress=max(0,min(1,1+s.world-m.cast))
+ for(let y=116;y<=272;y+=8){
+  const x=round(Waves.boltX(m.x,target,y))
+  box(x-3,y-3,6,6,ink)
+  box(x-2,y-2,4,4,gold)
+ }
+ for(const side of [-1,1]){
+  box(target+side*30-3,378,6,13,ink)
+  box(target+side*30-1,380,2,9,gold)
+ }
+ box(target-29,384,58,7,ink)
+ box(target-27,386,round(54*progress),3,gold)
+}
 function sweet(m){
+ if(m.role==='cannon')return Cherry.draw(g,m)
+ if(m.role==='bolt')return Cherry.shot(g,m)
  if(m.role==='drop'){
   g.drawImage(items[1],round(m.x)-17,round(m.y)-10,34,20)
   return
@@ -783,6 +805,7 @@ function draw(){
   box(start,168,end-start,212,'#ff164929')
  }
  if(s.boss)s.encounter.draw(g,steady&&s.boss.flash?{...s.boss,flash:0}:s.boss,reduced())
+ for(const m of s.sweets)if(m.role==='cannon'&&m.cast!=null&&!m.fired)cannonSight(m)
  const {route:aim,damage,blocker}=state==='play'&&!s.practice?Chain.aim(s,stage):{route:[],damage:0}
  if(aim.length)drawAim(aim)
  if(blocker)drawAim([blocker])

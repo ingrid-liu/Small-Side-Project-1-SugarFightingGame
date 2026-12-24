@@ -53,6 +53,12 @@ walls and bounce off the floor once. From stage 8, a marked sweet shows
 an exclamation point before spitting two small sweets. Shoot it early
 or include the pair in a chain. Missed sweets do not cost hearts.
 
+In Chocolate Factory and The Sugar King, a Cherry Cannon stops to aim.
+The dotted gold arc locks onto your position for one second. The shot
+cannot track you after that. Step away from the marked spot, destroy
+the cherry before it fires, or pop its striped shot with a regular
+attack or Chain. Deep Freeze stops the countdown and the shot.
+
 Candy Magnet widens the near-miss zone by 30 pixels on both sides.
 Look for the cyan marks beside Taro while charging. Fiber Shield blocks
 the first hit. Second Chance saves you from a fatal hit with two hearts,

@@ -27,6 +27,7 @@ function retryTip(stage,run){
  }
  if(run.fatal==='volley')return 'volley'
  if(run.fatal==='strike')return 'strike'
+ if(run.fatal==='bolt')return 'bolt'
  if(run.fatal==='double')return 'shell'
  if(run.fatal==='chocolate')return 'chocolate'
  if(!run.fired)return 'fire'

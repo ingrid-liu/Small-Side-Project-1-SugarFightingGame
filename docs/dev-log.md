@@ -15,6 +15,11 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-24 | Cherry Cannon
+
+- Add a ranged cherry in stages nine and ten. It locks for one second, fires a destructible striped shot along a visible arc and falls. The shot can start a Chain. Freeze suspends both lock and travel.
+- Checked 162 unit, campaign, hazard and dodge tests. After adjusting the barrel and floor marker, checked the rendered frame and reran 16 focused tests including a 30-star replay.
+
 ## 2026-12-24 | Playtest revision: swarms, armor and reactive enemies
 
 - Vary wave placement, timing and shape. Add twelve-target swarms, triple armor, floor and wall ricochets, and telegraphed pairs of destructible minions. Leaks cost no hearts. Leave a four-second handoff before the Macaron Queen.
