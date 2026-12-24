@@ -1,16 +1,16 @@
 const Scenes = (() => {
   // Title, tasting note, horizontal and vertical camera travel, window side.
   const stops = [
-    ["Strawberry Lake", "Taro touches the berry. The whole kitchen breaks into pixels!", 1, .3, 1],
-    ["Candy Waltz", "Rain taps the study window. Taro crunches a cookie in time.", -.9, .5, -1],
-    ["Macaron Tower", "At the French bakery, Taro climbs three tiers for a taste of rose.", .35, -1, 1],
-    ["Gummy Forest", "In the sweet shop, one sour gummy makes Taro's ears curl.", -.8, -.6, 1],
-    ["Chocolate River", "Taro dips a crumb in the fountain and reels in a chocolate ribbon.", .95, .7, -1],
-    ["Ice Cream Mountain", "A spoon makes a fine sled until Taro tastes the sundae.", -.25, 1, -1],
-    ["Caramel Volcano", "Taro pokes the pudding. The table starts to rumble.", .65, -.8, 1],
-    ["Cotton Candy Sky", "Taro grabs a pink cloud. Up she goes, past the Ferris wheel!", -.55, -1, -1],
-    ["Chocolate Factory", "A square slips off the line. Taro tastes a hint of strawberry.", 1, -.2, 1],
-    ["The Sugar King", "Only the king stands between Taro and the way home.", -.7, .2, -1]
+    ["Strawberry Lake", "Taro reaches for a berry. A single red thread slips loose.", 1, .3, 1],
+    ["Candy Waltz", "Taro follows the thread to a study. The rain taps out a waltz.", -.9, .5, -1],
+    ["Macaron Tower", "Three tiers up, Taro spots a red knot in the queen's crown.", .35, -1, 1],
+    ["Gummy Forest", "One tug, and Taro unravels a path through the gummy trees.", -.8, -.6, 1],
+    ["Chocolate River", "The trail runs dry. Taro fishes a red loop out of the chocolate.", .95, .7, -1],
+    ["Ice Cream Mountain", "Taro hooks the loop to a spoon. A sled with reins!", -.25, 1, -1],
+    ["Caramel Volcano", "Taro lands in warm caramel. Something underneath pulls back.", .65, -.8, 1],
+    ["Cotton Candy Sky", "Taro holds tight as the thread lifts her past the Ferris wheel.", -.55, -1, -1],
+    ["Chocolate Factory", "Taro smells strawberries. Someone is winding up her thread!", 1, -.2, 1],
+    ["The Sugar King", "The king grips the other end. Taro plants both boots and pulls.", -.7, .2, -1]
   ];
 
   function windowLight(g, t, side) {
@@ -44,6 +44,27 @@ const Scenes = (() => {
     g.restore();
   }
 
+  function stitches(g, count, progress) {
+    const x = 400 - (stops.length - 1) * 18;
+    g.save();
+    g.translate(x, 348);
+    g.lineCap = "round";
+    for (let i = 0; i < stops.length; i++) {
+      const length = i < count - 1 ? 1 : i === count - 1 ? progress : 0;
+      for (const [part, color, width] of [[1, "#39172c", 8], [1, "#fff4df88", 4],
+        [length, "#fa4157", 5], [length, "#ffaf99", 1.5]]) {
+        if (!part) continue;
+        g.beginPath();
+        g.moveTo(i * 36 - 12, 2);
+        g.lineTo(i * 36 - 12 + 24 * part, 2 - 4 * part);
+        g.lineWidth = width;
+        g.strokeStyle = color;
+        g.stroke();
+      }
+    }
+    g.restore();
+  }
+
   function draw(g, sheet, stage, time, phase, reduceMotion) {
     const ending = phase === "ending";
     const index = ending ? 0 : stage - 1;
@@ -51,8 +72,9 @@ const Scenes = (() => {
     const t = reduceMotion ? 0 : Math.max(0, time);
     const progress = 1 - Math.exp(-t / 3);
     const zoom = 1.04 + .065 * (ending ? 1 - progress : progress);
-    const w = (sheet.naturalWidth || sheet.width) / 2;
-    const h = (sheet.naturalHeight || sheet.height) / 5;
+    // The return shot is the bottom half of the original kitchen diptych.
+    const w = (sheet.naturalWidth || sheet.width) / (ending ? 1 : 2);
+    const h = (sheet.naturalHeight || sheet.height) / (ending ? 2 : 5);
     // Crop within the selected cell, including at the extremes of the pan.
     const spareX = w - w / zoom;
     const spareY = h - h / zoom;
@@ -60,7 +82,7 @@ const Scenes = (() => {
     g.save();
     g.imageSmoothingEnabled = true;
     g.drawImage(sheet, index % 2 * w + spareX * (.5 + dx * pan),
-      Math.floor(index / 2) * h + spareY * (.5 + dy * pan),
+      (ending ? 1 : Math.floor(index / 2)) * h + spareY * (.5 + dy * pan),
       w / zoom, h / zoom, 0, 0, 800, 450);
     windowLight(g, t, side);
 
@@ -70,14 +92,15 @@ const Scenes = (() => {
     shade.addColorStop(1, "rgba(22,10,19,.93)");
     g.fillStyle = shade;
     g.fillRect(0, 303, 800, 147);
+    stitches(g, ending ? stops.length : stage, reduceMotion ? 1 : Math.min(1, t * 1.5));
     g.textAlign = "center";
     g.textBaseline = "alphabetic";
     g.fillStyle = "#ffe5ad";
     g.font = "bold 32px Georgia, serif";
-    g.fillText(ending ? "A Feast for Friends" : title, 400, 389, 750);
+    g.fillText(ending ? "Home Again" : title, 400, 389, 750);
     g.fillStyle = "#fff";
     g.font = "20px sans-serif";
-    g.fillText(ending ? "Ten tastes, one favorite! Taro shares strawberry cake with everyone." : line,
+    g.fillText(ending ? "One last stitch. Taro is home, and the berry is still cold." : line,
       400, 423, 750);
     g.restore();
   }

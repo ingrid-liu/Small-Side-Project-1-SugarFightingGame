@@ -7,32 +7,41 @@ function outcome(stage,run){
  return null
 }
 
-function kitchenFrame(won,zoom=1){
+function lakeClear(){
  const h=kitchen.height/2
  g.save()
  g.imageSmoothingEnabled=true
- g.translate(480,142)
- g.scale(zoom,zoom)
- g.drawImage(kitchen,0,won?h:0,kitchen.width,h,-480,-142,800,450)
+ g.drawImage(kitchen,0,0,kitchen.width,h,0,0,800,450)
  g.restore()
- if(won){
-  box(447,302,334,130,'#36152cef')
-  label('Stage Clear!',614,329,27,gold)
-  label('Score '+s.score+'   Chain '+s.best,614,359,17)
-  label((s.record?'New record!  ':'Best  ')+records[1],614,383,16)
-  label('Next: Candy Waltz + Mochi',614,410,17,pink)
+ box(447,302,334,130,'#36152cef')
+ label('Stage Clear!',614,329,27,gold)
+ label('Score '+s.score+'   Chain '+s.best,614,359,17)
+ label((s.record?'New record!  ':'Best  ')+records[1],614,383,16)
+ label('Next: Candy Waltz + Mochi',614,410,17,pink)
+}
+
+function homecoming(){
+ const still=reduced()
+ Scenes.draw(g,kitchen,stage,sceneTime,'ending',still)
+ box(479,54,300,147,'#36152ce6')
+ label('10 / 10  ALL CLEAR',629,80,22,gold)
+ label('Sugar King  '+s.score,629,115,19)
+ label('Best chain  '+s.best,629,144,18)
+ label((s.record?'New record  ':'Best score  ')+records[stage],629,173,17,pink)
+ if(!still&&s.lastFrame&&sceneTime<1.2){
+  pixelDissolve(sceneTime/1.2,()=>g.drawImage(s.lastFrame,0,0))
  }
 }
 
 // Sample the outgoing kitchen and incoming stage through the same coarse grid.
 let mosaic
-function pixelDissolve(progress){
+function pixelDissolve(progress,outgoing){
  const mix=progress*progress*(3-2*progress)
  const cols=Math.round(800/(1+28*Math.sin(Math.PI*mix)**2))
  const rows=Math.ceil(cols*9/16)
  mosaic??=surface(800,450)
  mosaic.drawImage(canvas,0,0,cols,rows)
- Scenes.draw(g,journey,stage,sceneTime+3,'intro',false)
+ outgoing()
  mosaic.globalAlpha=1-mix
  mosaic.drawImage(canvas,0,0,cols,rows)
  mosaic.globalAlpha=1

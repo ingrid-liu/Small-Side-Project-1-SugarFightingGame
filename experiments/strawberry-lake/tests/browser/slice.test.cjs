@@ -225,7 +225,7 @@ test('old unlocks with invalid or stale saved cards still launch',async()=>{
  await p.reload()
  await p.waitForSelector('#room:enabled')
  await p.selectOption('#other','3')
- assert.deepEqual(await p.evaluate(()=>[stage,s.ids,!!s.pet]),[3,[],true])
+ assert.deepEqual(await p.evaluate(()=>[stage,s.ids,!!s.pet]),[3,['shield'],true])
 })
 
 test('the collection keeps its action visible on a short screen',async()=>{

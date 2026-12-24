@@ -4,7 +4,7 @@ const Scenes = require("../../scenes.js");
 
 function frame(stage, time, phase = "intro", reduced = false) {
   const sheet = { naturalWidth: 1600, naturalHeight: 2250, width: 320, height: 450 };
-  const result = { captions: [], dust: [] };
+  const result = { captions: [], dust: [], stitches: [] };
   let depth = 0;
   const g = {
     save() { depth++; },
@@ -15,6 +15,8 @@ function frame(stage, time, phase = "intro", reduced = false) {
     },
     transform(...args) { result.window = args; },
     arc(...args) { result.dust.push(args); },
+    moveTo() {}, lineTo(x) { this.end = x; },
+    stroke() { if (this.strokeStyle === "#fa4157") result.stitches.push(this.end); },
     fillText(text) { result.captions.push(text); },
     createLinearGradient() { return { addColorStop() {} }; },
     fillRect() {}, beginPath() {}, fill() {}, translate() {}, scale() {}
@@ -63,12 +65,20 @@ test("light and dust drift, but reduced motion freezes the whole shot", () => {
   }
 });
 
-test("ending pulls back on the kitchen photo for a shared feast", () => {
+test("one red stitch per stop with immediate completion in still mode", () => {
+  for (let i = 1; i <= 10; i++) {
+    assert.equal(frame(i, 0).stitches.length, i - 1);
+    assert.equal(frame(i, 1).stitches.length, i);
+    assert.deepEqual(frame(i, 0, "intro", true).stitches, frame(i, 1).stitches);
+  }
+});
+
+test("ending pulls back inside the lower kitchen shot", () => {
   const start = frame(10, 0, "ending");
   const end = frame(10, 6, "ending");
   assert.deepEqual(end, frame(1, 6, "ending"));
   const [x, y, w, h] = end.crop;
-  assert.ok(x + w <= 800 && y + h <= 450);
+  assert.ok(x >= 0 && x + w <= 1600 && y >= 1125 && y + h <= 2250);
   assert.ok(w > start.crop[2]);
-  assert.match(end.captions[1], /shares strawberry cake/);
+  assert.match(end.captions[1], /Taro is home/);
 });

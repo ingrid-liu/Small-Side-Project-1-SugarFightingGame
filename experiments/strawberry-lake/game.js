@@ -14,7 +14,19 @@ const levels=['','Strawberry Lake','Candy Waltz','Macaron Tower','Gummy Forest',
  'Chocolate River','Ice Cream Mountain','Caramel Volcano','Cotton Candy Sky',
  'Chocolate Factory','The Sugar King']
 const finalStage=levels.length-1
-const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
+const motion=matchMedia('(prefers-reduced-motion: reduce)')
+const reduced=()=>motion.matches
+const quiet=get('quiet')
+function syncFlashes(){
+ document.body.classList.toggle('quiet',quiet.checked||reduced())
+}
+try{quiet.checked=localStorage.getItem('taro.quiet')==='yes'}catch{}
+quiet.onchange=()=>{
+ try{localStorage.setItem('taro.quiet',quiet.checked?'yes':'no')}catch{}
+ syncFlashes()
+}
+motion.addEventListener('change',syncFlashes)
+syncFlashes()
 let journey,route,stop=1
 let highest=1,completed=false
 const records=levels.map(()=>0)
@@ -88,8 +100,9 @@ const entries=levels.map(()=>[])
 for(let n=2;n<=finalStage;n++){
  try{
   const saved=JSON.parse(localStorage.getItem('taro.entry.'+n))
-  if(Array.isArray(saved)&&saved.length<n&&new Set(saved).size===saved.length&&
-    saved.every(id=>Gear.cards.some(card=>card.id===id)))entries[n]=saved
+  if(Array.isArray(saved)&&saved.length<n&&new Set(saved).size===saved.length){
+   entries[n]=saved.filter(id=>typeof id==='string'&&Gear.cards.some(card=>card.id===id)&&Gear.unlockStage(id)<n)
+  }
  }catch{}
 }
 function reset(){
@@ -113,12 +126,7 @@ function showToy(n,play=false){
  const level=levels[n]
  get('note').textContent=owned?name+'  /  '+level:'Clear '+level+' to collect the '+name+'.'
  if(n===3&&owned)get('note').textContent=(wearing?name:'Felt Star')+'  /  Equipped'
- if(owned&&play&&n<3){
-  if(!audio&&window.AudioContext)audio=new AudioContext()
-  audio?.resume()
-  const notes=n===1?[659,988]:[523,659,784,1047,988,784]
-  notes.forEach((hz,i)=>setTimeout(()=>{if(room.open)tone(hz,.24)},i*145))
- }
+ if(owned&&play&&n<3)soundEffect('coin')
 }
 function dress(){
  get('badge').classList.toggle('locked',!badge)
@@ -150,7 +158,7 @@ get('wear').onclick=get('badge').onclick=()=>{
 }
 get('room').onclick=openRoom
 get('close').onclick=()=>room.close()
-get('go').onclick=()=>{room.close();toggle(state==='ready'&&unlocked?highest:0)}
+get('go').onclick=()=>{room.close();toggle()}
 function status(next){
  sceneTime=0
  state=next;held.clear()
@@ -175,7 +183,14 @@ function status(next){
   }
   if(next==='won'&&stage===1)unlocked=true
   if(next==='won'&&stage===2)musicBox=true
-  if(next==='won'&&stage===finalStage)completed=true
+  if(next==='won'&&stage===finalStage){
+   completed=true
+   if(!reduced()){
+    const frame=surface(800,450)
+    frame.drawImage(canvas,0,0)
+    s.lastFrame=frame.canvas
+   }
+  }
   if(next==='won'&&stage<finalStage){
    highest=max(highest,stage+1)
    entries[stage+1]=[...s.ids]
@@ -197,7 +212,7 @@ function status(next){
  const menu=get('other')
  menu.replaceChildren(new Option('Stages',''))
  for(let i=1;i<=highest;i++)menu.add(new Option(i+'  '+levels[i],String(i)))
- get('start').textContent=({ready:'Strawberry Lake',map:'Enter',intro:'Play',enter:'Skip',play:'Pause',draft:'Pause',pause:'Resume',won:stage<finalStage?'Next':'Replay',lost:'Retry'})[state]
+ get('start').textContent=({ready:unlocked?'Continue':'Strawberry Lake',map:'Enter',intro:'Play',enter:'Skip',play:'Pause',draft:'Pause',pause:'Resume',won:stage<finalStage?'Next':'Replay',lost:'Retry'})[state]
 }
 function travel(from,to){
  stop=max(1,min(highest,to))
@@ -212,12 +227,17 @@ function visit(n){
  status('intro')
 }
 get('map').onclick=()=>travel(state==='ready'?highest:stage,state==='ready'?highest:stage)
-get('other').onchange=e=>{if(e.target.value)visit(Number(e.target.value))}
+get('other').onchange=e=>{
+ if(!e.target.value)return
+ e.target.blur()
+ visit(Number(e.target.value))
+}
 function toggle(destination=0){
  if(!plate)return
  audioStarted=true
  if(!audio&&window.AudioContext)audio=new AudioContext()
  audio?.resume()
+ if(!destination&&state==='ready'&&unlocked)return visit(highest)
  if(!destination&&state==='won'&&stage<finalStage)return travel(stage,stage+1)
  if(!destination&&state==='map'){
   if(route.d!==route.goal){Route.skip(route);return}
@@ -405,7 +425,7 @@ function draw(){
   }
   return
  }
- if(state==='won'&&stage===finalStage)return Scenes.draw(g,journey,1,sceneTime,'ending',reduced())
+ if(state==='won'&&stage===finalStage)return homecoming()
  if(state==='map'){
   Route.draw(g,route,highest,poses)
   box(0,400,800,50)
@@ -414,11 +434,12 @@ function draw(){
   get('start').textContent=route.d===route.goal?'Enter':'Skip walk'
   return
  }
- if(state==='won'&&stage===1)return kitchenFrame(true)
- if(stage>=4)Worlds.draw(g,stage,s.world)
+ if(state==='won'&&stage===1)return lakeClear()
+ if(stage===2||stage>=4)Worlds.draw(g,stage,s.world,reduced())
  else g.drawImage(plate,0,0,800,450)
  if(stage===3)Tower.background(g)
- if(s.boss)s.encounter.draw(g,s.boss)
+ const steady=quiet.checked||reduced()
+ if(s.boss)s.encounter.draw(g,steady&&s.boss.flash?{...s.boss,flash:0}:s.boss)
  const x=round(s.x)
  if(s.rush>0&&s.moving){
   for(let i=0;i<3;i++){
@@ -430,9 +451,9 @@ function draw(){
  // 42 native rows at integer 3x scale. Anchor the soles at y=376.
  const frame=s.moving?Math.floor(s.dist/16)%8:s.t%3.4>3.25?10:8+Math.floor(s.t*2)%2
  g.save();g.translate(x,376);g.scale(s.moving?-s.face:1,1)
- if(s.safe>0&&Math.floor(s.safe*10)%2)g.globalAlpha=.45
+ if(s.safe>0)g.globalAlpha=steady ? .65 : Math.floor(s.safe*10)%2 ? .45 : 1
  g.drawImage(poses[frame],-72,-138+(s.flash>0?3:0),144,144)
- if(wearing&&s.t%1.7<.28){
+ if(wearing&&!steady&&s.t%1.7<.28){
   const y=-57+(s.flash>0?3:0)
   box(8,y-5,2,12,'white')
   box(4,y,10,2,'white')
@@ -460,7 +481,7 @@ function draw(){
   const side=s.moving?s.face:-1
   const glow=x+side*42
   g.save()
-  g.globalAlpha=.55+.35*sin(s.t*7)
+  g.globalAlpha=steady ? .85 : .55+.35*sin(s.t*7)
   box(glow-9,291,18,4,'#fffdaa')
   box(glow-2,284,4,18,'white')
   g.restore()
@@ -517,7 +538,7 @@ function draw(){
   label(state==='pause'?'Paused':state==='won'?'Stage Clear!':s.life>0?"Time's up!":'Game Over',400,157,34,gold)
   label('Score '+s.score+'   Best chain '+s.best,400,200,19)
   label((s.record?'New record!  ':'Personal best  ')+records[stage],400,231,18,gold)
-  if(state==='won')label(stage===finalStage?'The Sugar King has fallen!':stage===3?'Starlight Badge':'Next: '+levels[stage+1],400,268,21,pink)
+  if(state==='won')label(stage===3?'Starlight Badge':'Next: '+levels[stage+1],400,268,21,pink)
   if(state==='lost'&&s.boss)label(bosses[stage]+': '+s.boss.hp+' HP left',400,268,21,pink)
   label(get('start').textContent,400,304,18)
  }
@@ -533,7 +554,7 @@ function loop(now){
  if(state==='enter'&&sceneTime>=1.2){status('play');tone(880,.3);dt=0}
  while(state==='play'&&dt>0){advance(min(dt,1/120));dt-=1/120}
  draw()
- if(state==='enter')pixelDissolve(sceneTime/1.2)
+ if(state==='enter')pixelDissolve(sceneTime/1.2,()=>Scenes.draw(g,journey,stage,sceneTime+3,'intro',false))
  requestAnimationFrame(loop)
 }
 get('start').onclick=()=>toggle()

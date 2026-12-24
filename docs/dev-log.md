@@ -15,6 +15,18 @@ Updated 2026-12-23 · Phase 0, game vision and scope
 | Gameplay and audiovisual tests | In progress | First 60-second browser encounter ready for player feedback. |
 | Playable slice and release | In progress | Kitchen to Strawberry Lake and back playable. Validate difficulty with players. |
 
+## 2026-12-23 | Home Again | Story, comfort and resuming a journey
+
+A red thread connects ten stops. Candy Waltz now has an animated moonlit
+pier. The last battle dissolves back to the kitchen with the final score,
+chain and record. Continue and Backpack both enter the latest unlocked
+story. Loading an old save drops individual unknown or premature cards.
+
+Settings adds persistent flash reduction without removing danger lanes.
+Checked 44 Node tests and 29 Chromium tests including a ten-fight replay,
+a return to the kitchen in both motion modes and keyboard stage selection.
+Inspected the packaged rain scene, carousel fight and homecoming frames.
+
 ## 2026-12-23 | Sugar Journey | Ten playable stages
 
 Connected the walking overworld, ten photographic story panels, pixel

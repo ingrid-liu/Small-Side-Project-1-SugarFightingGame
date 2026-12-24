@@ -2,6 +2,31 @@ const {test}=require('node:test')
 const assert=require('node:assert/strict')
 const page=require('./game-fixture.cjs').useGame()
 
+test('continue and backpack restore the story but not prematurely unlocked gear',async()=>{
+ const p=page()
+ await p.emulateMedia({reducedMotion:'reduce'})
+ await p.evaluate(()=>{
+  localStorage.setItem('taro.stage2','yes')
+  localStorage.setItem('taro.entry.2','["storm"]')
+ })
+ for(const button of ['#start','#go']){
+  await p.reload()
+  await p.waitForSelector('#room:enabled')
+  if(button==='#go')await p.click('#room')
+  await p.click(button)
+  assert.deepEqual(await p.evaluate(()=>[state,stage,s.ids]),['intro',2,[]])
+  await p.keyboard.press('Enter')
+  assert.equal(await p.evaluate(()=>state),'play')
+ }
+ await p.reload()
+ await p.waitForSelector('#room:enabled')
+ await p.focus('#other')
+ await p.selectOption('#other','1')
+ await p.keyboard.press('Enter')
+ await p.keyboard.press('Space')
+ assert.deepEqual(await p.evaluate(()=>[state,stage,s.shots.length]),['play',1,1])
+})
+
 test('map blocks locked stops and leads to a pre-battle story',async()=>{
  const p=page()
  await p.click('#map')
@@ -13,7 +38,33 @@ test('map blocks locked stops and leads to a pre-battle story',async()=>{
  await p.waitForFunction(()=>state==='play')
 })
 
-test('ten stage progression, story frames, boss gates and credits persist',async()=>{
+test('homecoming dissolves from the last battle, freezes results and allows a rematch',async()=>{
+ const p=page()
+ for(const mode of ['no-preference','reduce']){
+  await p.emulateMedia({reducedMotion:mode})
+  const result=await p.evaluate(()=>{
+   status('ready')
+   toggle(10)
+   draw()
+   const sample=()=>Array.from(g.getImageData(50,50,5,5).data).join()
+   const before=sample()
+   s.score=4567
+   s.best=4
+   status('won')
+   draw()
+   const initial=sample()
+   sceneTime=2
+   draw()
+   const final=sample()
+   const result=[initial===before,final!==before,s.score,s.best,records[10]]
+   toggle()
+   return [...result,state,stage,s.t,s.score]
+  })
+  assert.deepEqual(result,[mode==='no-preference',true,4567,4,4567,'play',10,0,0])
+ }
+})
+
+test('ten stage progression, story frames, boss gates and completion persist',async()=>{
  const p=page()
  const journey=await p.evaluate(()=>{
   const result=[]
