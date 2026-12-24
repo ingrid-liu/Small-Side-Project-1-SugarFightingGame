@@ -698,24 +698,34 @@ function cannonSight(m){
  box(target-27,386,round(54*progress),3,gold)
 }
 function sweet(m){
+ drawSweet(g,m,stage)
+}
+function drawSweet(g,m,level){
  if(m.role==='cannon')return Cherry.draw(g,m)
  if(m.role==='bolt')return Cherry.shot(g,m)
  if(m.role==='drop'){
   g.drawImage(items[1],round(m.x)-17,round(m.y)-10,34,20)
   return
  }
- if(stage<3||!Tower.draw(g,m)){
+ if(level<3||!Tower.draw(g,m)){
   const w=[52,62,50][m.kind],h=[52,36,42][m.kind]
   g.drawImage(items[m.kind],round(m.x-w/2),round(m.y-h/2),w,h)
  }
  if(m.iced)Waves.crystal(g,round(m.x),round(m.y))
  if(m.role==='spitter'&&!m.fired){
-  label(m.cast?'!':'...',round(m.x),round(m.y)-27,21,gold,true)
-  for(const side of [-1,1])box(round(m.x)+side*19-4,round(m.y)+8,8,8,gold)
+  g.save()
+  g.textAlign='center';g.textBaseline='middle';g.font='bold 21px Menlo,monospace'
+  g.strokeStyle=ink;g.lineWidth=4;g.fillStyle=gold
+  const mark=m.cast?'!':'...'
+  g.strokeText(mark,round(m.x),round(m.y)-27)
+  g.fillText(mark,round(m.x),round(m.y)-27)
+  for(const side of [-1,1])g.fillRect(round(m.x)+side*19-4,round(m.y)+8,8,8)
+  g.restore()
  }
  if(m.role==='bounce')for(const sign of [-1,1]){
   const x=round(m.x)+sign*31,y=round(m.y)
-  for(let i=-2;i<=2;i++)box(x-sign*3*abs(i),y+i*4,5,5,ink)
+  g.fillStyle=ink
+  for(let i=-2;i<=2;i++)g.fillRect(x-sign*3*abs(i),y+i*4,5,5)
  }
 }
 function titleFrame(time){

@@ -64,6 +64,39 @@ function cardFace(card,i){
  btn.append(tier,icon,name,effect)
   return btn
 }
+function enemyPages(){
+ const entries=[
+  ['basic',1,{kind:2}],['double',3,{type:'double',hp:2}],
+  ['chocolate',3,{type:'chocolate'}],['triple',5,{type:'triple',hp:3}],
+  ['iced',6,{kind:0,iced:true}],['bounce',6,{role:'bounce',kind:0}],
+  ['spitter',8,{role:'spitter',kind:1,cast:1}],['cannon',9,{role:'cannon'}]
+ ]
+ const active=state==='pause'?s.sweets.filter(m=>!m.dead):[]
+ const index=entries.findLastIndex(([id])=>active.some(m=>
+  m.role===id||m.type===id||(id==='iced'&&m.iced)||(id==='cannon'&&m.role==='bolt')||
+  (id==='spitter'&&m.role==='drop')))
+ const buttons=entries.map(([id,level,sample])=>{
+  const enemy=English.enemies[id]
+  const btn=document.createElement('button')
+  btn.className='card'
+  const tier=document.createElement('small'),name=document.createElement('strong')
+  tier.textContent=msg('transfer','stage',{number:level})
+  name.textContent=enemy.name
+  const ctx=surface(88,88)
+  ctx.imageSmoothingEnabled=false
+  ctx.canvas.setAttribute('aria-hidden','true')
+  drawSweet(ctx,{x:44,y:44,...sample},level)
+  btn.append(tier,ctx.canvas,name)
+  btn.onclick=()=>{
+   for(const item of buttons)item.setAttribute('aria-pressed',String(item===btn))
+   const heading=document.createElement('strong')
+   heading.textContent=enemy.name
+   get('gearDetail').replaceChildren(heading,enemy.note)
+  }
+  return btn
+ })
+ return {buttons,index:Math.max(0,index)}
+}
 function openGuide(){
  if(!s||!['ready','pause','won','lost','recap'].includes(state))return
  const book=get('book'),pages=get('pages')
@@ -95,8 +128,20 @@ function openGuide(){
   }
   return btn
  })
- pages.replaceChildren(...buttons)
- buttons[0].click()
+ function show(enemies){
+  const list=enemies?enemyPages():{buttons,index:0}
+  get('guideGear').setAttribute('aria-pressed',String(!enemies))
+  get('guideEnemies').setAttribute('aria-pressed',String(enemies))
+  pages.setAttribute('aria-label',enemies?ui.enemies:ui.gear)
+  pages.replaceChildren(...list.buttons)
+  pages.scrollTop=0
+  const chosen=list.buttons[list.index]
+  chosen.click()
+  if(list.index)chosen.scrollIntoView({block:'nearest'})
+ }
+ get('guideGear').onclick=()=>show(false)
+ get('guideEnemies').onclick=()=>show(true)
+ show(false)
  book.showModal()
  pages.scrollTop=book.scrollTop=0
 }

@@ -35,6 +35,8 @@ place and play in one tab so you can find your progress again.
   **Esc** returns from a story to the map, or from the map to the title.
 - At 8 XP, time stops. Click a card or press **1**, **2** or **3**.
   You get one pick per stage. Check **Field Guide** while paused.
+  Open **Enemies** for a counter to a sweet on screen. The stage
+  above each portrait marks its first appearance.
 
 Select **Practice** on the title screen and move between the two donuts
 to graze both. Aim under the cluster

@@ -88,6 +88,13 @@ dialog output{font-size:14px;line-height:1.45}
 #book{width:min(940px,96vw);max-height:94svh;border:3px solid #ac6082;background:#321c36}
 #book[open]{display:flex;flex-direction:column}
 #book header{background:#532944;color:#ffdf8a;font-size:20px}
+#book header button[aria-pressed]{font-size:15px;color:white}
+#book header button[aria-pressed=true]{color:#402333;background:#ffdc89}
+#pages canvas{height:100%;width:auto;aspect-ratio:1;cursor:inherit}
+@media(max-width:500px){
+ #book header{font-size:14px;gap:4px;padding:4px}
+ #book header button[aria-pressed]{font-size:12px}
+}
 #closeBook{background:#371b31;color:#fff5e2;font-size:22px}
 #pages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:18px;overflow:auto;overscroll-behavior:contain}
 #pages .card{height:auto;grid-template-rows:18px 65px 36px;padding:6px 3px;border-width:4px;box-shadow:0 4px #190e21,inset 0 0 12px var(--rim)}
@@ -188,7 +195,10 @@ dialog output{font-size:14px;line-height:1.45}
 </div>
 </dialog>
 <dialog id="book" aria-labelledby="bookTitle">
-<header><strong id="bookTitle" tabindex="-1" autofocus>{{ui.guide}}</strong><button id="closeBook" aria-label="{{ui.closeBook}}">&times;</button></header>
+<header><strong id="bookTitle" tabindex="-1" autofocus>{{ui.guide}}</strong>
+<button id="guideGear" aria-controls="pages">{{ui.gear}}</button>
+<button id="guideEnemies" aria-controls="pages">{{ui.enemies}}</button>
+<button id="closeBook" aria-label="{{ui.closeBook}}">&times;</button></header>
 <div id="pages" role="group" aria-label="{{ui.gear}}"></div>
 <output id="gearDetail" aria-live="polite"></output>
 <p><b>{{ui.chainLabel}}</b> {{ui.charge}} <b>X</b> {{ui.launch}}</p>

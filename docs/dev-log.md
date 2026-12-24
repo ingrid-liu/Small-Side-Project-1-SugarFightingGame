@@ -15,6 +15,12 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-24 | Enemy field guide
+
+- Add eight portraits using combat sprites, first stages and counter tips. Select a present threat on pause, including surviving split sweets and cannon shots.
+- Correct the Chain cap in the guide and compare it to actual routes. Remove false ice cues from moving swarms.
+- Passed 180 targeted tests plus the 335px portrait and pause check. Verified all ten stages offline and in both local HTTP builds in Mac Chromium. The earlier boss update passed Windows Edge; hosted Mac checks were still queued.
+
 ## 2026-12-24 | Late boss movement
 
 - Molten Pudding bounces on the attack clock. The Sugar King reflects independently on both axes, above Taro's lane. Keep warnings, health and deadlines unchanged.

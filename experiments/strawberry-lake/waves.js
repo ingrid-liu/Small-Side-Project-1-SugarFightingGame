@@ -106,7 +106,7 @@ const Waves=(()=>{
   const ease=Math.max(0,Math.min(1,(269-m.y)/90))
   const side=m.kind===1?-1:1
   let sway=0,rate=1
-  m.iced=stage===6&&!m.volley&&age>.6&&age<1.05
+  m.iced=stage===6&&!m.volley&&!m.swarm&&age>.6&&age<1.05
   if(!m.volley&&!m.swarm)switch(stage){
    case 2:sway=54*Math.sin(2.4*age);break
    case 4:sway=side*72*Math.abs(Math.sin(age*2));break

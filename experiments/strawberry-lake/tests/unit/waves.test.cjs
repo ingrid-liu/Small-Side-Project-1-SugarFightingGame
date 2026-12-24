@@ -51,6 +51,13 @@ test('all stages respect final lanes and boss warnings',()=>{
   assert.deepEqual([m.x,m.y],[170,131])
  }
 })
+test('moving swarms never show a freeze cue',()=>{
+ const m={origin:200,y:0,born:0,v:100,swarm:true}
+ move(m,6,.7,.01)
+ assert.equal(m.iced,false)
+ assert.equal(m.y,1)
+})
+
 test('ice stops then releases and factory candies change lanes',()=>{
  const m={x:200,origin:200,y:0,born:0,v:100}
  move(m,6,.7,.01)

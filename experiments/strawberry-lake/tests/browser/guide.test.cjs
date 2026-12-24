@@ -52,6 +52,25 @@ test('guide is safe before the run and freezes the active buff on pause',async()
  assert.equal(await p.evaluate(()=>state),'play')
 })
 
+test('guide reports live Chain limits and identifies surviving projectiles',async()=>{
+ const p=page()
+ const caps=await p.evaluate(()=>{
+  const cluster=Array.from({length:30},(_,i)=>({x:200+i*8,y:120}))
+  toggle(9)
+  status('pause')
+  return [[],['pulse']].map(ids=>Chain.path(cluster[0],cluster,ids).length)
+ })
+ await p.click('#guide')
+ const label=await p.innerText('#book p')
+ for(const cap of caps)assert.match(label,new RegExp('\\b'+cap+'\\b'))
+ for(const [role,name] of [['drop','Split Sweet'],['bolt','Cherry Cannon'],['bounce','Ricochet']]){
+  await p.evaluate(role=>{s.sweets=[{role},{role:'cannon',dead:true}]},role)
+  await p.click('#guideEnemies')
+  assert.equal(await p.innerText('#gearDetail strong'),name)
+  await p.click('#guideGear')
+ }
+})
+
 test('all field guide names fit inside the cards on narrow screens',async()=>{
  const p=page()
  await p.setViewportSize({width:375,height:740})

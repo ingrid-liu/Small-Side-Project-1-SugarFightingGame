@@ -42,9 +42,10 @@
     "thanks": "Thank you for following Taro's thread.",
     "closeBook": "Close Field Guide",
     "gear": "Gear",
+    "enemies": "Enemies",
     "chainLabel": "Chain:",
     "charge": "Pop sweets (+8%) or dodge closely (+35%). At 100%, press",
-    "launch": "to hit up to 4 nearby targets.",
+    "launch": "to link up to 12 sweets, or 16 with Leaf Pulse.",
     "closeMix": "Close settings",
     "music": "Music",
     "effects": "Effects",
@@ -333,6 +334,16 @@
     "arrived": "{boss} arrived. {health} HP.",
     "enraged": "{boss} enraged.",
     "left": "{boss}: {health} HP left"
+  },
+  "enemies": {
+    "basic": {"name":"Sugar Drop","note":"One hit pops it. Let it skim past for 35% Chain. Missed sweets cost no hearts."},
+    "double": {"name":"Twin Macaron","note":"Two layers, two hits. A charged X shot breaks both at once."},
+    "chocolate": {"name":"Quick Choco","note":"Small and 40% faster than a regular sweet. Shoot early or leave its lane."},
+    "triple": {"name":"Gold Stack","note":"The gold cap marks three layers. Spend X to break all three and link nearby sweets."},
+    "iced": {"name":"Ice Shell","note":"A crystal signals a brief stop. Shoot now or step aside before the sweet drops again."},
+    "bounce": {"name":"Ricochet","note":"Side arrows mean wall rebounds. It bounces off the floor once, then comes back down."},
+    "spitter": {"name":"Split Sweet","note":"At the exclamation mark, shoot fast or let two tiny sweets split off for a longer Chain."},
+    "cannon": {"name":"Cherry Cannon","note":"The gold arc marks your position for one second. Move away or shoot the striped projectile."}
   },
   "gear": {
     "dash": {
