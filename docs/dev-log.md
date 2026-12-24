@@ -15,6 +15,12 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | Keyboard navigation and leaving a stage
+
+- Enter activates focused controls, including Retry on startup failure. Space fires during play even when a previous mouse click left focus on the sound button. Open dialogs own keyboard input.
+- Escape returns from the story to the map and from the map to the title. Leave stage requires confirmation from pause, defaults to staying paused and discards only the current attempt. Practice still uses its dedicated exit.
+- Passed 65 unit and 71 Chromium tests, plus a targeted keyboard-only startup retry. The extracted archive passed offline campaign, restart and Continue verification; Mac archive verification does not include native launch.
+
 ## 2026-12-23 | Journey album and closing credits
 
 - A cleared stage adds its existing story photograph, mastery stars and personal best to the album. Select a photo to travel to its map stop. No additional save data or duplicate art assets.

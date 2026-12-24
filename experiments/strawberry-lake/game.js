@@ -177,6 +177,9 @@ function status(next){
  if(next==='won'||next==='draft')soundEffect('coin')
  if(next==='lost')soundEffect('loss')
  triggers.clear();s.queued=false
+ get('back').hidden=!['intro','map'].includes(state)
+ get('back').textContent=state==='intro'?'Back to map':'Title'
+ get('leave').hidden=state!=='pause'||!!s.practice
  get('practice').hidden=state!=='ready'&&!s.practice
  get('practice').textContent=s.practice?'Exit practice':'Practice'
  get('room').hidden=!!s.practice||['play','enter','draft','intro','map'].includes(state)
@@ -610,6 +613,24 @@ function loop(now){
  requestAnimationFrame(loop)
 }
 get('start').onclick=()=>toggle()
+function back(){
+ if(state==='intro')return travel(stage,stage)
+ if(state==='map'){
+  stage=1
+  checkpoint=[]
+  reset()
+  status('ready')
+ }
+}
+get('back').onclick=back
+get('leave').onclick=()=>get('leaveRun').showModal()
+get('stay').onclick=()=>get('leaveRun').close()
+get('leaveConfirm').onclick=()=>{
+ if(state!=='pause'||s.practice||!get('leaveRun').open)return
+ get('leaveRun').close()
+ reset()
+ travel(stage,stage)
+}
 get('practice').onclick=()=>{
  get('practice').blur()
  if(s.practice){reset();status('ready')}
@@ -623,15 +644,18 @@ get('sound').onclick=()=>{
 }
 const keys={ArrowLeft:'left',ArrowRight:'right'}
 window.onkeydown=e=>{
- if(get('album').open)return
- if([get('practice'),get('albumButton')].includes(e.target)&&['Space','Enter'].includes(e.code)){
+ if(document.querySelector('dialog[open]')||e.target===get('other'))return
+ if(e.altKey||e.metaKey||e.ctrlKey||e.isComposing)return
+ // A mouse click can leave focus on Pause or Mute. Space must still fire.
+ const activate=e.code==='Enter'||(e.code==='Space'&&state!=='play')
+ if(activate&&e.target instanceof HTMLButtonElement){
   e.preventDefault()
   if(!e.repeat)e.target.click()
   return
  }
- if(room.open||get('book').open||get('mixer').open||state==='draft'||e.target===get('other'))return
  if(!keys[e.code]&&!['Enter','Escape','Space','KeyX'].includes(e.code))return
  e.preventDefault();if(e.repeat)return
+ if(e.code==='Escape'&&['intro','map'].includes(state))return back()
  if(state==='map'&&keys[e.code]){
   const target=stop+(keys[e.code]==='right'?1:-1)
   if(route.d===route.goal&&target>=1&&target<=highest)travel(stop,target)

@@ -15,6 +15,9 @@ place and play in one tab so you can find your progress again.
   X shot scores double or deals 6 damage directly to a boss. Miss and the
   bonus is spent. **Vine Link** (stage 8) extends each jump by 40%.
 - **Esc** pauses or resumes combat. Switching windows pauses the fight.
+  From pause, **Leave stage** returns to the map after confirmation.
+  Leaving discards the unfinished attempt, not the stage-entry gear.
+  **Esc** returns from a story to the map, or from the map to the title.
 - At 8 XP, time stops. Click a card or press **1**, **2** or **3**.
   You get one pick per stage. Check **Field Guide** while paused.
 

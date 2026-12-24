@@ -1,0 +1,69 @@
+const {test}=require('node:test')
+const assert=require('node:assert/strict')
+const page=require('./game-fixture.cjs').useGame()
+
+test('Tab and Enter visit the map, story and title without starting combat',async()=>{
+ const p=page()
+ const press=key=>p.keyboard.press(key)
+ for(let i=0;i<3;i++)await press('Tab')
+ assert.equal(await p.evaluate(()=>document.activeElement.id),'map')
+ await press('Enter')
+ assert.equal(await p.evaluate(()=>state),'map')
+ await press('Enter')
+ assert.equal(await p.evaluate(()=>state),'intro')
+ await press('Escape')
+ assert.equal(await p.evaluate(()=>state),'map')
+ await press('Escape')
+ assert.deepEqual(await p.evaluate(()=>[state,s.t,s.ids]),['ready',0,[]])
+ for(const [id,dialog] of [['room','home'],['guide','book'],['mix','mixer']]){
+  await p.locator('#'+id).press('Enter')
+  assert.ok(await p.isVisible('#'+dialog))
+  await press('Escape')
+  assert.equal(await p.evaluate(()=>state),'ready')
+ }
+})
+
+test('cancel preserves a paused run, confirm discards only that attempt',async()=>{
+ const p=page()
+ await p.emulateMedia({reducedMotion:'reduce'})
+ const before=await p.evaluate(()=>{
+  highest=3
+  unlocked=true
+  entries[3]=['dash','shield']
+  saveProgress()
+  visit(3)
+  toggle()
+  s.ids.push('battery')
+  s.score=800
+  s.picked=true
+  status('pause')
+  return localStorage.getItem('taro.journey')
+ })
+ await p.locator('#leave').press('Enter')
+ assert.equal(await p.evaluate(()=>document.activeElement.id),'stay')
+ await p.keyboard.press('Escape')
+ assert.deepEqual(await p.evaluate(()=>[state,s.score,s.ids.length]),['pause',800,3])
+ await p.keyboard.press('Enter')
+ await p.keyboard.press('Tab')
+ await p.keyboard.press('Enter')
+ assert.deepEqual(await p.evaluate(()=>[state,stop,s.score,s.ids]),['map',3,0,['dash','shield']])
+ await p.keyboard.press('Escape')
+ assert.deepEqual(await p.evaluate(()=>[state,highest,stage,s.ids]),['ready',3,1,[]])
+ await p.keyboard.press('Enter')
+ assert.deepEqual(await p.evaluate(()=>[state,stage,s.ids]),['intro',3,['dash','shield']])
+ assert.equal(await p.evaluate(()=>localStorage.getItem('taro.journey')),before)
+})
+
+test('Space still shoots after clicking mute and cannot dismiss a draft',async()=>{
+ const p=page()
+ await p.emulateMedia({reducedMotion:'reduce'})
+ await p.click('#start')
+ await p.click('#sound')
+ await p.keyboard.press('Space')
+ assert.deepEqual(await p.evaluate(()=>[state,s.shots.length,muted]),['play',1,true])
+ await p.evaluate(()=>draft())
+ for(const key of ['Tab','Space','Enter','Escape'])await p.keyboard.press(key)
+ assert.deepEqual(await p.evaluate(()=>[state,s.ids.length]),['draft',0])
+ await p.keyboard.press('1')
+ assert.equal(await p.evaluate(()=>state),'play')
+})

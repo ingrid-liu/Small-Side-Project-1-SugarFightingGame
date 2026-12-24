@@ -122,6 +122,8 @@ dialog output{font-size:14px;line-height:1.45}
 <footer>
 <span id="saveWarning" role="status" hidden>Progress not saved</span>
 <button id="start">Start</button>
+<button id="back" aria-keyshortcuts="Escape" hidden>Back</button>
+<button id="leave" aria-haspopup="dialog" aria-controls="leaveRun" hidden>Leave stage</button>
 <button id="practice" hidden>Practice</button>
 <button id="map" hidden>Map</button>
 <button id="albumButton" aria-haspopup="dialog" aria-controls="album" hidden>Album</button>
@@ -134,6 +136,11 @@ dialog output{font-size:14px;line-height:1.45}
 <button id="sound" title="Mute" aria-label="Mute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H3v6h3l5 4z"/><path id="waves" d="M15 9q3 3 0 6M18 5q7 7 0 14"/></svg></button>
 </footer>
 </main>
+<dialog id="leaveRun" aria-labelledby="leaveTitle" aria-describedby="leaveNote">
+<header><strong id="leaveTitle">Leave this stage?</strong></header>
+<p id="leaveNote">Your current score and new card will be lost. Cleared stages and starting gear are saved.</p>
+<section><button id="stay" autofocus>Stay paused</button><button id="leaveConfirm">Return to map</button></section>
+</dialog>
 <dialog id="album" aria-labelledby="albumTitle">
 <header>
 <strong id="albumTitle">Sugar Journey</strong>
@@ -209,6 +216,12 @@ dialog output{font-size:14px;line-height:1.45}
 #other{background:#4d3052;color:#fff5e2;font:inherit;height:42px;border:0;padding:0 6px;max-width:160px}
 #chain{min-width:110px}
 #aboutGame{margin:4px 16px 12px}
+#leaveRun{width:min(94vw,420px);padding:10px}
+#leaveNote{font:16px/1.5 sans-serif;margin:8px 14px}
+#leaveTitle{color:#ffe3a3;font-size:19px}
+#leaveRun section{justify-content:flex-end}
+#stay{background:#ffd868;color:#371b31}
+footer button:focus-visible,footer select:focus-visible,#leaveRun button:focus-visible{outline:3px solid #baf47a;outline-offset:2px}
 #album{width:min(1100px,96vw);max-height:94svh;background:#361b32}
 #album[open]{display:flex;flex-direction:column}
 #album header{background:#512744;gap:6px}
