@@ -15,6 +15,10 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | Check draft slots on import
+
+Imported gear must fit distinct eligible drafts within each checkpoint. Replay can replace earlier kits independently. Existing local saves still load under the original rules. Verified 71 unit cases and four transfer workflows.
+
 ## 2026-12-23 | Follow the chain
 
 A spark travels between locked targets. Individual awards float over the candy and the HUD shows the latest chain subtotal. Pending targets disappear when settled on defeat. Tested concurrent chains, reduced motion and defeat; 70 unit and 76 browser cases passed.

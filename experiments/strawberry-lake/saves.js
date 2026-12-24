@@ -31,6 +31,16 @@ function saveSystem(gear,wardrobe,count,storage){
   return {game:'Sugar Journey',version:1,highest,completed,records,entries,wearing,outfit:clothes,
    mastery:mastery.map(({chain,clean})=>({chain,clean}))}
  }
+ function parseImport(text){
+  const data=parse(text)
+  // Check each checkpoint independently: replay can replace an earlier kit.
+  // Reserve stage one for Mochi, then fit late unlocks into the latest drafts.
+  for(const [index,ids] of data.entries.entries()){
+   const stages=ids.filter(id=>id!=='mochi').map(gear.unlockStage).sort((a,b)=>b-a)
+   if(stages.some((unlock,i)=>unlock>index-i))throw Error('Not enough drafts.')
+  }
+  return data
+ }
  function legacy(read){
   const yes=name=>read('taro.'+name)==='yes'
   const badge=yes('stage2')&&yes('musicBox')&&['badge','trio','crown'].some(yes)
@@ -85,6 +95,6 @@ function saveSystem(gear,wardrobe,count,storage){
    return true
   }catch{return false}
  }
- return {load,store,parse,limit,protected:()=>protectedSave}
+ return {load,store,parse,parseImport,limit,protected:()=>protectedSave}
 }
 if(typeof module!=='undefined')module.exports=saveSystem

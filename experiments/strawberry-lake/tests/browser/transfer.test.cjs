@@ -88,6 +88,14 @@ test('invalid input or storage failure cannot erase a previous save',async()=>{
  await p.click('#reviewSave')
  assert.equal(await p.isVisible('#confirmSave'),false)
  assert.match(await p.textContent('#saveMessage'),/Invalid/)
+ const impossible=JSON.parse(before)
+ impossible.highest=5
+ impossible.entries[4]=['heart','double']
+ await p.fill('#saveCode',JSON.stringify(impossible))
+ await p.click('#reviewSave')
+ assert.equal(await p.isVisible('#confirmSave'),false)
+ assert.match(await p.textContent('#saveMessage'),/Invalid/)
+ assert.equal(await p.evaluate(()=>localStorage.getItem('taro.journey')),before)
  await p.fill('#saveCode',before)
  await p.click('#reviewSave')
  await p.evaluate(()=>{Storage.prototype.setItem=()=>{throw Error('full')}})

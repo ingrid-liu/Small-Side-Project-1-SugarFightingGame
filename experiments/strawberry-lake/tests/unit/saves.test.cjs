@@ -6,6 +6,20 @@ function create(data={}){
  const db={getItem:k=>data[k]??null,setItem:(k,v)=>data[k]=v}
  return system(gear,wardrobe,10,()=>db)
 }
+test('imports require distinct draft slots while local checkpoints remain readable',()=>{
+ const saves=create(),run=saves.load()
+ run.highest=6
+ run.entries[4]=['heart','double']
+ assert.throws(()=>saves.parseImport(JSON.stringify(run)),/drafts/)
+ assert.ok(saves.store(run))
+ assert.deepEqual(saves.load().entries[4],['heart','double'])
+ run.entries[4]=['double','mochi','revive','pierce']
+ run.entries[5]=['double','heart','freeze']
+ assert.throws(()=>saves.parseImport(JSON.stringify(run)),/drafts/)
+ run.entries[5]=['heart','double','shield']
+ assert.deepEqual(saves.parseImport(JSON.stringify(run)).entries,run.entries)
+})
+
 test('late cards persist only after the stage that offers them',()=>{
  const saves=create()
  const run=saves.load()

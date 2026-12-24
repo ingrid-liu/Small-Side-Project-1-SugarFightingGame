@@ -48,7 +48,7 @@ function initTransfer(){
   }
  }
  get('reviewSave').onclick=()=>{
-  try{pending=saves.parse(code.value)}catch{
+  try{pending=saves.parseImport(code.value)}catch{
    message.textContent='Invalid or unsupported save code. No changes made.'
    return
   }
