@@ -93,6 +93,8 @@ before integration. The offline game itself needs no npm packages.
 - Companion only: `node --test tests/unit/mochi.test.cjs`
 - Guide and Rush: `node --test tests/browser/guide.test.cjs`
 - Full ten-stage movement replay: `node --test tests/browser/campaign.test.cjs`
+- Optional balance report: `node --test tests/bench/campaign.cjs` (15 seeded runs;
+  a player loss is a measured outcome, not a failed test).
 - Map and progression gates: `node --test tests/browser/journey.test.cjs`
 - Audio: `node --test tests/browser/audio.test.cjs`
 - Tower only: `node --test tests/unit/tower.test.cjs`

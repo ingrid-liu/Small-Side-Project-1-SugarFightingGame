@@ -15,6 +15,23 @@ Updated 2026-12-23 · Phase 0, game vision and scope
 | Gameplay and audiovisual tests | In progress | First 60-second browser encounter ready for player feedback. |
 | Playable slice and release | In progress | Kitchen to Strawberry Lake and back playable. Validate difficulty with players. |
 
+## 2026-12-23 | Late boss pacing | Repeatable draft benchmark
+
+Use `node --test tests/bench/campaign.cjs` with the browser suite environment.
+Five identical seeds per strategy, 15 Hz steering, 120 Hz simulation, no HP
+or inventory edits. Raised Molten Pudding from 42 to 54 HP and the Sugar King
+from 60 to 76 HP. Kept the first five stages unchanged.
+
+| Strategy | Stage 7 mean seconds before / after | King before / after | Clears before / after |
+| --- | --- | --- | --- |
+| Baseline | 5.72 / 7.25 | 7.49 / 9.90 | 5 / 5 |
+| Offense | 5.59 / 7.21 | 7.97 / 10.12 | 4 / 4 |
+| Survival | 12.46 / 16.29 | 8.63 / 11.68 | 5 / 5 |
+
+Only victories contribute to fight means. Offense lost in stage four on
+seed 1. These are automated comparisons, not player win probabilities.
+45 unit and 29 browser checks passed; all 15 benchmark runs completed.
+
 ## 2026-12-23 | Home Again | Story, comfort and resuming a journey
 
 A red thread connects ten stops. Candy Waltz now has an animated moonlit

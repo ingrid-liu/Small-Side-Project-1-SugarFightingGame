@@ -3,6 +3,20 @@ const assert=require('node:assert/strict')
 const Foes=require('../../foes.js')
 const stages=[3,5,7,10]
 
+test('late bosses survive an opening twin burst but fit the solo-shot time budget',()=>{
+ const {cooldown}=require('../../gear.js')
+ for(const stage of [7,10]){
+  const b=Foes.create(stage)
+  const soloShots=Math.floor(30/cooldown([]))
+  assert.ok(b.hp<=soloShots-15)
+  for(let i=0;i<25;i++){
+   const volley={hits:0}
+   for(let j=0;j<2;j++)Foes.hit(b,{...b,volley})
+  }
+  assert.ok(b.hp>0)
+ }
+})
+
 test('each 30-second encounter has a distinct pattern and escalating pressure',()=>{
  const patterns=new Set()
  let lastCount=0,lastHealth=0
