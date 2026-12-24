@@ -15,6 +15,12 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | Journey album and closing credits
+
+- A cleared stage adds its existing story photograph, mastery stars and personal best to the album. Select a photo to travel to its map stop. No additional save data or duplicate art assets.
+- Credits are available from Settings without leaving a paused battle. Defeating the Sugar King reveals the homecoming postcard. Credits do not imply media clearance.
+- Checked the album at narrow, landscape and desktop sizes. A ten-stage deterministic replay unlocked all photos with 27 stars and a five-target chain. Passed 65 unit and 68 offline browser tests, including album navigation and spoiler checks, plus the extracted browser reinstall and Mac archive checks. Native Mac launch remains untested.
+
 ## 2026-12-23 | Offline archive restart and upgrade checks
 
 - Added a browser ZIP path using tar.exe on Windows and BSD tar on macOS. Retained Info-ZIP fallback on Unix and Mac app packaging. Validate the expected archive member list and compare both documents and the game.

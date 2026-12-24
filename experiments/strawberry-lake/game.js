@@ -220,6 +220,7 @@ function status(next){
   saveProgress()
  }
  get('other').hidden=!unlocked||get('room').hidden||state==='pause'
+ get('albumButton').hidden=!unlocked||!['won','ready','lost'].includes(state)
  const menu=get('other')
  menu.replaceChildren(new Option('Stages',''))
  for(let i=1;i<=highest;i++)menu.add(new Option(i+'  '+levels[i],String(i)))
@@ -622,7 +623,8 @@ get('sound').onclick=()=>{
 }
 const keys={ArrowLeft:'left',ArrowRight:'right'}
 window.onkeydown=e=>{
- if(e.target===get('practice')&&['Space','Enter'].includes(e.code)){
+ if(get('album').open)return
+ if([get('practice'),get('albumButton')].includes(e.target)&&['Space','Enter'].includes(e.code)){
   e.preventDefault()
   if(!e.repeat)e.target.click()
   return

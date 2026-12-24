@@ -57,6 +57,13 @@ Blocking a hit is fine; gaining a heart later won't undo damage. Separate
 wins count, so you can focus on one goal at a time. Extra stars never gate
 progress. Earn all 30 for **Star Master**.
 
+## Journey album
+
+After the first victory, **Album** shows one photograph per cleared stage,
+your stars and personal bests. Select a photograph to revisit that map
+stop. Open **Credits** here or in **Settings**. The final postcard changes
+after defeating the Sugar King.
+
 ## Sound and motion
 
 In **Settings**, adjust music and effects separately or turn on **Reduce

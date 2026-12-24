@@ -124,6 +124,7 @@ dialog output{font-size:14px;line-height:1.45}
 <button id="start">Start</button>
 <button id="practice" hidden>Practice</button>
 <button id="map" hidden>Map</button>
+<button id="albumButton" aria-haspopup="dialog" aria-controls="album" hidden>Album</button>
 <select id="other" aria-label="Jump to stage" hidden></select>
 <button id="room" disabled>Backpack</button>
 <button id="guide" aria-haspopup="dialog" aria-controls="book">Field Guide</button>
@@ -133,6 +134,30 @@ dialog output{font-size:14px;line-height:1.45}
 <button id="sound" title="Mute" aria-label="Mute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H3v6h3l5 4z"/><path id="waves" d="M15 9q3 3 0 6M18 5q7 7 0 14"/></svg></button>
 </footer>
 </main>
+<dialog id="album" aria-labelledby="albumTitle">
+<header>
+<strong id="albumTitle">Sugar Journey</strong>
+<button id="photos" aria-pressed="true">Album</button>
+<button id="credits" aria-pressed="false">Credits</button>
+<button id="closeAlbum" aria-label="Close album">&times;</button>
+</header>
+<div id="albumBody">
+<div id="collection">
+<div id="albumSummary"></div>
+<div id="prints"></div>
+</div>
+<div id="byline" hidden>
+<canvas id="postcard" width="640" height="360" aria-hidden="true"></canvas>
+<h2>Sugar Fighting</h2>
+<dl>
+<dt>Original Python game and creative direction</dt><dd>Ingrid</dd>
+<dt>Design, artwork and development</dt><dd>Ingrid with AI assistance</dd>
+<dt>Music and sound samples</dt><dd>Original project audio archive</dd>
+</dl>
+<p>Thank you for following Taro's thread.</p>
+</div>
+</div>
+</dialog>
 <dialog id="book" aria-labelledby="bookTitle">
 <header><strong id="bookTitle" tabindex="-1" autofocus>Field Guide</strong><button id="closeBook" aria-label="Close Field Guide">&times;</button></header>
 <div id="pages" role="group" aria-label="Gear"></div>
@@ -145,6 +170,7 @@ dialog output{font-size:14px;line-height:1.45}
 <label>Effects <input id="effectsLevel" type="range" min="0" max="100" value="65"><output id="effectsValue"></output></label>
 <label class="comfort">Reduce flashes <input id="quiet" type="checkbox"></label>
 <label class="comfort">Auto-play after story <input id="autoStory" type="checkbox"></label>
+<button id="aboutGame" aria-haspopup="dialog" aria-controls="album">Credits</button>
 <section id="saveMenu">
 <strong>Save data</strong>
 <button id="exportSave">Back up</button>
@@ -182,6 +208,39 @@ dialog output{font-size:14px;line-height:1.45}
 <style>
 #other{background:#4d3052;color:#fff5e2;font:inherit;height:42px;border:0;padding:0 6px;max-width:160px}
 #chain{min-width:110px}
+#aboutGame{margin:4px 16px 12px}
+#album{width:min(1100px,96vw);max-height:94svh;background:#361b32}
+#album[open]{display:flex;flex-direction:column}
+#album header{background:#512744;gap:6px}
+#albumTitle{font: bold 24px Georgia,serif;color:#ffe3a3}
+#album button[aria-pressed=true]{color:#361b32;background:#ffd868}
+#albumBody{overflow:auto;overscroll-behavior:contain}
+#collection{padding:16px}
+#albumSummary{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:2px 0 16px;color:#ffdf96}
+#prints{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:15px}
+#prints button{display:grid;grid-template-rows:auto 36px minmax(22px,auto);align-items:center;gap:5px;padding:7px;background:#fff4dd;color:#441930;box-shadow:0 4px #1e0d1c;font-size:14px}
+#prints canvas,#postcard{cursor:inherit}
+#prints button:enabled:hover,#prints button:focus-visible{outline:3px solid #ffa6bd;outline-offset:2px}
+#prints button:disabled{background:#56324c;color:#e1b4c8;cursor:default}
+#prints canvas,#postcard{image-rendering:auto}
+#prints .unknown{display:grid;place-items:center;aspect-ratio:16/9;background:#47233d;border:2px dashed #96647e;font:italic bold 34px Georgia,serif}
+#prints small{display:flex;justify-content:space-between;align-items:center;gap:3px;font-size:13px}
+#prints small canvas{width:54px;height:18px;image-rendering:pixelated}
+#byline{max-width:580px;margin:auto;text-align:center;padding:18px}
+#byline h2{font:italic bold 32px Georgia,serif;margin:14px 0;color:#ffdf96}
+#byline dt{font:14px sans-serif;color:#f8b3ca}
+#byline dd{margin:4px 0 16px}
+#byline p{font:italic 19px Georgia,serif;color:#ffdf96}
+@media(max-width:950px){#prints{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:585px){
+ #album header{padding:6px}
+ #albumTitle{font-size:17px}
+ #collection{padding:10px}
+ #albumSummary{font-size:12px}
+ #prints{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #prints button{font-size:12px;padding:4px}
+ #prints small{flex-wrap:wrap;font-size:11px;justify-content:center}
+}
 #mixer{width:min(420px,94vw);padding-bottom:18px}
 #mixer label{display:grid;grid-template-columns:75px 1fr 48px;align-items:center;gap:12px;padding:12px 16px}
 #mixer input{width:100%;accent-color:#ffd868}
