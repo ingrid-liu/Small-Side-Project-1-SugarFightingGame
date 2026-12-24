@@ -13,9 +13,13 @@ on every supported platform.
 | Future candidate | iOS and Android | Complete the same challenge comfortably with touch controls on a phone. |
 
 These are targets. The [private previews](../experiments/strawberry-lake/README.md#private-desktop-previews)
-include a Chromium-tested offline archive and an Apple silicon application
-whose launch remains unverified. Windows testing and hosted delivery remain
-open. Mobile has no committed version or date.
+include an offline browser archive and an Apple silicon application.
+[Desktop checks](https://github.com/ingrid-liu/Small-Side-Project-1-SugarFightingGame/actions/runs/51519072593)
+passed ten stages, restart and reinstall in Windows Edge and Mac Chromium,
+both offline and over loopback. The Mac application passed isolated WebKit
+startup and controls, not a visible Finder launch or native full playthrough.
+Clean-machine usability and public hosting remain open. Mobile has no
+committed version or date.
 
 ## Delivery checkpoints
 

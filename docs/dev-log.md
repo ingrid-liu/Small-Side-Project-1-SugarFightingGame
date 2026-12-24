@@ -11,9 +11,13 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Preserve the prototype | Done locally | [Original snapshot](../legacy/SugarFighting_prototype.py) and assets retained in the checkout. |
 | Campaign | Playable | [Player guide](../experiments/strawberry-lake/PLAYER.md): ten stages, five bosses, a practice drill and thirty mastery stars. |
 | Runtime and tooling | Playtest | [Offline browser build](../experiments/strawberry-lake/build.cjs) with separate Node and Chromium tests. Python work remains separate. |
-| Desktop delivery | Partial | [Packaging](../experiments/strawberry-lake/desktop/package.cjs) and archive checks pass. Verify launch on a Mac desktop and play on Windows hardware. |
+| Desktop delivery | Private preview | [Hosted tests](https://github.com/ingrid-liu/Small-Side-Project-1-SugarFightingGame/actions/runs/51519072593) passed Windows Edge, Mac Chromium and isolated WebKit launch. Check visible desktop play and signed distribution on clean machines. |
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
+
+## 2026-12-23 | Hosted desktop checks passed
+
+[Run 51519072593](https://github.com/ingrid-liu/Small-Side-Project-1-SugarFightingGame/actions/runs/51519072593) at 2a346b1 passed both archive and loopback ten-stage campaigns, reinstall, restart, save and recap. Windows x64 build 26100, Edge 159.0.4402.55: first ready 1415 ms offline / 3245 ms HTTP. Mac arm64 Darwin 24.6.0, Chromium 151.0.7922.34: 829 ms offline / 2657 ms HTTP. The Mac app launched with isolated WebKit storage and passed controls, rendering, draft and retry. Local sandbox SIGABRT remains unexplained. Visible Finder launch, real keyboard focus, speaker output, scaling, signed distribution and hosted delivery still need verification.
 
 ## 2026-12-23 | Windows archive path fix
 
