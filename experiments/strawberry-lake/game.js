@@ -316,6 +316,8 @@ function status(next,restoring=false){
  get('leave').hidden=state!=='pause'||!!s.practice||!!s.rehearsal
  get('rehearse').hidden=state!=='lost'||!s.boss||!!s.rehearsal
  get('endRehearsal').hidden=!s.rehearsal
+ get('endRehearsal').textContent=s.rushRun?English.rush.exit:ui.exit
+ get('bossRush').hidden=state!=='recap'||!completed
  get('practice').hidden=state!=='ready'&&!s.practice
  get('practice').textContent=s.practice?ui.exit:ui.practice
  get('room').hidden=!!s.rehearsal||!!s.practice||['play','enter','draft','intro','map'].includes(state)
@@ -363,7 +365,7 @@ function status(next,restoring=false){
   records[stage]=max(records[stage],s.score)
   saveProgress()
  }
- get('newJourney').hidden=!completed||!['ready','won','recap'].includes(state)||saves.protected()
+ get('newJourney').hidden=!!s.rehearsal||!completed||!['ready','won','recap'].includes(state)||saves.protected()
  get('other').hidden=!unlocked||get('room').hidden||state==='pause'
  get('albumButton').hidden=!!s.rehearsal||!unlocked||!['won','ready','lost','recap'].includes(state)
  const menu=get('other')
@@ -375,6 +377,7 @@ function status(next,restoring=false){
   pause:ui.resume,won:stage<finalStage?ui.next:ui.replay,lost:ui.retry
  })[state]
  if(s.rehearsal&&result)get('start').textContent=ui.repeatDrill
+ if(s.rushRun)BossRush.controls(result)
 }
 function travel(from,to){
  stop=max(1,min(highest,to))
@@ -415,6 +418,7 @@ function toggle(destination=0){
  if(!plate)return
  startAudio()
  if(state==='practiced')return Practice.start()
+ if(s.rushRun&&(state==='lost'||state==='won'))return BossRush.next()
  if(s.rehearsal&&(state==='lost'||state==='won'))return Rehearsal.start()
  if(!destination&&state==='ready'&&completed){
   stage=finalStage
@@ -514,7 +518,7 @@ function resolveLink(link){
 }
 function graze(x){
  s.xp++
- if(!s.practice&&!s.rehearsal)s.threadUntil=s.t+Chain.threadSeconds
+ if(!s.practice&&(!s.rehearsal||s.rushRun))s.threadUntil=s.t+Chain.threadSeconds
  const prime=!s.parry&&s.ids.includes('parry')
  if(prime){
   s.parry=true
@@ -653,6 +657,7 @@ function advance(dt){
  if(result){
   // Targets disappear on lock. Credit the delayed hits before saving the score.
   s.links.forEach(resolveLink)
+  if(s.rushRun)BossRush.finish()
   status(result)
  }else if(!s.picked&&s.xp>=8)draft()
 }
@@ -867,7 +872,8 @@ function draw(){
  if(s.parry)label('2x',144,34,14,'white',true)
  box(608,14,176,39)
  label(hud.score,640,34,15,pink,false,54)
- label(String(s.score).padStart(6,'0'),725,34,20,'white',false,106)
+ const score=s.rushRun?s.rushRun.score+(['play','pause'].includes(state)?s.score:0):s.score
+ label(String(score).padStart(6,'0'),725,34,20,'white',false,106)
  if(s.power===100){
   box(285,402,230,34,s.parry?pink:'#cafa69')
   box(293,407,27,24)
@@ -897,6 +903,7 @@ function draw(){
   const remaining=max(0,Math.ceil(60-s.t))
   box(15,402,72,34);label(remaining===60?'1:00':'0:'+String(remaining).padStart(2,'0'),51,420,18)
  }
+ if(s.rushRun)return BossRush.hud()
  if(s.rehearsal)return Rehearsal.hud()
  if(state==='lost')return lossFrame()
  if(state==='pause'){
@@ -937,7 +944,8 @@ function loop(now){
 }
 get('start').onclick=()=>toggle()
 get('rehearse').onclick=Rehearsal.start
-get('endRehearsal').onclick=Rehearsal.exit
+get('bossRush').onclick=BossRush.start
+get('endRehearsal').onclick=()=>s.rushRun?BossRush.exit():Rehearsal.exit()
 function back(){
  if(s.rehearsal)return
  if(state==='won'&&stage===finalStage)return status('recap')
@@ -988,7 +996,7 @@ window.onkeydown=e=>{
  }
  if(!keys[e.code]&&!['Enter','Escape','Space','KeyX'].includes(e.code))return
  e.preventDefault();if(e.repeat)return
- if(e.code==='Escape'&&s.rehearsal&&['won','lost'].includes(state))return Rehearsal.exit()
+ if(e.code==='Escape'&&s.rehearsal&&['won','lost'].includes(state))return get('endRehearsal').click()
  if(e.code==='Escape'&&(['intro','map','recap'].includes(state)||state==='won'&&stage===finalStage))return back()
  if(state==='map'&&keys[e.code]){
   if(button&&e.target!==get('start'))get('start').focus({preventScroll:true})

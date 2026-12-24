@@ -15,6 +15,12 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-24 | Postgame Boss Rush
+
+- Unlock a five-fight time challenge on the completed recap. Draft one card between bosses, reset hearts and defenses per round, and retain cumulative points and combat time.
+- Keep the fastest clear separate from campaign data. Check exits from drafts, pauses and results, restarts and slower clears after reload.
+- All 297 unit, browser and dodge tests passed, including a five-boss movement replay. Verified ten-stage offline and both loopback builds on Mac Chromium. Native package checks passed; visible launch was not tested.
+
 ## 2026-12-24 | Map turns and destination feedback
 
 - Redirect a walk with arrow taps or unlocked markers. Preserve the current position and animation clock, ease Mochi across turns and draw directional signs only along the remaining route.

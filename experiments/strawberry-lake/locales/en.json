@@ -136,6 +136,22 @@
     "graze": "Two close dodges fill the chain meter.",
     "move": "Move left or right to slip past sweets."
   },
+  "rush": {
+    "title": "Boss Rush",
+    "exit": "Exit rush",
+    "restart": "Restart rush",
+    "next": "Pick a card",
+    "win": "Rush complete!",
+    "lost": "Rush over",
+    "clear": "Boss defeated!",
+    "best": "Best time: {seconds}s",
+    "record": "New best: {seconds}s",
+    "round": "RUSH {number} / 5",
+    "progress": "{count} / 5 defeated",
+    "result": "{score} points  /  {seconds}s",
+    "prepare": "Next: {boss}",
+    "label": "Boss Rush {number} of 5: {boss}"
+  },
   "practice": {
     "again": "Try again",
     "title": "PRACTICE",

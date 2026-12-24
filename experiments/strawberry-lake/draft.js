@@ -102,13 +102,25 @@ function openGuide(){
 }
 document.getElementById('guide').onclick=openGuide
 document.getElementById('closeBook').onclick=()=>get('book').close()
-function draft(){
+function draft(offer,heading,onPick){
  const modal=get('draft')
  status('draft')
- const buttons=Gear.offer(s.ids,Math.random,stage).map((card,i)=>{
+ get('choose').textContent=heading||ui.pick
+ const exit=get('exitDraft')
+ exit.hidden=!s.rushRun
+ exit.onclick=()=>{
+  if(!s.rushRun||!modal.open)return
+  modal.close()
+  BossRush.exit()
+ }
+ const buttons=(offer||Gear.offer(s.ids,Math.random,stage)).map((card,i)=>{
   const btn=cardFace(card,i)
   btn.onclick=()=>{
    if(!modal.open)return
+   if(onPick){
+    modal.close()
+    return onPick(card.id)
+   }
    s.ids.push(card.id)
    if(card.id==='freeze')s.ice=0
    if(card.id==='rush')s.rush=0
@@ -126,6 +138,7 @@ function draft(){
   if(!modal.open)return
   e.stopPropagation()
   if(e.code==='Tab')return
+  if(e.target===exit&&e.code==='Enter'&&!e.repeat)return
   e.preventDefault()
   if(e.repeat||e.isComposing||e.keyCode===229||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return
   if(['1','2','3'].includes(e.key))buttons[Number(e.key)-1].click()

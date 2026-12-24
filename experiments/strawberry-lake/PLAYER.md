@@ -91,6 +91,20 @@ of stars. **Replay** repeats the final fight from the start of the stage.
 On later visits, **Home Again** opens the recap. **View map** highlights
 the first stage still missing a star, or the final stage if you have all 30.
 
+## Boss Rush
+
+After clearing the campaign, open **Home Again > Boss Rush** to face
+Shortcake, Macaron Queen, Truffle, Molten Pudding and the Sugar King.
+You start without cards. Choose one of three before each subsequent
+fight. Keep those picks for the run, with full hearts and fresh defenses
+each round. Each boss has its usual campaign time limit.
+
+The fastest five-boss clear counts only combat time, excluding pauses
+and card selection. The record stays in this browser profile, separate
+from campaign backups. A loss ends the run. **Restart rush** returns to
+Shortcake. **Exit rush** returns to the recap without changing your
+campaign gear, scores or stars.
+
 ## Mastery
 
 Check **Map** for three stars per stage: clear it, clear it with a chain

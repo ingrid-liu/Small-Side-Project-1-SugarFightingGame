@@ -170,6 +170,7 @@ function recapFrame(){
   Mastery.row(g,col,row+20,Mastery.marks(true,record))
  })
  label(target?msg('hud','next',{level:levels[target]}):hud.master,x,252,17,gold,false,330)
+ BossRush.recap()
 }
 
 function homecoming(){

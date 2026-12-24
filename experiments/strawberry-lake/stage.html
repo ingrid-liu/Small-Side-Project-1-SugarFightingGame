@@ -59,6 +59,8 @@ dialog output{font-size:14px;line-height:1.45}
 @media(max-height:480px){dialog header,dialog section{padding:3px 6px}dialog output{font-size:11px}dialog button{min-height:32px}}
 #draft{width:min(720px,96vw);background:transparent;overflow:visible;text-align:center}
 #draft::backdrop{background:#241229cd}
+#exitDraft{margin-top:14px}
+#draft:has(#exitDraft:not([hidden])){overflow:auto;max-height:96svh;padding:10px}
 #draft h2{margin:0 0 18px;color:#fff2bc;text-shadow:0 3px #752f56;font-size:26px}
 #choices{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .card{--rim:#e8c497;--paper:#ffefd5;position:relative;display:grid;justify-items:center;align-items:center;grid-template-rows:24px 1fr 48px 46px;min-width:0;height:min(300px,69svh);padding:12px 4px;border:5px solid var(--rim);background:var(--paper);color:#402339;box-shadow:0 6px #44223f;overflow:hidden}
@@ -123,6 +125,7 @@ dialog output{font-size:14px;line-height:1.45}
 <footer>
 <span id="saveWarning" role="status" hidden>{{ui.saveWarning}}</span>
 <button id="start">{{ui.start}}</button>
+<button id="bossRush" hidden>{{rush.title}}</button>
 <button id="back" aria-keyshortcuts="Escape" hidden>{{ui.back}}</button>
 <button id="leave" aria-haspopup="dialog" aria-controls="leaveRun" hidden>{{ui.leave}}</button>
 <button id="practice" hidden>{{ui.practice}}</button>
@@ -256,7 +259,7 @@ dialog output{font-size:14px;line-height:1.45}
 </div>
 <section><output id="note"></output><button id="wear" hidden>{{ui.swap}}</button><button id="go">{{ui.play}}</button></section>
 </dialog>
-<dialog id="draft" aria-labelledby="choose"><h2 id="choose" tabindex="-1" autofocus>{{ui.pick}}</h2><div id="choices"></div></dialog>
+<dialog id="draft" aria-labelledby="choose"><h2 id="choose" tabindex="-1" autofocus>{{ui.pick}}</h2><div id="choices"></div><button hidden id="exitDraft">{{rush.exit}}</button></dialog>
 <style>
 #other{background:#4d3052;color:#fff5e2;font:inherit;height:42px;border:0;padding:0 6px;max-width:160px}
 #chain{min-width:110px}

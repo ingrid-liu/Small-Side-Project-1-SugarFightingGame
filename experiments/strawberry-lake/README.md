@@ -21,6 +21,11 @@ Scene music mix optionally applies the lab EQ presets to each active
 track without changing the effects bus.
 After the final boss, the ending stays on screen. Click Replay or focus
 it and press Enter to fight again. Space does not advance win or loss screens.
+The completed journey recap unlocks Boss Rush. Five back-to-back fights
+use campaign boss windows, a fresh kit at the start and four intervening
+drafts gated by the upcoming stage. Combat time and points accumulate
+across fights. Only the fastest completed time persists, under
+`taro.bossRush.bestMs`; the campaign snapshot and its backup never include it.
 Master mute is available during play. Game or system reduced motion also suppresses
 hit flashes and freezes decorative world animation.
 
@@ -280,6 +285,7 @@ tests by feature. Run the affected file during development, both layers
 before integration. The offline game itself needs no npm packages.
 
 - Boss only: `node --test tests/unit/boss.test.cjs`
+- Boss Rush rules, five-fight replay and save isolation: `node --test tests/unit/rush.test.cjs tests/browser/boss-rush.test.cjs`
 - Companion only: `node --test tests/unit/mochi.test.cjs`
 - Outfit rules and poses: `node --test tests/unit/wardrobe.test.cjs tests/unit/outfits.test.cjs`
 - Backpack and persistence: `node --test tests/browser/wardrobe.test.cjs`

@@ -80,6 +80,10 @@ function validate(catalog){
   bestScore:['score']
  })
  section('retryTips','title trade fire direct finish lead volley strike shell chocolate ice shift chain graze move',{})
+ section('rush','title exit restart next win lost clear',{
+  best:['seconds'],record:['seconds'],
+  round:['number'],progress:['count'],result:['score','seconds'],prepare:['boss'],label:['boss','number']
+ })
  section('practice','again title chain ready paused clear points boss win timeout same only',{
   graze:['count'],progress:['count'],damage:['dealt','total'],time:['seconds'],change:['amount']
  })
