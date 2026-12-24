@@ -98,6 +98,11 @@ function validate(catalog){
   stage:['number'],summary:['cards','progress','score','stars','title'],
   current:['summary'],confirm:['backup','current'],compare:['backup','current']
  })
+ section('report','title copy copied manual local rating skip easy fair hard ready pause won lost timeout recap normal double volley chocolate bolt vent lightning press crown',{
+  build:['id'],stage:['name','number','result'],run:['life','score','time'],
+  boss:['hp','max','name','time'],shots:['charged','shots'],chain:['best','grazes'],
+  kit:['cards'],used:['cards'],cause:['source']
+ })
  section('ui',`
   startup retry title brand windowTitle saveWarning start back leave practice rehearse exit
   map album story chapter previousScene nextScene jump room guide equipment settings chainTitle empty mute unmute leaveTitle leaveNote

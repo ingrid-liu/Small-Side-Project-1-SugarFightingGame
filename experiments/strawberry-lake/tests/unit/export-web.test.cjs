@@ -14,6 +14,9 @@ test('web preview references only verified game media and cannot overwrite an ex
  exportWeb(dir)
  assert.throws(()=>exportWeb(dir),{code:'EEXIST'})
  const html=fs.readFileSync(path.join(dir,'index.html'),'utf8')
+ const id=html.match(/const buildId='([a-f0-9]{12})'/)?.[1]
+ assert.ok(id)
+ assert.ok(require('../../build.cjs').build().includes("const buildId='"+id+"'"))
  assert.doesNotMatch(html,/data:(image|audio)\/|(?:AUDIO|ASSET):[\w-]+\./)
  const expected=new Set(media.filter(m=>m.scope==='game').map(m=>m.sha256+path.extname(m.file)))
  const files=fs.readdirSync(path.join(dir,'assets'))

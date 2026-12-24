@@ -12,7 +12,7 @@ function messages(catalog){
 function renderLabels(html,catalog){
  const text=messages(catalog)
  const entities={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}
- const rendered=html.replace(/\{\{(ui|transfer|rush)\.(\w+)\}\}/g,(_,group,key)=>
+ const rendered=html.replace(/\{\{(ui|transfer|rush|report)\.(\w+)\}\}/g,(_,group,key)=>
   text(group,key).replace(/[&<>"']/g,c=>entities[c]))
  if(rendered.includes('{{'))throw Error('Malformed UI reference')
  return rendered

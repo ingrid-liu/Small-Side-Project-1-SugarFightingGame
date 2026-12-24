@@ -153,6 +153,14 @@ from campaign backups. A loss ends the run. **Restart rush** returns to
 Shortcake. **Exit rush** returns to the recap without changing your
 campaign gear, scores or stars.
 
+## Playtest feedback
+
+Open **Settings > Playtest report** while paused or on the result screen.
+Choose a difficulty rating if you like, then use **Copy report**. If copying
+is blocked, copy the selected text manually. Nothing is sent automatically.
+The report describes only this attempt, not your save code or device.
+On the title screen and recap, it identifies the build without run details.
+
 ## Mastery
 
 Check **Map** for three stars per stage: clear it, clear it with a chain

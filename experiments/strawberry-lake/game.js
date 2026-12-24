@@ -79,6 +79,7 @@ const mix={music:22,effects:65}
 const ui=English.ui
 const collection=English.collection
 const hud=English.hud
+initReport()
 const storyMusic=get('storyMusic'),bossMusic=get('bossMusic')
 const battleMusic=get('battleMusic')
 const tracks=['music','thread','rushTrack','originalTrack'].map(id=>{
@@ -260,6 +261,7 @@ function saveProgress(){
 }
 function reset(kit=checkpoint){
  s={ids:[...kit],used:[],xp:0,picked:false,parry:false,rush:0,world:0,ice:0,spawned:0,
+    volleys:0,charges:0,grazes:0,
     x:458,t:0,life:3,damage:0,score:0,power:0,streak:0,lastKill:0,best:0,dist:0,face:1,moving:false,
     shot:0,queued:false,flash:0,safe:0,wave:0,next:1.45,rain:6,shots:[],fx:[],links:[],sweets:[],applied:new Set()}
  refreshKit()
@@ -508,6 +510,7 @@ function burst(x,y,label,col){
  s.fx.push({x,y,label,col,age:0})
 }
 function shoot(){
+ s.volleys++
  s.fired=true
  soundEffect('shot')
  if(s.pet){
@@ -541,6 +544,7 @@ function charge(amount){
 }
 function special(){
  if(state!=='play'||s.power<100)return
+ s.charges++
  s.fired=true
  s.power=0;s.streak=0;s.flash=.18;soundEffect('launch')
  s.shots.push({...Chain.launch(s.x),parry:s.parry,stitch:s.ids.includes('stitch'),thread:Chain.threaded(s)})
@@ -581,6 +585,7 @@ function resolveLink(link){
  s.chainToast={points:link.chain.points,n:link.n,parry:link.parry,thread,until:s.t+(thread?1.6:1.1)}
 }
 function graze(x,amount=35){
+ s.grazes++
  s.xp++
  if(!s.practice&&(!s.rehearsal||s.rushRun))s.threadUntil=s.t+Chain.threadSeconds
  const prime=!s.parry&&s.ids.includes('parry')
@@ -626,6 +631,7 @@ function advance(dt){
   if(!s.boss){
    s.encounter=Chain.encounterFor(stage)
    s.boss=s.encounter.create(stage)
+   s.arrival=s.t
    if(bossMusic.checked)get('rushTrack').currentTime=0
    syncAudio()
    get('encounter').textContent=battleText('arrived',stage,{health:s.boss.hp})

@@ -9,7 +9,7 @@ const groups={
  combat:'boss-aim boss-rush boss-windows chain-aim chain-end chain-sparks cherry cocoa-guards counter direct-practice encounters feedback hazard-juice juicer practice recoil strike thread-combo volcano',
  progress:'album campaign enemy-guide finale-gear guide journey loot map-mochi map-reroute mastery new-journey opal recap retry transfer wardrobe',
  story:'boss-finish expressions mochi-welcome opening story-clock story-props story-return storybook thread-wipe',
- interface:'comfort frame-budget navigation slice startup text-fit'
+ interface:'comfort frame-budget navigation report slice startup text-fit'
 }
 function discover(folder){
  return fs.readdirSync(path.join(__dirname,folder)).filter(f=>f.endsWith('.test.cjs')).sort()

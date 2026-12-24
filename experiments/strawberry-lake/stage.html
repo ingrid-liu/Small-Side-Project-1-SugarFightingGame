@@ -222,6 +222,13 @@ dialog output{font-size:14px;line-height:1.45}
 <output id="gearDetail" aria-live="polite"></output>
 <p><b>{{ui.chainLabel}}</b> {{ui.charge}} <b>X</b> {{ui.launch}}</p>
 </dialog>
+<dialog id="report" aria-labelledby="reportTitle">
+<header><strong id="reportTitle">{{report.title}}</strong><button id="closeReport" aria-label="{{ui.close}}">&times;</button></header>
+<section><label for="rating">{{report.rating}}</label>
+<select id="rating"><option value="skip">{{report.skip}}</option><option value="easy">{{report.easy}}</option><option value="fair">{{report.fair}}</option><option value="hard">{{report.hard}}</option></select></section>
+<textarea id="reportText" aria-label="{{report.title}}" readonly spellcheck="false" rows="12"></textarea>
+<section><output id="reportStatus"></output><button id="copyReport">{{report.copy}}</button></section>
+</dialog>
 <dialog id="mixer" aria-labelledby="mixTitle">
 <header><strong id="mixTitle">{{ui.settings}}</strong><button id="closeMix" aria-label="{{ui.closeMix}}">&times;</button></header>
 <label>{{ui.music}} <input id="musicLevel" type="range" min="0" max="100" value="22"><output id="musicValue"></output></label>
@@ -234,6 +241,7 @@ dialog output{font-size:14px;line-height:1.45}
 <label class="comfort">{{ui.reduceMotion}} <input id="reduceMotion" type="checkbox"></label>
 <label class="comfort">{{ui.autoStory}} <input id="autoStory" type="checkbox"></label>
 <button id="aboutGame" aria-haspopup="dialog" aria-controls="album">{{ui.credits}}</button>
+<button id="showReport" aria-haspopup="dialog" aria-controls="report">{{report.title}}</button>
 <section id="saveMenu">
 <strong>{{ui.save}}</strong>
 <button id="exportSave">{{ui.export}}</button>
@@ -296,6 +304,11 @@ dialog output{font-size:14px;line-height:1.45}
 #other{background:#4d3052;color:#fff5e2;font:inherit;height:42px;border:0;padding:0 6px;max-width:160px}
 #chain{min-width:110px}
 #aboutGame{margin:4px 16px 12px}
+#report{width:min(460px,94vw);max-height:94svh;overflow:auto}
+#report header{color:#ffdc89}
+#rating{font:inherit;background:#552e4a;color:white;padding:6px}
+#reportText{display:block;width:calc(100% - 28px);margin:8px 14px;padding:12px;resize:vertical;font:14px/1.5 monospace;background:#261426;color:#fff5e2;border:1px solid #976982}
+#copyReport{background:#ffdc89;color:#432234}
 #leaveRun{width:min(94vw,420px);padding:10px}
 #leaveNote{font:16px/1.5 sans-serif;margin:8px 14px}
 #leaveTitle{color:#ffe3a3;font-size:19px}

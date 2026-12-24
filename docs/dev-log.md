@@ -15,6 +15,11 @@ Updated 2026-12-24 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-24 | Local playtest reports and build identity
+
+- Build b3edff5d1f92 identifies the assembled HTML, English text, scripts and game media across both exports. Settings offers an optional difficulty rating and a copy-only attempt summary. No automatic submission or save data is included.
+- Passed 20 focused tests plus local desktop checks for the offline archive, HTTP builds, campaign replay, reinstall, restart, recap and Mac bundle. Native Finder launch was not tested. The earlier hosted Windows check at 5b86ad4 passed; GitHub cancelled its Mac job before allocating a runner.
+
 ## 2026-12-24 | Twin Scarves at 15 stars
 
 - Unlock a matching pair halfway to Star Master. Choose the scarves in Keepsakes without replacing boots, clips or badges. Show them on the shelf, in combat and along the route. Preserve the choice in optional version-one save data.
