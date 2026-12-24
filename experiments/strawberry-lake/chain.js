@@ -5,8 +5,13 @@ const Chain=(()=>{
  const tower=typeof module==='undefined'?Tower:require('./tower.js')
  function launch(x){return {x,y:261,v:460,chain:true}}
  function contact(sweets,shot){
-  return sweets.find(m=>!m.dead&&m!==shot.previous&&
-   Math.hypot(m.x-shot.x,m.y-shot.y)<(m.radius||30)+(shot.chain?12:0))
+  const bonus=shot.chain?12:0
+  return sweets.find(m=>{
+   if(m.dead||m===shot.previous)return false
+   const radius=(m.radius||30)+bonus
+   const dy=m.y-shot.y
+   return Math.abs(dy)<radius&&Math.hypot(m.x-shot.x,dy)<radius
+  })
  }
  function path(first,sweets,ids){
   const targets=[first],limit=ids.includes('pulse')?5:4

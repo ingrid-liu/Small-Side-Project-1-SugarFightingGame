@@ -15,6 +15,10 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | Chain contact performance
+
+Reject vertical misses before computing radial distance. An in-memory Node 25.9 M5 comparison across 7,689 simulated frames matched predicted routes; busy preview p95 fell from 1.20–1.50 ms to 0.32–0.56 ms, excluding rendering. Six contact and browser chain tests passed. Both local campaigns and Mac bundle validation passed; native launch not rerun.
+
 ## 2026-12-23 | Mochi joins the journey
 
 Mochi runs into the first result panel, celebrates and explains the shooting assist. Reduced motion skips to the settled portrait. The study scene and screen reader announcements carry the story forward. Two targeted suites passed (30 and 10 tests, overlapping), plus offline and HTTP campaign checks and Mac bundle validation. Windows Edge and Mac WebKit passed on ecf89ab before the portrait change.
