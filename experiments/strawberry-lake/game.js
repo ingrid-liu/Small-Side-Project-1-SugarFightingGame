@@ -270,6 +270,8 @@ function spawn(x,y,kind,pattern){
   const {role,roll}=pattern
   if(pattern.swarm){
    Object.assign(candy,{swarm:true,type:'normal',hp:1,radius:30,gap:45,v:105})
+  }else if(role==='gummy'){
+   Object.assign(candy,{role,pair:pattern.pair,type:'normal',hp:1,radius:26,gap:41,v:110+s.t})
   }else if(role){
    Object.assign(candy,{role,type:'normal',hp:1,radius:28,gap:43,kind:role==='bounce'?0:1,
     v:role==='bounce'?145:88,vx:x<400?-168:168})
@@ -674,6 +676,15 @@ function advance(dt){
   // Charged shots break both shells; ordinary shots only peel one layer.
   if(!b.chain&&!Tower.damage(m)){burst(m.x,m.y,hud.crack,gold);continue}
   const points=hit(m,1,b.parry)
+  if(!b.chain){
+   const twin=Chain.partner(m,s.sweets)
+   if(twin){
+    twin.dead=true
+    s.score+=100
+    burst(twin.x,twin.y,hud.pair,gold)
+    soundEffect('chain')
+   }
+  }
   if(b.chain){
    // Share the running total only among targets locked by this shot.
    const route=Chain.path(m,s.sweets,s.ids)
@@ -762,6 +773,7 @@ function drawSweet(g,m,level){
   Tower.draw(g,{type:'chocolate',x,y:y-2})
   return
  }
+ if(m.role==='gummy')return Gummy.draw(g,m)
  if(m.role==='cannon')return Cherry.draw(g,m)
  if(m.role==='bolt')return Cherry.shot(g,m)
  if(m.role==='drop'){
@@ -940,6 +952,11 @@ function drawCombat(finishing=false){
   box(glow-9,291,18,4,'#fffdaa')
   box(glow-2,284,4,18,'white')
   g.restore()
+ }
+ if(stage===4)for(const m of s.sweets){
+  if(m.kind!==0||m.role!=='gummy')continue
+  const twin=Chain.partner(m,s.sweets)
+  if(twin)Gummy.link(g,m,twin,still?0:s.world)
  }
  s.sweets.forEach(sweet)
  if(Gear.frozen(s.ids,s.ice)){

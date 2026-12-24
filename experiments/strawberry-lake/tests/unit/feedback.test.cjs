@@ -3,6 +3,18 @@ const assert=require('node:assert/strict')
 const Waves=require('../../waves.js')
 const Gear=require('../../gear.js')
 
+test('red threads pair two bears in alternating forest waves, never in swarms',()=>{
+ for(const stage of [1,3,4,5,9])for(let i=0;i<16;i++){
+  const {group}=Waves.formation(stage,i,30,()=>.5)
+  const bears=group.filter(m=>m.role==='gummy')
+  if(stage!==4||i%2||i%5===3)assert.equal(bears.length,0)
+  else{
+   assert.deepEqual(bears.map(m=>[m.pair,m.kind]),[[i,0],[i,1]])
+   assert.equal(bears[0].y,bears[1].y)
+  }
+ }
+})
+
 test('formations vary within bounds and teach new threats in order',()=>{
  const samples=new Set()
  let seed=1

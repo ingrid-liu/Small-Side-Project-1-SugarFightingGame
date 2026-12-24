@@ -15,6 +15,12 @@ Updated 2026-12-24 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-24 | Gummy Forest: follow the red thread
+
+- Stage 4 introduces two gummy bears linked by the story thread. A direct shot clears the pair for one hit plus 100 bonus points; a charged shot prioritizes the twin. The guide and introduction explain the choice.
+- Verified 38 unit checks and 11 browser checks, including simultaneous shots, piercing, prediction, two complete campaign runs and all 30 stars. Checked pixel sprites and the 200-point result in a captured replay.
+- Earlier enemy drill revision f586e85 passed all 346 tests in [six hosted suites](https://github.com/ingrid-liu/Small-Side-Project-1-SugarFightingGame/actions/runs/51656280392).
+
 ## 2026-12-24 | Practice late enemies from the Field Guide
 
 - From the title or a paused run, rehearse three clean waves of Ricochet, Split Sweet or Cherry Cannon. Keep split targets and active shots in the drill until resolved. Restore the selected guide entry, stage, loadout and frozen campaign on exit.

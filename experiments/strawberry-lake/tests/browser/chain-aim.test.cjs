@@ -20,6 +20,43 @@ test('ricochet aim and collision ticks agree across display refresh rates',async
  assert.deepEqual(rows,Array(5).fill([2,2,120,0]))
 })
 
+test('a twin bonus is score only, pierce and simultaneous shots cannot double it',async()=>{
+ const result=await page().evaluate(()=>{
+  toggle(4)
+  s.sweets=[]
+  const pair=Waves.formation(4,0,1,()=>.5).group.slice(0,2)
+  for(const m of pair)spawn(m.x,185,m.kind,m)
+  const [a,b]=s.sweets
+  s.x=b.x
+  s.power=100
+  const route=Chain.preview(s,4).length
+  s.shots.push({x:a.x,y:a.y,v:328,pierce:true})
+  const blocked=Chain.preview(s,4).length
+  const alive=s.sweets.every(m=>!m.dead&&m.hp===1)
+  s.shots.push({x:b.x,y:b.y,v:328})
+  s.power=0
+  advance(1/120)
+  return [route,blocked,alive,s.sweets.length,s.score,s.best,s.xp,s.streak,s.power,s.links.length]
+ })
+ assert.deepEqual(result,[2,0,true,0,200,0,1,1,8,0])
+})
+
+test('charged shots follow the thread before a nearer target and score real links',async()=>{
+ const result=await page().evaluate(()=>{
+  toggle(4)
+  s.sweets=[]
+  s.power=100
+  s.x=400
+  for(const [x,kind] of [[400,0],[505,1]])spawn(x,220,kind,{role:'gummy',pair:0})
+  spawn(448,220,0)
+  const route=Chain.preview(s,4).map(m=>m.x)
+  special()
+  for(let i=0;i<36;i++)advance(1/120)
+  return [route,s.best,s.score,s.sweets.length]
+ })
+ assert.deepEqual(result,[[400,505,448],3,600,0])
+})
+
 test('preview predicts moving targets without changing combat',async()=>{
  const results=await page().evaluate(()=>{
   const rows=[]

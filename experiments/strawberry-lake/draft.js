@@ -67,7 +67,8 @@ function cardFace(card,i){
 function enemyPages(selected){
  const entries=[
   ['basic',1,{kind:2}],['double',3,{type:'double',hp:2}],
-  ['chocolate',3,{type:'chocolate'}],['triple',5,{type:'triple',hp:3}],
+  ['chocolate',3,{type:'chocolate'}],['gummy',4,{role:'gummy',kind:0}],
+  ['triple',5,{type:'triple',hp:3}],
   ['guard',5,{role:'guard',type:'chocolate'}],
   ['iced',6,{kind:0,iced:true}],['bounce',6,{role:'bounce',kind:0}],
   ['spitter',8,{role:'spitter',kind:1,cast:1}],['cannon',9,{role:'cannon'}]

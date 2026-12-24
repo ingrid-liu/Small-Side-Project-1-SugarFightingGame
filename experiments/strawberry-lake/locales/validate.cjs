@@ -27,7 +27,7 @@ function validate(catalog){
   record('stages',n,keys)
  }
  fields('gear',cards.map(card=>card.id))
- const enemies=['basic','double','chocolate','triple','guard','iced','bounce','spitter','cannon']
+ const enemies=['basic','double','chocolate','gummy','triple','guard','iced','bounce','spitter','cannon']
  fields('enemies',enemies.slice())
  for(const id of enemies)record('enemies',id,['name','note'])
  for(const {id} of cards)record('gear',id,['name','effect','note'])
@@ -61,7 +61,7 @@ function validate(catalog){
   unlockGear:['note','stage'],
   spentItem:['item']
  })
- section('hud','heal counter triple crack close parry graze lightning cannon guards press crown vent freeze score berry ready xp over blocked saved goalClear goalChain goalClean threeStars master stars clear complete perfect allClear thread',{
+ section('hud','heal counter triple crack close parry graze lightning cannon guards press crown vent freeze score berry ready xp over blocked saved goalClear goalChain goalClean threeStars master stars clear complete perfect allClear thread pair',{
   missing:['goals'],
   star:['amount'],
   chain:['count'],

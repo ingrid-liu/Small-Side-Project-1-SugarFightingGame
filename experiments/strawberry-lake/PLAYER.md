@@ -61,6 +61,11 @@ walls and bounce off the floor once. From stage 8, a marked sweet shows
 an exclamation point before spitting two small sweets. Shoot it early
 or include the pair in a chain. Missed sweets do not cost hearts.
 
+In Gummy Forest, a red thread connects two Gummy Twins. Shoot either
+bear for 100 extra points while both are present. This counts as one
+direct hit, not a Chain. A charged shot links the twins before jumping
+to other nearby targets.
+
 Truffle calls three Cocoa Guards before every other volley. Each shield
 blocks one shot. Break a lane, pierce it with Juicer or line up a Chain.
 The guards scatter after the volley and never fall on Taro.

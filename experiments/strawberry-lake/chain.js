@@ -20,10 +20,19 @@ const Chain=(()=>{
    return Math.abs(dy)<radius&&Math.hypot(m.x-shot.x,dy)<radius
   })
  }
+ function partner(first,sweets){
+  if(first.pair==null)return
+  return sweets.find(m=>m!==first&&!m.dead&&m.pair===first.pair)
+ }
  function path(first,sweets,ids){
   const targets=[first],limit=ids.includes('pulse')?16:12
   while(targets.length<limit){
    const from=targets.at(-1)
+   const twin=partner(from,sweets)
+   if(twin&&!targets.includes(twin)&&twin.y>0&&twin.y<375){
+    targets.push(twin)
+    continue
+   }
    let nearest,reach=gear.reach(ids)
    for(const m of sweets){
     if(m.dead||m.y<=0||m.y>=375||targets.includes(m))continue
@@ -75,7 +84,11 @@ const Chain=(()=>{
     if(b.pierce){b.pierce=false;b.previous=m}
     else b.dead=true
     if(b.chain)for(const target of path(m,sweets,s.ids))target.dead=true
-    else m.dead=tower.damage(m)
+    else if(tower.damage(m)){
+     m.dead=true
+     const twin=partner(m,sweets)
+     if(twin)twin.dead=true
+    }
    }
    probe.y-=dt*probe.v
    const first=contact(sweets,probe)
@@ -98,6 +111,6 @@ const Chain=(()=>{
   return miss
  }
  function preview(s,stage){return aim(s,stage).route}
- return {launch,contact,path,preview,aim,encounterFor,threadSeconds,threaded}
+ return {launch,contact,path,partner,preview,aim,encounterFor,threadSeconds,threaded}
 })()
 if(typeof module!=='undefined')module.exports=Chain

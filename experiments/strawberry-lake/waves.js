@@ -58,7 +58,8 @@ const Waves=(()=>{
   const swarm=stage>=3&&index%5===3
   const count=swarm?12:late?5:time>=15?4:3
   const cols=swarm?4:count
-  const spacing=62+Math.floor(rng()*23)
+  const paired=stage===4&&!swarm&&index%2===0
+  const spacing=paired?96+Math.floor(rng()*14):62+Math.floor(rng()*23)
   const span=spacing*(cols-1)
   const start=60+Math.floor(rng()*(680-span))
   const shape=Math.floor(rng()*3)
@@ -73,6 +74,9 @@ const Waves=(()=>{
     special&&stage>=8&&index%4===2?'spitter':
     special&&stage>=6&&index%3===1?'bounce':null
    group.push({x,y:-32-offset,kind,role,swarm,roll:rng()})
+  }
+  if(paired){
+   for(let i=0;i<2;i++)Object.assign(group[i],{role:'gummy',pair:index,kind:i,y:-32})
   }
   return {group,delay:(swarm?3.25:late?1.35:time>=15?2.05:2.85)*(.88+rng()*.24)}
  }
@@ -109,7 +113,7 @@ const Waves=(()=>{
   m.iced=stage===6&&!m.volley&&!m.swarm&&age>.6&&age<1.05
   if(!m.volley&&!m.swarm)switch(stage){
    case 2:sway=54*Math.sin(2.4*age);break
-   case 4:sway=side*72*Math.abs(Math.sin(age*2));break
+   case 4:sway=m.role==='gummy'?30*Math.sin(age*3):side*72*Math.abs(Math.sin(age*2));break
    case 5:sway=64*Math.sin(1.75*age+m.origin/190);break
    case 6:
     if(m.iced)rate=0

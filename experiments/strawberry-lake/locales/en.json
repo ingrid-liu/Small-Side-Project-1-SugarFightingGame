@@ -244,6 +244,7 @@
     "saved": "Saved!",
     "goalClear": "Clear",
     "goalChain": "Chain 3+",
+    "pair": "PAIR +100",
     "goalClean": "No HP lost",
     "missing": "Still needed: {goals}",
     "threeStars": "All three stars",
@@ -289,7 +290,7 @@
       "title": "Gummy Forest",
       "intro": "One tug, and Taro unravels a path through the gummy trees.",
       "return": "The bear dives into a jar. A red loop drifts down a chocolate river.",
-      "wave": "Bouncing pairs"
+      "wave": "Hit one bear to pop both"
     },
     "5": {
       "title": "Chocolate River",
@@ -347,6 +348,7 @@
     "basic": {"name":"Sugar Drop","note":"One hit pops it. Let it skim past for 35% Chain. Missed sweets cost no hearts."},
     "double": {"name":"Twin Macaron","note":"Two layers, two hits. A charged X shot breaks both at once."},
     "chocolate": {"name":"Quick Choco","note":"Small and 40% faster than a regular sweet. Shoot early or leave its lane."},
+    "gummy": {"name":"Gummy Twins","note":"Follow the red thread. Shoot either bear to pop both for +100 extra. Use X to chain through the pair first."},
     "triple": {"name":"Gold Stack","note":"The gold cap marks three layers. Spend X to break all three and link nearby sweets."},
     "guard": {"name":"Cocoa Guard","note":"Three shields block shots before every other Truffle volley. Pop one to open a lane or link all three with X."},
     "iced": {"name":"Ice Shell","note":"A crystal signals a brief stop. Shoot now or step aside before the sweet drops again."},

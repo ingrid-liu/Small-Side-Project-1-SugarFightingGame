@@ -61,7 +61,7 @@ for(const [name,role] of [['Split Sweet','spitter'],['Ricochet','bounce'],['Cher
  })
 }
 
-test('narrow guide paints nine enemies without advancing combat or losing gear',async()=>{
+test('narrow guide paints ten enemies without advancing combat or losing gear',async()=>{
  const p=page()
  await p.setViewportSize({width:335,height:580})
  const before=await p.evaluate(()=>{
@@ -78,7 +78,7 @@ test('narrow guide paints nine enemies without advancing combat or losing gear',
   return pixels.some((v,i)=>i%4===3&&v>0)&&c.clientWidth>0&&
    name.left>=bounds.left&&name.right<=bounds.right&&name.bottom<=bounds.bottom
  }))
- assert.deepEqual(portraits,Array(9).fill(true))
+ assert.deepEqual(portraits,Array(10).fill(true))
  await p.locator('#pages button').filter({hasText:'Cherry Cannon'}).click()
  assert.match(await p.innerText('#gearDetail'),/one second/)
  assert.ok(await p.evaluate(()=>get('book').scrollWidth<=get('book').clientWidth))
