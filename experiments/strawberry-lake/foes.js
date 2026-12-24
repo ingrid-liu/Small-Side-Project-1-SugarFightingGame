@@ -10,7 +10,9 @@ const Foes = (() => {
  function create(stage){
   const style=styles[stage]
   if(!style)return null
-  return {stage,hp:style.hp,maxHp:style.hp,warning,x:400,y:136,time:0,flash:0,next:2,wave:0,lanes:[],enraged:false}
+  const boss={stage,hp:style.hp,maxHp:style.hp,warning,time:0,flash:0,next:2,wave:0,lanes:[],enraged:false}
+  position(boss)
+  return boss
  }
  function pattern(b,playerX){
   const n=b.wave, side=n%2?-1:1
@@ -36,19 +38,35 @@ const Foes = (() => {
    }
   }
  }
+ function position(b){
+  const t=b.time
+  switch(b.stage){
+   case 3:b.x=400+214*Math.sin(.72*t);b.y=144+9*Math.sin(2.16*t);break
+   case 5:b.x=400+232*Math.sin(.85*t);b.y=150-24*Math.abs(Math.sin(2.55*t));break
+   case 7:{
+    // Land on each volley, then spring clear of the rising caramel.
+    const phase=((t+.1)%styles[7].period)/styles[7].period
+    b.x=400+202*Math.sin(.92*t)
+    b.y=210-74*4*phase*(1-phase)
+    break
+   }
+   case 10:{
+    // Reflect on independent axes without accumulating frame-step drift.
+    const bounce=u=>1-Math.abs(u%2-1)
+    b.x=158+484*bounce(.5+t/3)
+    b.y=136+86*bounce(t/1.28)
+    break
+   }
+  }
+  b.x=Math.round(b.x)
+  b.y=Math.round(b.y)
+ }
  function step(b,dt,spawn,playerX=400){
   if(!b.hp)return
   b.time+=dt
   const t=b.time
   b.flash=Math.max(0,b.flash-dt)
-  switch(b.stage){
-   case 3:b.x=400+214*Math.sin(.72*t);b.y=144+9*Math.sin(2.16*t);break
-   case 5:b.x=400+232*Math.sin(.85*t);b.y=150-24*Math.abs(Math.sin(2.55*t));break
-   case 7:b.x=400+202*Math.sin(.92*t);b.y=153-18*Math.sin(t*3.68)**4;break
-   case 10:b.x=400+226*Math.sin(.96*t);b.y=144+12*Math.sin(t*1.92);break
-  }
-  b.x=Math.round(b.x)
-  b.y=Math.round(b.y)
+  position(b)
   let eruption
   while(t>=b.next-b.warning){
    if(!b.lanes.length)b.lanes=pattern(b,playerX)

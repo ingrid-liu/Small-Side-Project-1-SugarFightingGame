@@ -98,6 +98,29 @@ test('half-health King honors pending lanes then increases speed and density',()
  assert.ok(drops.length>pending.length)
 })
 
+test('late bosses change altitude with bounded, reproducible paths',()=>{
+ for(const stage of [7,10]){
+  const b=Foes.create(stage),ys=[b.y]
+  let last=b.x,turns=0,sign=1
+  for(let frame=1;frame<=720;frame++){
+   Foes.step(b,1/60,()=>{})
+   assert.ok(Math.abs(b.y-ys.at(-1))<=3)
+   if(stage===7&&frame%126===120)assert.equal(b.y,210)
+   if(stage===10){
+    assert.ok(Math.abs(b.x-last)<=3)
+    if((b.x-last)*sign<0){turns++;sign*=-1}
+   }
+   ys.push(b.y)
+   last=b.x
+  }
+  if(stage===10)assert.equal(turns,4)
+  assert.ok(Math.max(...ys)-Math.min(...ys)>=70)
+  const single=Foes.create(stage)
+  Foes.step(single,12,()=>{})
+  assert.deepEqual([single.x,single.y],[b.x,b.y])
+ }
+})
+
 test('animated boss sprites stay in the playfield, clear of HUD',()=>{
  function render(b){
   const pixels=[]

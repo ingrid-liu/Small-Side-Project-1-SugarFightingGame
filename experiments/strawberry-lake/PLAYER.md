@@ -59,6 +59,10 @@ cannot track you after that. Step away from the marked spot, destroy
 the cherry before it fires, or pop its striped shot with a regular
 attack or Chain. Deep Freeze stops the countdown and the shot.
 
+Molten Pudding springs up after each volley and lands on the next
+attack. The Sugar King rebounds diagonally across the upper arena.
+Aim ahead of the crown and keep the marked escape lane in sight.
+
 Candy Magnet widens the near-miss zone by 30 pixels on both sides.
 Look for the cyan marks beside Taro while charging. Fiber Shield blocks
 the first hit. Second Chance saves you from a fatal hit with two hearts,

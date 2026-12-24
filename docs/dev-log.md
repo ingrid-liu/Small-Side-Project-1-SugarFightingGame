@@ -15,6 +15,12 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-24 | Late boss movement
+
+- Molten Pudding bounces on the attack clock. The Sugar King reflects independently on both axes, above Taro's lane. Keep warnings, health and deadlines unchanged.
+- Practice exposed a first-frame miss. Initialize every boss on its actual path. Check continuous movement, turns, timing and all five practice windows.
+- Verified the ten-stage offline archive and both loopback formats in Mac Chromium including restart and recap. Mac bundle checks passed without a visible launch.
+
 ## 2026-12-24 | The thread reaches the crown
 
 - Restore the story of Mochi joining the party in the first clear and its spoken announcement. Rotate the fairground spokes without moving the foreground. Pull the crown thread in sync with Taro's hand.
