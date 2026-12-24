@@ -2,6 +2,30 @@ const {test}=require('node:test')
 const assert=require('node:assert/strict')
 const {effectBus,musicFader}=require('../../mixer.js')
 
+test('sample windows stay in the existing recordings and close the volume envelope',()=>{
+ const {cues}=require('../../mixer.js')
+ const samples={point:{duration:.244},coin:{duration:.451},loss:{duration:.873}}
+ const calls=[]
+ const context={
+  currentTime:4,
+  createGain:()=>({connect(){},gain:{
+   setValueAtTime:(...args)=>calls.push(args),linearRampToValueAtTime:(...args)=>calls.push(args)
+  }}),
+  createBufferSource:()=>({connect:node=>node,start(...args){calls.push([this.buffer,...args]);this.onended()}})
+ }
+ const bus=effectBus(context)
+ bus.level(.65)
+ for(const [key,[id,gain,offset,duration]] of Object.entries(cues)){
+  calls.length=0
+  bus.play(key,samples[id])
+  assert.ok(offset+duration<=samples[id].duration)
+  assert.deepEqual(calls[0],[0,4])
+  assert.equal(calls[1][0],gain)
+  assert.deepEqual(calls[3],[0,4+duration])
+  assert.deepEqual(calls[4],[samples[id],4,offset,duration])
+ }
+})
+
 test('duplicate hits are rate limited and mute drops all tails',()=>{
  const output={gain:{},connect(){}}
  const context={currentTime:0,createGain:()=>output}

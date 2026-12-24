@@ -53,16 +53,23 @@ function cut(im,x,y,w,h){
 }
 const mix={music:22,effects:65}
 const fadeMusic=musicFader(get('music'))
-let audioStarted=false,effects,pointBuffer
+let audioStarted=false,effects
+const samples={}
+const clips=['point','coin','loss']
+function silentEffects(){
+ return muted||away||document.hidden||state==='pause'||!mix.effects
+}
+async function decodeClip(id){
+ const bytes=atob(get(id).src.split(',')[1])
+ samples[id]=await audio.decodeAudioData(Uint8Array.from(bytes,c=>c.charCodeAt(0)).buffer)
+}
 function startAudio(){
  audioStarted=true
  if(!audio&&window.AudioContext){
   try{audio=new AudioContext()}catch{return}
   effects=effectBus(audio)
-  effects.level(muted||away||document.hidden?0:mix.effects/100)
-  const bytes=atob(get('point').src.split(',')[1])
-  audio.decodeAudioData(Uint8Array.from(bytes,c=>c.charCodeAt(0)).buffer)
-   .then(buffer=>{pointBuffer=buffer}).catch(()=>{})
+  effects.level(silentEffects()?0:mix.effects/100)
+  for(const id of clips)decodeClip(id).catch(()=>{})
  }
  audio?.resume().catch(()=>{})
 }
@@ -74,9 +81,9 @@ function syncAudio(){
  const target=silent?0:mix.music/100*duck
  fadeMusic(target,stopped)
  effects?.level(stopped?0:mix.effects/100)
- for(const id of ['coin','loss']){
+ for(const id of clips){
   const clip=get(id)
-  clip.volume=silent?0:mix.effects/100
+  clip.volume=silent?0:mix.effects/100*(clip.paused?1:cues[id]?.[1]??1)
   if(stopped||!clip.volume)clip.pause()
  }
  if(!audioStarted||!target||stopped)music.pause()
@@ -84,9 +91,15 @@ function syncAudio(){
  get('sound').ariaLabel=get('sound').title=muted?'Unmute':'Mute'
  get('waves').setAttribute('d',muted?'M16 9l6 6m0-6-6 6':'M15 9q3 3 0 6M18 5q7 7 0 14')
 }
-function soundEffect(id){
- if(muted||away||document.hidden||!mix.effects)return
+function soundEffect(key){
+ if(silentEffects())return
+ const [id,gain]=cues[key]
+ if(samples[id]&&audio.state==='running')return effects.play(key,samples[id])
+ // Full recordings can still play without Web Audio. Never substitute an
+ // untrimmed whole clip for each shot while the sample bank is decoding.
+ if(key!==id)return
  const clip=get(id)
+ clip.volume=gain*mix.effects/100
  clip.currentTime=0
  clip.play().catch(()=>{})
 }
@@ -108,15 +121,18 @@ try{muted=localStorage.getItem('taro.muted')==='yes'}catch{}
 syncAudio()
 get('mix').onclick=()=>get('mixer').showModal()
 get('closeMix').onclick=()=>get('mixer').close()
-get('effectsLevel').onchange=()=>soundEffect('coin')
-function tone(freq,length=.09){
- if(!effects?.allow(freq))return
- const osc=audio.createOscillator(),gain=audio.createGain()
- osc.type='triangle';osc.frequency.value=freq;effects.connect(osc,gain)
- gain.gain.setValueAtTime(.09,audio.currentTime)
- gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+length)
- osc.start();osc.stop(audio.currentTime+length)
+// The preview is explicit even while the combat bus is paused.
+function stopPreview(){
+ get('coin').pause()
 }
+get('effectsLevel').onchange=()=>{
+ if(!get('mixer').open||muted||away||document.hidden||!mix.effects)return
+ const clip=get('coin')
+ clip.volume=cues.coin[1]*mix.effects/100
+ clip.currentTime=0
+ clip.play().catch(()=>{})
+}
+get('mixer').addEventListener('close',stopPreview)
 let checkpoint=[]
 const entries=[[],...initial.entries]
 function snapshot(){
@@ -155,6 +171,8 @@ function status(next){
  canvas.setAttribute('aria-label',title)
  if(!['pause','draft'].includes(state)&&!(state==='play'&&resuming))get('encounter').textContent=state==='intro'?
   title+'. '+objective(stage)+'. '+forecast(stage)+'.':''
+ effects?.clear()
+ for(const id of clips)get(id).pause()
  syncAudio()
  if(next==='won'||next==='draft')soundEffect('coin')
  if(next==='lost')soundEffect('loss')
@@ -243,7 +261,7 @@ function toggle(destination=0){
  if(!destination&&state==='intro')return status(reduced()?'play':'enter')
  if(state==='ready'&&!destination&&!reduced()){
   status('enter')
-  return tone(660,.35)
+  return soundEffect('transition')
  }
  if(destination){
   stage=destination
@@ -256,6 +274,7 @@ function burst(x,y,label,col){
  s.fx.push({x,y,label,col,age:0})
 }
 function shoot(){
+ soundEffect('shot')
  if(s.pet){
   const assist=Mochi.assist(s.pet,s.sweets,s.boss)
   if(assist)s.shots.push(assist)
@@ -280,11 +299,11 @@ function releaseFire(source){
 function charge(amount){
  if(s.power===100)return
  s.power=min(100,s.power+amount)
- if(s.power===100)tone(980,.22)
+ if(s.power===100)soundEffect('charge')
 }
 function special(){
  if(state!=='play'||s.power<100)return
- s.power=0;s.streak=0;s.flash=.18;tone(620)
+ s.power=0;s.streak=0;s.flash=.18;soundEffect('launch')
  s.shots.push({x:s.x,y:261,v:460,chain:true})
 }
 function hit(m,n){
@@ -300,8 +319,7 @@ function hit(m,n){
   s.shot=min(s.shot,Gear.cooldown(s.ids,s.rush))
  }
  m.dead=true;s.score+=100*n
- if(n===1&&pointBuffer)effects.hit(pointBuffer)
- else tone(430*1.26**n)
+ soundEffect(n===1?'hit':'chain')
  burst(m.x,m.y,n===1?'+100':n+'x CHAIN',n===1?'white':gold)
  if(n>1)s.best=max(s.best,n)
 }
@@ -322,7 +340,7 @@ function advance(dt){
    s.encounter=stage===1?Shortcake:Foes
    s.boss=s.encounter.create(stage)
    get('encounter').textContent=bosses[stage]+' arrived. '+s.boss.hp+' HP.'
-   tone(220,.35)
+   soundEffect('arrival')
   }
   if(enemyDt)s.encounter.step(s.boss,enemyDt,spawn)
  }else if(!s.practice&&!s.warned&&countdown(stage,s.t)){
@@ -357,8 +375,7 @@ function advance(dt){
     if(!raging&&s.boss.enraged)get('encounter').textContent=bosses[stage]+' enraged.'
     b.dead=true
     s.score+=b.chain?300:100
-    if(!b.chain&&pointBuffer)effects.hit(pointBuffer)
-    else tone(b.chain?990:530)
+    soundEffect(b.chain?'chain':'hit')
     burst(b.x,b.y,b.chain?'Triple!':'+100',gold)
    }
    continue
@@ -397,7 +414,7 @@ function advance(dt){
    if(graze)s.xp++
    if(graze&&s.power<100){
     charge(50)
-    if(s.power<100)tone(850)
+    if(s.power<100)soundEffect('graze')
     burst(s.practice?m.x:s.x,242,'GRAZE',gold)
    }
   }
@@ -413,7 +430,6 @@ function advance(dt){
   for(const link of s.links){
    if(!link.done){hit(link.to,link.n);link.done=true}
   }
-  if(result==='won')tone(1047,.6)
   status(result)
  }else if(!s.picked&&s.xp>=8)draft()
 }
@@ -573,7 +589,7 @@ function loop(now){
   else Route.step(route,dt)
  }
  if(state==='intro'&&sceneTime>=5&&autoStory.checked&&!reduced())status('enter')
- if(state==='enter'&&(reduced()||sceneTime>=1.2)){status('play');tone(880,.3);dt=0}
+ if(state==='enter'&&(reduced()||sceneTime>=1.2)){status('play');soundEffect('transition');dt=0}
  while(state==='play'&&dt>0){advance(min(dt,1/120));dt-=1/120}
  draw()
  if(state==='enter')pixelDissolve(sceneTime/1.2,()=>{

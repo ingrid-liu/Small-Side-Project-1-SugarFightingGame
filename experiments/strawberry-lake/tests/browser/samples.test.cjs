@@ -1,0 +1,76 @@
+const {test}=require('node:test')
+const assert=require('node:assert/strict')
+const page=require('./game-fixture.cjs').useGame()
+
+test('explicit paused settings preview stops on close and respects mute',async()=>{
+ const p=page()
+ await p.click('#practice')
+ await p.click('#practice')
+ await p.emulateMedia({reducedMotion:'reduce'})
+ await p.click('#start')
+ await p.keyboard.press('Escape')
+ await p.click('#mix')
+ const preview=()=>p.evaluate(()=>{
+  get('effectsLevel').dispatchEvent(new Event('change'))
+  return [state,get('coin').paused,get('music').paused]
+ })
+ assert.deepEqual(await preview(),['pause',false,true])
+ await p.click('#closeMix')
+ await p.waitForFunction(()=>get('coin').paused)
+ await p.click('#sound')
+ await p.click('#mix')
+ assert.deepEqual(await preview(),['pause',true,true])
+})
+
+test('ten projectiles use one shot sample and combat tails stop on draft, loss and retry',async()=>{
+ const p=page()
+ await p.click('#map')
+ await p.waitForFunction(()=>audio.state==='running'&&clips.every(id=>samples[id]))
+ const result=await p.evaluate(()=>{
+  toggle(7)
+  s.ids=['storm','double']
+  const create=audio.createBufferSource.bind(audio)
+  const events=[]
+  audio.createBufferSource=()=>{
+   const voice=create()
+   const start=voice.start.bind(voice),stop=voice.stop.bind(voice)
+   voice.start=(when,offset,duration)=>{
+    events.push([clips.find(id=>samples[id]===voice.buffer),offset,duration])
+    start(when,offset,duration)
+   }
+   voice.stop=()=>{events.push('stop');stop()}
+   return voice
+  }
+  shoot()
+  const shots=s.shots.filter(b=>!b.pet).length
+  hit({x:200,y:150},2)
+  draft()
+  get('choices').firstElementChild.click()
+  status('lost')
+  toggle()
+  return {shots,events}
+ })
+ assert.equal(result.shots,10)
+ assert.deepEqual(result.events,[
+  ['point',.075,.045],['point',0,.24],'stop','stop',
+  ['coin',0,.45],'stop',['loss',0,.87],'stop'
+ ])
+})
+
+test('a failed sample decode leaves play and the media fallback usable',async()=>{
+ const p=page()
+ await p.evaluate(()=>{AudioContext.prototype.decodeAudioData=()=>Promise.reject(Error('codec unavailable'))})
+ await p.click('#map')
+ const result=await p.evaluate(()=>{
+  toggle(1)
+  const played=[]
+  for(const id of clips)get(id).play=()=>{played.push(id);return Promise.resolve()}
+  shoot()
+  hit({x:100,y:100},1)
+  status('lost')
+  get('sound').click()
+  soundEffect('coin')
+  return [played,s.score,state]
+ })
+ assert.deepEqual(result,[['loss'],100,'lost'])
+})

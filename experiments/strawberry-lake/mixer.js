@@ -1,3 +1,18 @@
+// Source clip, gain, source offset, maximum duration. Use only the original recordings.
+const cues={
+ shot:['point',.065,.075,.045],
+ hit:['point',.24,0,.12],
+ chain:['point',.34,0,.24],
+ graze:['coin',.15,.08,.1],
+ charge:['coin',.32,0,.3],
+ launch:['point',.3,.04,.18],
+ damage:['loss',.6,0,.23],
+ arrival:['loss',.36,.18,.28],
+ transition:['coin',.22,.03,.19],
+ coin:['coin',.48,0,.45],
+ loss:['loss',.85,0,.87]
+}
+
 // Own the live effect voices so pauses and mute also silence tails in flight.
 function effectBus(context){
  const output=context.createGain()
@@ -27,18 +42,22 @@ function effectBus(context){
   voice.onended=()=>active.delete(voice)
   voice.connect(envelope).connect(output)
  }
- function hit(buffer){
-  if(!allow('point'))return
+ function play(key,buffer){
+  if(!buffer||!allow(key))return
+  const [,gain,offset,limit]=cues[key]
+  const duration=Math.min(limit,buffer.duration-offset)
+  if(duration<=0)return
   const voice=context.createBufferSource(),volume=context.createGain()
   const now=context.currentTime
   voice.buffer=buffer
-  volume.gain.setValueAtTime(.24,now)
-  volume.gain.linearRampToValueAtTime(.24,now+.09)
-  volume.gain.linearRampToValueAtTime(0,now+.12)
+  volume.gain.setValueAtTime(0,now)
+  volume.gain.linearRampToValueAtTime(gain,now+duration*.05)
+  volume.gain.linearRampToValueAtTime(gain,now+duration*.75)
+  volume.gain.linearRampToValueAtTime(0,now+duration)
   connect(voice,volume)
-  voice.start(now,0,.12)
+  voice.start(now,offset,duration)
  }
- return {level,allow,connect,clear,hit}
+ return {level,allow,connect,clear,play}
 }
 
 // Ease the existing backing track under story beats and card decisions.
@@ -59,4 +78,4 @@ function musicFader(clip){
   pending=requestAnimationFrame(tick)
  }
 }
-if(typeof module!=='undefined')module.exports={effectBus,musicFader}
+if(typeof module!=='undefined')module.exports={effectBus,musicFader,cues}

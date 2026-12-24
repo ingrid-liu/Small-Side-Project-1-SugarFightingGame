@@ -4,16 +4,22 @@
 
 ## Current progress
 
-Updated 2026-12-23 · Phase 0, game vision and scope
+Updated 2026-12-23 · Ten-stage private playtest
 
 | Work | Status | Evidence or next checkpoint |
 | --- | --- | --- |
 | Preserve the prototype | Done locally | [Original snapshot](../legacy/SugarFighting_prototype.py) and assets retained in the checkout. |
-| Define the game | In progress | Audience, core moment and platforms recorded. Test simple controls and optional challenge. |
-| Runtime and tooling | Partially built | [Title scene](../src/sugar_fighting/scenes/title.py) exists. Verify launch and run [settings tests](../tests/test_settings.py). |
-| Platform feasibility | Planned | Run the [export experiment](platform-roadmap.md) before choosing an engine. |
-| Gameplay and audiovisual tests | In progress | First 60-second browser encounter ready for player feedback. |
-| Playable slice and release | In progress | Kitchen to Strawberry Lake and back playable. Validate difficulty with players. |
+| Campaign | Playable | [Player guide](../experiments/strawberry-lake/PLAYER.md): ten stages, five bosses, a practice drill and thirty mastery stars. |
+| Runtime and tooling | Playtest | [Offline browser build](../experiments/strawberry-lake/build.cjs) with separate Node and Chromium tests. Python work remains separate. |
+| Desktop delivery | Partial | [Packaging](../experiments/strawberry-lake/desktop/package.cjs) and archive checks pass. Verify launch on a Mac desktop and play on Windows hardware. |
+| Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
+| Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
+
+## 2026-12-23 | Sample-based gameplay mix
+
+- Replaced oscillator cues with short windows of the original project recordings. A single low-level shot cue covers the entire volley; hits, chains, grazes and ability cues share the four-voice budget.
+- Clear tails on state changes, including immediate retries. Settings can preview effects during pause without restarting the backing track. Failed decodes leave gameplay usable and retain whole-clip media fallback for rewards and defeat.
+- Verified 62 unit and 61 offline Chromium tests and both archive checks. Automated checks cover routing, levels and cancellation, not listening quality. Final audio and redistribution clearance remain open.
 
 ## 2026-12-23 | Taro wakes in the kitchen
 
