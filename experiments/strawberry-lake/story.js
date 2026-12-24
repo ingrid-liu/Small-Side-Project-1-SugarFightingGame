@@ -7,6 +7,39 @@ function outcome(stage,run){
  return null
 }
 
+function mapRecords(){
+ const cleared=clearedStages()
+ const record=mastery[stop-1]
+ const marks=Mastery.marks(stop<=cleared,record)
+ const total=Mastery.total(cleared,mastery)
+ box(0,400,800,50)
+ label(String(stop).padStart(2,'0')+'  '+levels[stop],126,415,16,gold)
+ label('Best '+records[stop]+'   Chain '+record.chain,126,436,14)
+ const goals=['Clear','Chain 3+','No HP lost']
+ const centers=[295,404,541]
+ marks.forEach((earned,i)=>{
+  Mastery.star(g,centers[i]-goals[i].length*4.6-15,424,earned)
+  label(goals[i],centers[i],426,15,earned?gold:'#ebcedf')
+ })
+ if(total===finalStage*3){
+  box(634,406,157,38,gold)
+  label('STAR MASTER',712,418,15,ink)
+  label('30 / 30',712,435,14,ink)
+ }else{
+  Mastery.star(g,675,424,true,3)
+  label(total+' / '+finalStage*3,737,426,18,gold)
+ }
+}
+
+function resultStars(x,y){
+ const marks=Mastery.marks(true,mastery[stage-1])
+ box(x-144,y-16,288,32,ink)
+ marks.forEach((on,i)=>Mastery.star(g,x-124+i*25,y-1,on,3))
+ const total=Mastery.total(clearedStages(),mastery)
+ label(total===finalStage*3?'STAR MASTER':s.newStars?'+'+s.newStars+' NEW':'STARS',x+1,y,14,gold)
+ label(total+' / '+finalStage*3,x+98,y,16)
+}
+
 function lakeClear(){
  const h=kitchen.height/2
  g.save()
@@ -14,6 +47,7 @@ function lakeClear(){
  g.drawImage(kitchen,0,0,kitchen.width,h,0,0,800,450)
  g.restore()
  box(447,302,334,130,'#36152cef')
+ resultStars(614,284)
  label('Stage Clear!',614,329,27,gold)
  label('Score '+s.score+'   Chain '+s.best,614,359,17)
  label((s.record?'New record!  ':'Best  ')+records[1],614,383,16)
@@ -24,7 +58,8 @@ function homecoming(){
  const still=reduced()
  Scenes.draw(g,kitchen,stage,sceneTime,'ending',still)
  box(479,54,300,147,'#36152ce6')
- label('10 / 10  ALL CLEAR',629,80,22,gold)
+ resultStars(629,36)
+ label(Mastery.total(clearedStages(),mastery)===finalStage*3?'A Perfect Journey':'10 / 10  ALL CLEAR',629,80,22,gold)
  label('Sugar King  '+s.score,629,115,19)
  label('Best chain  '+s.best,629,144,18)
  label((s.record?'New record  ':'Best score  ')+records[stage],629,173,17,pink)

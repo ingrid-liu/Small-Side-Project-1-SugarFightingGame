@@ -5,6 +5,7 @@ function saveSystem(gear,wardrobe,count,storage){
  const validScore=n=>Number.isSafeInteger(n)&&n>=0&&n<=999999999
  const validCard=(id,n)=>gear.cards.some(card=>card.id===id)&&gear.unlockStage(id)<n
  const stages=Array.from({length:count},(_,i)=>i+1)
+ const blank=()=>({chain:0,clean:false})
  function parse(text){
   if(typeof text!=='string'||text.length>limit)throw Error('Invalid backup size.')
   const data=JSON.parse(text)
@@ -16,13 +17,19 @@ function saveSystem(gear,wardrobe,count,storage){
     !Array.isArray(records)||records.length!==count||!records.every(validScore)||
     !Array.isArray(entries)||entries.length!==count||!outfit)throw Error('Invalid progress.')
   const clothes=wardrobe.restore(JSON.stringify(outfit),cleared)
+  const mastery=data.mastery===undefined?stages.map(blank):data.mastery
+  if(!Array.isArray(mastery)||mastery.length!==count)throw Error('Invalid challenges.')
   if(outfit.boots!==clothes.boots||outfit.clip!==clothes.clip)throw Error('Invalid outfit.')
   for(const n of stages){
+   const mark=mastery[n-1]
+   if(!mark||![0,2,3,4,5].includes(mark.chain)||typeof mark.clean!=='boolean'||
+     (n>cleared&&(mark.chain||mark.clean)))throw Error('Invalid challenge.')
    const ids=entries[n-1]
    if(!Array.isArray(ids)||ids.length>=n||new Set(ids).size!==ids.length||
       ids.some(id=>!validCard(id,n))||(n>highest&&(ids.length||records[n-1])))throw Error('Invalid stage.')
   }
-  return {game:'Sugar Journey',version:1,highest,completed,records,entries,wearing,outfit:clothes}
+  return {game:'Sugar Journey',version:1,highest,completed,records,entries,wearing,outfit:clothes,
+   mastery:mastery.map(({chain,clean})=>({chain,clean}))}
  }
  function legacy(read){
   const yes=name=>read('taro.'+name)==='yes'
@@ -43,7 +50,7 @@ function saveSystem(gear,wardrobe,count,storage){
    return ids.filter(id=>validCard(id,n))
   })
   const outfit=wardrobe.restore(read('taro.outfit'),completed?count:highest-1)
-  return {game:'Sugar Journey',version:1,highest,completed,records,entries,
+  return {game:'Sugar Journey',version:1,highest,completed,records,entries,mastery:stages.map(blank),
    wearing:badge&&read('taro.star')!=='felt',outfit}
  }
  let protectedSave=false,previous=null

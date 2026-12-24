@@ -62,6 +62,16 @@ and browsers where FLAC decoding is unavailable.
 This browser experiment uses simplified hitboxes. Ask
 players whether they can spot the safe route and trigger a chain deliberately.
 
+## Stage stars
+
+Each victory can earn three stars: clear, chain at least three sweets
+with one shot, and finish without losing a heart. A blocked hit is safe;
+adding a heart after damage does not restore eligibility. The map tracks
+the best chain on a win. Stars accumulate across replays, never gate new
+stages and travel with backups. Clearing all thirty earns Star Master.
+Older saves receive clear stars only. Select the star row or the stage
+marker to revisit a stop.
+
 ## Backpack
 
 Keepsakes records the first three rewards. Outfits unlocks one item per

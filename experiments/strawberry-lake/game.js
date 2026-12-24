@@ -41,6 +41,7 @@ unlocked=highest>=2
 musicBox=highest>=3
 let badge=highest>=4
 const records=[0,...initial.records]
+const mastery=initial.mastery
 get('saveWarning').hidden=!saves.protected()
 function cut(im,x,y,w,h){
  const a=surface(w,h)
@@ -120,7 +121,7 @@ let checkpoint=[]
 const entries=[[],...initial.entries]
 function snapshot(){
  return {game:'Sugar Journey',version:1,highest,completed,wearing,
-  records:records.slice(1),entries:entries.slice(1),outfit:selectedClothes()}
+  records:records.slice(1),entries:entries.slice(1),outfit:selectedClothes(),mastery}
 }
 function saveProgress(){
  const saved=saves.store(snapshot())
@@ -129,7 +130,7 @@ function saveProgress(){
 }
 function reset(){
  s={ids:[...checkpoint],used:[],xp:0,picked:false,rush:0,world:0,ice:0,spawned:0,
-    x:458,t:0,life:3,score:0,power:0,streak:0,lastKill:0,best:0,dist:0,face:1,moving:false,
+    x:458,t:0,life:3,damage:0,score:0,power:0,streak:0,lastKill:0,best:0,dist:0,face:1,moving:false,
     shot:0,queued:false,flash:0,safe:0,wave:0,next:1.45,rain:6,shots:[],fx:[],links:[],sweets:[],applied:new Set()}
  refreshKit()
  ;[[426,117,0],[627,205,1],[267,296,2],[585,26,2],[202,-34,0]].forEach(([x,y,k])=>spawn(x,y,k))
@@ -161,6 +162,11 @@ function status(next){
  get('room').textContent='Backpack'
  if(next==='won'||next==='lost'){
   const first=next==='won'&&stage>clearedStages()
+  if(next==='won'){
+   const before=Mastery.marks(!first,mastery[stage-1])
+   mastery[stage-1]=Mastery.update(mastery[stage-1],s)
+   s.newStars=Mastery.marks(true,mastery[stage-1]).filter((on,i)=>on&&!before[i]).length
+  }
   s.gift=first?Wardrobe.items.find(item=>item.stage===stage):null
   if(first&&stage===3){
    badge=wearing=true
@@ -384,6 +390,10 @@ function advance(dt){
  s.links=s.links.filter(l=>l.age<l.delay+.25)
  const result=outcome(stage,s)
  if(result){
+  // Targets disappear on lock. Credit the delayed hits before saving the score.
+  for(const link of s.links){
+   if(!link.done){hit(link.to,link.n);link.done=true}
+  }
   if(result==='won')tone(1047,.6)
   status(result)
  }else if(!s.picked&&s.xp>=8)draft()
@@ -415,10 +425,8 @@ function draw(){
  }
  if(state==='won'&&stage===finalStage)return homecoming()
  if(state==='map'){
-  Route.draw(g,route,highest,poses)
-  box(0,400,800,50)
-  label(String(stop).padStart(2,'0')+'  '+levels[stop],400,425,22,gold)
-  label(completed?'ALL CLEAR':highest+' / '+finalStage,716,425,16,pink)
+  Route.draw(g,route,highest,poses,mastery,clearedStages())
+  mapRecords()
   get('start').textContent=route.d===route.goal?'Enter':'Skip walk'
   return
  }
@@ -529,6 +537,7 @@ function draw(){
   if(state==='won')label(s.gift?'New: '+s.gift.name:stage===3?'Starlight Badge':'Next: '+levels[stage+1],400,268,21,pink)
   if(state==='lost'&&s.boss)label(bosses[stage]+': '+s.boss.hp+' HP left',400,268,21,pink)
   label(get('start').textContent,400,304,18)
+  if(state==='won')resultStars(400,97)
  }
  get('chain').textContent=s.power===100?'X  Chain!':'Chain '+s.power+'%'
  get('chain').classList.toggle('ready',s.power===100)

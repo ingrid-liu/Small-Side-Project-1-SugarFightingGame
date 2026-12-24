@@ -37,6 +37,7 @@ test('backup moves stage, gear, outfits and records across profiles but not soun
   for(let n=1;n<=5;n++){
    toggle(n)
    if(n===1)s.ids=['shield']
+   if(n===4)s.best=4
    s.score=n*500
    status('won')
   }
@@ -70,6 +71,7 @@ test('backup moves stage, gear, outfits and records across profiles but not soun
   await q.click('#start')
   assert.deepEqual(await q.evaluate(()=>[stage,s.ids,selectedClothes(),records[5],wearing,mix.music]),
    [6,['shield'],{boots:4,clip:5},2500,true,0])
+  assert.deepEqual(await q.evaluate(()=>mastery[3]),{chain:4,clean:true})
  }finally{await other.close()}
 })
 

@@ -5,7 +5,8 @@ function initTransfer(){
  function describe(data){
   const stage=data.highest
   return (data.completed?'All clear':'Stage '+stage)+' / '+levels[stage]+
-   '\nCards: '+data.entries[stage-1].length+' / Best scores: '+data.records.reduce((a,b)=>a+b,0)
+   '\nStars: '+Mastery.total(data.completed?finalStage:stage-1,data.mastery)+
+   ' / Cards: '+data.entries[stage-1].length+' / Best: '+data.records.reduce((a,b)=>a+b,0)
  }
  function close(){
   revision++

@@ -13,7 +13,9 @@ Escape pauses combat. Use Settings to adjust sound and reduce flashes.
 
 Each stage lasts at most one minute. Survive or defeat the named boss
 before time runs out. Retry keeps the loadout you entered with.
-Choose Map to revisit a stage or Backpack to change outfits.
+Choose Map to revisit a stage or Backpack to change outfits. Earn stars
+for clearing a stage, clearing with a three-target chain, and clearing
+without losing a heart. Separate victories count toward the same stars.
 
 Progress belongs to this app or browser profile. Private browsing, moving
 the HTML file, clearing site data or switching browsers can hide saves.

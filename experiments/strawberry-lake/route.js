@@ -44,7 +44,8 @@ const Route=(()=>{
  }
  function skip(m){m.d=m.goal}
  function pick(x,y,highestUnlocked){
-  const i=stops.findIndex(([a,b])=>Math.hypot(x-2*a,y-2*b)<=26)
+  const i=stops.findIndex(([a,b])=>Math.hypot(x-2*a,y-2*b)<=26||
+   (Math.abs(x-2*a)<=27&&y-2*b>=19&&y-2*b<37))
   return i>=0&&i<highestUnlocked?i+1:null
  }
 
@@ -342,7 +343,7 @@ const Route=(()=>{
  }
 
  let cached,unlocked
- function draw(g,m,highestUnlocked,poses){
+ function draw(g,m,highestUnlocked,poses,mastery,cleared){
   g.save()
   g.imageSmoothingEnabled=false
   if(typeof document!=='undefined'){
@@ -361,6 +362,9 @@ const Route=(()=>{
    const r=round(2+2*Math.sin(m.time*4+x))
    box(x-r,y,2*r+2,2,white);box(x,y-r,2,2*r+2,white)
   }
+  if(mastery)stops.slice(0,highestUnlocked).forEach(([x,y],i)=>{
+   Mastery.row(g,x*2,y*2+27,Mastery.marks(i<cleared,mastery[i]))
+  })
   const p=position(m.d),x=round(p.x*2),y=round(p.y*2)
   const walking=m.d!==m.goal
   const frame=walking?Math.floor(m.walked/6)%8:m.time%3.4>3.25?10:8+Math.floor(m.time*2)%2

@@ -36,6 +36,19 @@ test('invalid, premature or duplicate gear and inconsistent saves cannot replace
  }
  assert.throws(()=>saves.parse(' '.repeat(9000)+before))
 })
+test('older backups preserve clears without inventing special achievements',()=>{
+ const saves=create({'taro.stage2':'yes'})
+ const data=saves.load()
+ delete data.mastery
+ const restored=saves.parse(JSON.stringify(data))
+ assert.deepEqual(restored.mastery[0],{chain:0,clean:false})
+ restored.mastery[1].clean=true
+ assert.equal(saves.store(restored),false)
+ restored.mastery[1].clean=false
+ restored.mastery[0].chain=6
+ assert.equal(saves.store(restored),false)
+})
+
 test('newer snapshots and other windows are never silently overwritten',()=>{
  const db={'taro.journey':'{"version":99}','taro.stage2':'yes'}
  const saves=create(db),run=saves.load()

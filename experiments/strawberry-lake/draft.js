@@ -148,6 +148,7 @@ function takeHit(){
   refreshKit()
   burst(s.x,290,id==='shield'?'Blocked!':'Saved!',gold)
  }else{
+  s.damage++
   s.life--;tone(125,.28);burst(s.x,290,'-1',pink)
  }
 }

@@ -15,6 +15,21 @@ Updated 2026-12-23 · Phase 0, game vision and scope
 | Gameplay and audiovisual tests | In progress | First 60-second browser encounter ready for player feedback. |
 | Playable slice and release | In progress | Kitchen to Strawberry Lake and back playable. Validate difficulty with players. |
 
+## 2026-12-23 | Thirty optional stage stars
+
+The map and results show one star for a clear, a chain of three or more
+sweets on a clear, and a clear without heart loss. Defense can prevent a
+loss, but Berry Heart cannot erase one. Separate wins accumulate stars.
+Older saves receive clear credit only; backups now preserve the other
+marks. Pending chain targets count even when time expires during the effect.
+
+59 unit and 45 Chromium tests passed. Two consecutive ten-stage replays
+with fixed drafts, ordinary controls and no health or clock edits reached
+30/30 after a reload. The first used immediate chain shots; the second
+waited for groups. This checks feasibility, not player difficulty.
+Inspected the map, star row navigation and perfect ending. Both preview
+archives match the current game. Native launch remains unverified.
+
 ## 2026-12-23 | Portable progress and save recovery
 
 Campaign progress, stage-entry loadouts, records and cosmetics now use
