@@ -1,0 +1,68 @@
+const {test}=require('node:test')
+const assert=require('node:assert/strict')
+const system=require('../../saves.js')
+const gear=require('../../gear.js'),wardrobe=require('../../wardrobe.js')
+function create(data={}){
+ const db={getItem:k=>data[k]??null,setItem:(k,v)=>data[k]=v}
+ return system(gear,wardrobe,10,()=>db)
+}
+test('legacy saves retain valid checkpoints and isolate bad entries',()=>{
+ const db={'taro.stage2':'yes','taro.musicBox':'yes','taro.crown':'yes','taro.highest':'10',
+  'taro.best.1':'Infinity','taro.best.2':'-1','taro.best.3':'1.5','taro.best.4':'1300',
+  'taro.entry.2':'{','taro.entry.3':'["shield","storm"]','taro.entry.4':'["dash","dash"]',
+  'taro.outfit':'{"boots":10,"clip":5}'}
+ const saves=create(db),run=saves.load()
+ assert.deepEqual(run.records.slice(0,4),[0,0,0,1300])
+ assert.deepEqual(run.entries.slice(1,4),[[],['shield'],[]])
+ assert.deepEqual(run.outfit,{boots:0,clip:5})
+ assert.equal(run.wearing,true)
+ assert.equal(run.completed,false)
+ assert.equal(db['taro.journey'],undefined)
+ assert.ok(saves.store(run))
+ db['taro.highest']='5'
+ assert.deepEqual(create(db).load(),run)
+})
+test('invalid, premature or duplicate gear and inconsistent saves cannot replace progress',()=>{
+ const db={},saves=create(db),run=saves.load()
+ assert.ok(saves.store(run))
+ const before=db['taro.journey']
+ for(const change of [
+  {version:2},{game:'Other'},{highest:11},{completed:true},{wearing:true},
+  {records:[]},{records:[-1,...run.records.slice(1)]},{outfit:{boots:4,clip:0}},
+  ...[['storm'],['shield','shield'],['unknown']].map(ids=>({highest:3,entries:[[],[],ids,...run.entries.slice(3)]}))
+ ]){
+  assert.equal(saves.store({...run,...change},true),false)
+  assert.equal(db['taro.journey'],before)
+ }
+ assert.throws(()=>saves.parse(' '.repeat(9000)+before))
+})
+test('newer snapshots and other windows are never silently overwritten',()=>{
+ const db={'taro.journey':'{"version":99}','taro.stage2':'yes'}
+ const saves=create(db),run=saves.load()
+ assert.equal(run.highest,2)
+ assert.equal(saves.store(run),false)
+ assert.equal(db['taro.journey'],'{"version":99}')
+ assert.ok(saves.store(run,true))
+ const other=create(db),second=other.load()
+ second.records[0]=2500
+ assert.ok(other.store(second))
+ assert.equal(saves.store(run),false)
+ assert.equal(saves.store(run,true),false)
+ assert.equal(create(db).load().records[0],2500)
+})
+test('failed writes preserve the previous checkpoint and allow retry',()=>{
+ let raw=null,full=false
+ const saves=system(gear,wardrobe,10,()=>({
+  getItem:k=>k==='taro.journey'?raw:null,
+  setItem(k,value){if(full)throw Error('full');raw=value}
+ }))
+ const run=saves.load()
+ assert.ok(saves.store(run))
+ full=true
+ run.highest=2
+ assert.equal(saves.store(run),false)
+ assert.equal(saves.parse(raw).highest,1)
+ full=false
+ assert.ok(saves.store(run))
+ assert.equal(saves.parse(raw).highest,2)
+})

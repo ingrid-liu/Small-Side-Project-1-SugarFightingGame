@@ -34,20 +34,14 @@ quiet.onchange=()=>{
 motion.addEventListener('change',syncFlashes)
 syncFlashes()
 let journey,route,stop=1
-let highest=1,completed=false
-const records=levels.map(()=>0)
-let badge=false,wearing=false
-try{
- unlocked=localStorage.getItem('taro.stage2')==='yes'
- musicBox=unlocked&&localStorage.getItem('taro.musicBox')==='yes'
- badge=musicBox&&['taro.badge','taro.crown','taro.trio'].some(key=>localStorage.getItem(key)==='yes')
- wearing=badge&&localStorage.getItem('taro.star')!=='felt'
- highest=badge?4:musicBox?3:unlocked?2:1
- const saved=Number(localStorage.getItem('taro.highest'))
- if(badge&&Number.isInteger(saved)&&saved>highest&&saved<=finalStage)highest=saved
- completed=highest===finalStage&&localStorage.getItem('taro.completed')==='yes'
- for(let n=1;n<=finalStage;n++)records[n]=Number(localStorage.getItem('taro.best.'+n))||0
-}catch{}
+const saves=saveSystem(Gear,Wardrobe,finalStage,()=>localStorage)
+const initial=saves.load()
+let {highest,completed,wearing}=initial
+unlocked=highest>=2
+musicBox=highest>=3
+let badge=highest>=4
+const records=[0,...initial.records]
+get('saveWarning').hidden=!saves.protected()
 function cut(im,x,y,w,h){
  const a=surface(w,h)
  a.drawImage(im,-x,-y)
@@ -123,14 +117,15 @@ function tone(freq,length=.09){
  osc.start();osc.stop(audio.currentTime+length)
 }
 let checkpoint=[]
-const entries=levels.map(()=>[])
-for(let n=2;n<=finalStage;n++){
- try{
-  const saved=JSON.parse(localStorage.getItem('taro.entry.'+n))
-  if(Array.isArray(saved)&&saved.length<n&&new Set(saved).size===saved.length){
-   entries[n]=saved.filter(id=>typeof id==='string'&&Gear.cards.some(card=>card.id===id)&&Gear.unlockStage(id)<n)
-  }
- }catch{}
+const entries=[[],...initial.entries]
+function snapshot(){
+ return {game:'Sugar Journey',version:1,highest,completed,wearing,
+  records:records.slice(1),entries:entries.slice(1),outfit:selectedClothes()}
+}
+function saveProgress(){
+ const saved=saves.store(snapshot())
+ get('saveWarning').hidden=saved
+ return saved
 }
 function reset(){
  s={ids:[...checkpoint],used:[],xp:0,picked:false,rush:0,world:0,ice:0,spawned:0,
@@ -146,7 +141,7 @@ function spawn(x,y,kind){
  if(stage>3)candy.v*=1+(stage-3)*.04
  s.sweets.push(candy)
 }
-const {room,clearedStages,outfit}=initBackpack()
+const {room,clearedStages,outfit,selectedClothes}=initBackpack(initial.outfit)
 function status(next){
  if(next==='enter')dissolveFrom=sceneTime
  sceneTime=0
@@ -184,19 +179,11 @@ function status(next){
   if(next==='won'&&stage<finalStage){
    highest=max(highest,stage+1)
    entries[stage+1]=[...s.ids]
-   try{localStorage.setItem('taro.entry.'+(stage+1),JSON.stringify(s.ids))}catch{}
   }
   if(first)get('room').textContent='New gift!'
   s.record=s.score>records[stage]
   records[stage]=max(records[stage],s.score)
-  try{
-   localStorage.setItem('taro.best.'+stage,records[stage])
-   if(unlocked)localStorage.setItem('taro.stage2','yes')
-   if(musicBox)localStorage.setItem('taro.musicBox','yes')
-   if(badge)localStorage.setItem('taro.badge','yes')
-   localStorage.setItem('taro.highest',highest)
-   if(completed)localStorage.setItem('taro.completed','yes')
-  }catch{}
+  saveProgress()
  }
  get('other').hidden=!unlocked||get('room').hidden||state==='pause'
  const menu=get('other')

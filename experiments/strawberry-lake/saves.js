@@ -1,0 +1,83 @@
+'use strict'
+function saveSystem(gear,wardrobe,count,storage){
+ const key='taro.journey'
+ const limit=8192
+ const validScore=n=>Number.isSafeInteger(n)&&n>=0&&n<=999999999
+ const validCard=(id,n)=>gear.cards.some(card=>card.id===id)&&gear.unlockStage(id)<n
+ const stages=Array.from({length:count},(_,i)=>i+1)
+ function parse(text){
+  if(typeof text!=='string'||text.length>limit)throw Error('Invalid backup size.')
+  const data=JSON.parse(text)
+  if(data?.game!=='Sugar Journey'||data.version!==1)throw Error('Unsupported backup.')
+  const {highest,completed,records,entries,wearing,outfit}=data
+  const cleared=completed?count:highest-1
+  if(!stages.includes(highest)||typeof completed!=='boolean'||(completed&&highest!==count)||
+    typeof wearing!=='boolean'||(wearing&&highest<4)||
+    !Array.isArray(records)||records.length!==count||!records.every(validScore)||
+    !Array.isArray(entries)||entries.length!==count||!outfit)throw Error('Invalid progress.')
+  const clothes=wardrobe.restore(JSON.stringify(outfit),cleared)
+  if(outfit.boots!==clothes.boots||outfit.clip!==clothes.clip)throw Error('Invalid outfit.')
+  for(const n of stages){
+   const ids=entries[n-1]
+   if(!Array.isArray(ids)||ids.length>=n||new Set(ids).size!==ids.length||
+      ids.some(id=>!validCard(id,n))||(n>highest&&(ids.length||records[n-1])))throw Error('Invalid stage.')
+  }
+  return {game:'Sugar Journey',version:1,highest,completed,records,entries,wearing,outfit:clothes}
+ }
+ function legacy(read){
+  const yes=name=>read('taro.'+name)==='yes'
+  const badge=yes('stage2')&&yes('musicBox')&&['badge','trio','crown'].some(yes)
+  const saved=Number(read('taro.highest'))
+  const highest=!yes('stage2')?1:!yes('musicBox')?2:!badge?3:
+   stages.includes(saved)&&saved>=4?saved:4
+  const completed=highest===count&&yes('completed')
+  const records=stages.map(n=>{
+   const score=Number(read('taro.best.'+n))
+   return n<=highest&&validScore(score)?score:0
+  })
+  const entries=stages.map(n=>{
+   if(n===1||n>highest)return []
+   let ids
+   try{ids=JSON.parse(read('taro.entry.'+n))}catch{return []}
+   if(!Array.isArray(ids)||ids.length>=n||new Set(ids).size!==ids.length)return []
+   return ids.filter(id=>validCard(id,n))
+  })
+  const outfit=wardrobe.restore(read('taro.outfit'),completed?count:highest-1)
+  return {game:'Sugar Journey',version:1,highest,completed,records,entries,
+   wearing:badge&&read('taro.star')!=='felt',outfit}
+ }
+ let protectedSave=false,previous=null
+ function load(){
+  try{
+   const store=storage()
+   previous=store.getItem(key)
+   if(previous===null)return legacy(name=>store.getItem(name))
+   try{return parse(previous)}catch{
+    protectedSave=true
+    return legacy(name=>store.getItem(name))
+   }
+  }catch{
+   // Never overwrite an unreadable or newer save on the next stage clear.
+   protectedSave=true
+   return legacy(()=>null)
+  }
+ }
+ function store(data,replace=false){
+  if(protectedSave&&!replace)return false
+  try{
+   const clean=parse(JSON.stringify(data))
+   const db=storage()
+   if(db.getItem(key)!==previous){
+    protectedSave=true
+    return false
+   }
+   const text=JSON.stringify(clean)
+   db.setItem(key,text)
+   previous=text
+   protectedSave=false
+   return true
+  }catch{return false}
+ }
+ return {load,store,parse,limit,protected:()=>protectedSave}
+}
+if(typeof module!=='undefined')module.exports=saveSystem

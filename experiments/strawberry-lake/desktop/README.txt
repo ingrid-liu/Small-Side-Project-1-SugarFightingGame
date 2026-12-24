@@ -17,7 +17,12 @@ Choose Map to revisit a stage or Backpack to change outfits.
 
 Progress belongs to this app or browser profile. Private browsing, moving
 the HTML file, clearing site data or switching browsers can hide saves.
-The app and the browser do not share progress. Keep a copy of this folder.
+The app and the browser do not share progress automatically. Before moving
+or upgrading, open Settings > Back up and keep a copy of the save code.
+On the other device, open Settings > Restore, paste the code and preview
+the new progress. Replace save restarts the game. It transfers unlocked
+stages, stage-entry cards, records and outfits, not an unfinished battle.
+If saving fails, back up before closing. Keep the game open in one tab.
 
 This preview includes audio from the original project. Redistribution
 rights are under review. Please do not publish or redistribute the build.

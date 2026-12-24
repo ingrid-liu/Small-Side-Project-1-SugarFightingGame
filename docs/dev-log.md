@@ -15,6 +15,23 @@ Updated 2026-12-23 · Phase 0, game vision and scope
 | Gameplay and audiovisual tests | In progress | First 60-second browser encounter ready for player feedback. |
 | Playable slice and release | In progress | Kitchen to Strawberry Lake and back playable. Validate difficulty with players. |
 
+## 2026-12-23 | Portable progress and save recovery
+
+Campaign progress, stage-entry loadouts, records and cosmetics now use
+one versioned storage write. Legacy keys are read without deleting them.
+Invalid or future snapshots block automatic replacement. A pre-write
+comparison detects stale windows; it is not a lock against concurrent
+writes. Settings supports selectable backup codes, restore preview and
+explicit confirmation. Device preferences and unfinished fights stay local.
+
+56 unit and 43 Chromium tests passed. Two independent Chromium processes
+transferred stage six with a shield, mint boots and a copper clip while
+preserving muted music on the destination. Verified clipboard fallback,
+quota errors, malformed imports and cancellation. Replacing the previous
+HTML at the same path retained stage two, a shield and 4500 points.
+Rebuilt and verified both archives. The Mac Edit menu compiles but native
+launch and real Windows playback remain unverified.
+
 ## 2026-12-23 | Desktop preview packaging
 
 Built the standalone browser ZIP and an Apple silicon Swift/WebKit

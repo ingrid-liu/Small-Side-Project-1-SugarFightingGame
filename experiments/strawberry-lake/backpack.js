@@ -1,9 +1,6 @@
-function initBackpack(){
+function initBackpack(selection){
  const room=get('home')
  const clearedStages=()=>completed?finalStage:highest-1
- let savedOutfit=null
- try{savedOutfit=localStorage.getItem('taro.outfit')}catch{}
- let selection=Wardrobe.restore(savedOutfit,clearedStages())
  let temporary=false
  function tint(node,item){
   node.hidden=!item
@@ -45,10 +42,7 @@ function initBackpack(){
   button.onclick=()=>{
    if(item.stage<=clearedStages()){
     selection=Wardrobe.toggle(selection,item.stage,clearedStages())
-    try{
-     localStorage.setItem('taro.outfit',JSON.stringify(selection))
-     temporary=false
-    }catch{temporary=true}
+    temporary=!saveProgress()
     updateOutfit()
     poses=classicTaro(s.ids,wearing,Wardrobe.outfit(selection))
    }
@@ -99,7 +93,7 @@ function initBackpack(){
  get('wear').onclick=get('badge').onclick=()=>{
   if(badge){
    wearing=!wearing
-   try{localStorage.setItem('taro.star',wearing?'gold':'felt')}catch{}
+   temporary=!saveProgress()
    dress()
    poses=classicTaro(s.ids,wearing,Wardrobe.outfit(selection))
   }
@@ -108,5 +102,5 @@ function initBackpack(){
  get('room').onclick=openRoom
  get('close').onclick=()=>room.close()
  get('go').onclick=()=>{room.close();toggle()}
- return {room,clearedStages,outfit:()=>Wardrobe.outfit(selection)}
+ return {room,clearedStages,outfit:()=>Wardrobe.outfit(selection),selectedClothes:()=>({...selection})}
 }

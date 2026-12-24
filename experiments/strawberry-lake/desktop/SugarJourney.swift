@@ -20,6 +20,11 @@ final class Journey: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         item.submenu = appMenu
         appMenu.addItem(withTitle: "Hide Sugar Journey", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         appMenu.addItem(withTitle: "Quit Sugar Journey", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let edit = NSMenu(title: "Edit")
+        menu.addItem(withTitle: "Edit", action: nil, keyEquivalent: "").submenu = edit
+        for (name, key) in [("Cut", "x"), ("Copy", "c"), ("Paste", "v"), ("Select All", "a")] {
+            edit.addItem(withTitle: name, action: NSSelectorFromString(name == "Select All" ? "selectAll:" : name.lowercased() + ":"), keyEquivalent: key)
+        }
         let viewMenu = NSMenu(title: "Window")
         menu.addItem(withTitle: "Window", action: nil, keyEquivalent: "").submenu = viewMenu
         viewMenu.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")

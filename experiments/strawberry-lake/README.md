@@ -43,6 +43,11 @@ Continue restores the story for the highest unlocked stage. The stage
 selector lets you revisit earlier stops. Entry gear is checked against
 unlock stages on load. Scores and unlocks use browser storage
 when available. Local file storage may vary by browser and file path.
+Settings > Back up exports a versioned code. Restore previews both
+checkpoints before replacing local progress and restarting. Sound and
+accessibility settings stay on the device. Partial battles are not
+included. When storage is blocked, back up before leaving. Use one
+active game window per profile.
 
 Reference framing: 800 x 450, 126 visible pixels from antlers to soles,
 feet at y=376. Keep this ratio when scaling the whole stage. The earlier
@@ -141,6 +146,7 @@ before integration. The offline game itself needs no npm packages.
 - Audio: `node --test tests/browser/audio.test.cjs`
 - Story clock: `node --test tests/browser/story-clock.test.cjs`
 - Mixer: `node --test tests/unit/mixer.test.cjs`
+- Saves: `node --test tests/unit/saves.test.cjs tests/browser/transfer.test.cjs`
 - Tower only: `node --test tests/unit/tower.test.cjs`
 - Journey only: `node --test --test-name-pattern='complete all three' tests/browser/slice.test.cjs`
 - All rules: `node --test tests/unit/*.test.cjs`

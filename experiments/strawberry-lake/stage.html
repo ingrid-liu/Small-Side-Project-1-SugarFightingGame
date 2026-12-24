@@ -119,6 +119,7 @@ dialog output{font-size:14px;line-height:1.45}
 </section>
 <canvas width="800" height="450" aria-label="Strawberry Lake. Move with arrows, fire with Space, chain with X, pause with Escape."></canvas>
 <footer>
+<span id="saveWarning" role="status" hidden>Progress not saved</span>
 <button id="start">Start</button>
 <button id="map" hidden>Map</button>
 <select id="other" aria-label="Jump to stage" hidden></select>
@@ -142,6 +143,21 @@ dialog output{font-size:14px;line-height:1.45}
 <label>Effects <input id="effectsLevel" type="range" min="0" max="100" value="65"><output id="effectsValue"></output></label>
 <label class="comfort">Reduce flashes <input id="quiet" type="checkbox"></label>
 <label class="comfort">Auto-play after story <input id="autoStory" type="checkbox"></label>
+<section id="saveMenu">
+<strong>Save data</strong>
+<button id="exportSave">Back up</button>
+<button id="importSave">Restore</button>
+</section>
+<div id="transfer" hidden>
+<textarea id="saveCode" aria-label="Save code" rows="3" spellcheck="false" autocapitalize="off"></textarea>
+<p id="saveMessage" role="status"></p>
+<section>
+<button id="cancelSave">Cancel</button>
+<button id="copySave">Copy code</button>
+<button id="reviewSave">Preview</button>
+<button id="confirmSave">Replace save</button>
+</section>
+</div>
 </dialog>
 <audio id="music" loop preload="none" src="AUDIO:bgm.wav"></audio>
 <audio id="coin" preload="none" src="AUDIO:get_coin.wav"></audio>
@@ -170,6 +186,15 @@ dialog output{font-size:14px;line-height:1.45}
 #mixer output{text-align:right}
 #mixer .comfort{grid-template-columns:1fr 22px}
 #mixer input[type=checkbox]{height:20px}
+#mixer{max-height:94svh;overflow:auto}
+#saveWarning{color:#ffdc89}
+#saveMenu,#transfer{border-top:1px solid #885570}
+#transfer{padding:14px}
+#transfer section{justify-content:flex-end;padding:0}
+#saveCode{width:100%;resize:vertical;background:#29172d;color:#fff;border:1px solid #976982;padding:8px}
+#saveMessage{font-size:14px;line-height:1.45;white-space:pre-line}
+#confirmSave,#copySave,#reviewSave{background:#ffdc89;color:#402333}
+#saveMenu[hidden]{display:none}
 body.quiet .card::after,body.quiet #chest::after{animation:none;display:none}
 @media(max-width:600px){
  #chain{min-width:80px}
