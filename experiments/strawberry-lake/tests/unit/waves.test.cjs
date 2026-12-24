@@ -23,7 +23,8 @@ test('each boss points to the widest playable gap in its actual volley',()=>{
    const spawn=x=>drops.push(x)
    boss.step(b,b.next-b.time-.5,spawn)
    const {opening,bands,centers}=Waves.warning(b.lanes)
-   boss.step(b,.501,spawn)
+   const vent=boss.step(b,.501,spawn)
+   if(stage===7&&vent!==undefined)drops.push(vent)
    assert.deepEqual(centers,drops.sort((a,b)=>a-b))
    let longest=0,run=0
    for(let x=62;x<=738;x++){

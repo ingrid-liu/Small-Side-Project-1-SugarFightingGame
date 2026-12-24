@@ -19,7 +19,7 @@ test('late bosses survive an opening twin burst but fit the solo-shot time budge
 
 test('each 30-second encounter has a distinct pattern and escalating pressure',()=>{
  const patterns=new Set()
- let lastCount=0,lastHealth=0
+ let lastInterval=Infinity,lastHealth=0
  for(const stage of stages){
   const b=Foes.create(stage)
   assert.ok(b.hp>lastHealth)
@@ -27,7 +27,15 @@ test('each 30-second encounter has a distinct pattern and escalating pressure',(
   let targets=[],start,count=0
   for(let frame=0;frame<1800;frame++){
    const drops=[]
-   Foes.step(b,1/60,(x,y,kind)=>drops.push({x,y,kind}))
+   const vent=Foes.step(b,1/60,(x,y,kind)=>drops.push({x,y,kind}))
+   if(vent!==undefined){
+    assert.equal(stage,7)
+    assert.deepEqual(targets,[{x:vent,vent:true}])
+    assert.ok(b.time-start>=1.38)
+    assert.deepEqual(drops,[])
+    targets=[]
+    continue
+   }
    if(drops.length){
     assert.deepEqual(drops,targets)
     assert.ok(b.time-start>=.9)
@@ -46,8 +54,10 @@ test('each 30-second encounter has a distinct pattern and escalating pressure',(
     start=b.time
    }
   }
-  assert.ok(count>lastCount)
-  lastCount=count
+  // Count the scheduled interval, not rounded wave totals at the 30s boundary.
+  const interval=(b.next-2)/b.wave
+  assert.ok(interval<lastInterval)
+  lastInterval=interval
  }
  assert.equal(patterns.size,4)
  assert.equal(Foes.create(1),null)

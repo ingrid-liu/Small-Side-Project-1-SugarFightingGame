@@ -191,6 +191,33 @@ function countdown(stage,time){
  const left=Math.ceil(bossArrival[stage]-time)
  return left>0&&left<=5?left:0
 }
+function caramelVent(boss,impact){
+ const x=impact?impact.centers[0]:boss.lanes[0].x
+ const rise=impact?1:1-(boss.next-boss.time)/boss.warning
+ const top=impact?244:365-Math.round(20*rise)
+ for(const [offset,height] of [[-26,22],[26,34],[0,0]]){
+  const y=Math.min(364,top+height)
+  box(x+offset-16,y,32,377-y,ink)
+  box(x+offset-12,y+4,24,372-y,'#ef4925')
+  box(x+offset-6,y+8,12,368-y,gold)
+  box(x+offset-4,y-12,8,8,ink)
+  box(x+offset-2,y-10,4,4,gold)
+ }
+ box(x-45,368,90,12,ink)
+ box(x-41,371,82,6,'#ff9633')
+}
+function ventBubbles(boss){
+ const x=boss.lanes[0].x
+ const rise=1-(boss.next-boss.time)/boss.warning
+ for(const side of [-1,1]){
+  const edge=x+side*39
+  for(let i=0;i<3;i++){
+   const y=361-i*15-Math.round(10*rise)
+   box(edge-6,y,12,12,ink)
+   box(edge-3,y+3,6,6,i===1?gold:'#ff8033')
+  }
+ }
+}
 function stageStrike(stage,hazard,impact){
  for(const x of (hazard||impact).centers){
   if(stage===10){

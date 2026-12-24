@@ -62,7 +62,10 @@ An inactive window stops story time and pauses live combat.
 Gummy Forest, Chocolate River, Ice Cream Mountain, Caramel Volcano, Cotton
 Candy Sky, Chocolate Factory and The Sugar King complete the route. Stages
 3, 5 and 10 introduce a boss halfway through the minute. Molten Pudding
-arrives at 21 seconds in stage 7. Defeat each boss
+arrives at 21 seconds in stage 7. Its candy volleys alternate with
+aimed vents in both campaign and rehearsal. Each vent locks for 1.4
+seconds before erupting. Step outside the stripe to avoid damage;
+close dodges charge Chain. Defeat each boss
 before time expires. Survive the other non-boss stages for one minute.
 Follow the red stitches to the final battle. Before the king arrives,
 falling crowns lock onto Taro's position. Move out of the striped lane

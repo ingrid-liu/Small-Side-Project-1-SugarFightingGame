@@ -45,6 +45,41 @@ test('Molten Pudding gives solo shots 39 seconds without changing the stage limi
  assert.deepEqual(result,[false,54,'lost'])
 })
 
+test('the vent locks once, freezes, rewards a dodge and consumes a shield in a drill',async()=>{
+ const result=await page().evaluate(()=>{
+  toggle(7)
+  s.ids=['freeze','shield']
+  s.t=60
+  advance(.001)
+  get('rehearse').click()
+  const tick=n=>{for(let i=0;i<n;i++)advance(1/120)}
+  tick(336)
+  s.sweets=[]
+  draw()
+  const text=get('encounter').textContent
+  const x=s.boss.lanes[0].x
+  const start=s.boss.time
+  s.ice=10
+  tick(180)
+  const frozen=s.boss.time===start
+  s.x=x-70
+  s.ice=12
+  const power=s.power
+  tick(160)
+  draw()
+  const dodge=[s.impact.centers[0]===x,s.life,s.power-power,s.sweets.length]
+  tick(30)
+  const cleared=!s.impact
+  s.ids=['shield']
+  tick(330)
+  s.sweets=[]
+  tick(150)
+  return [text,frozen,dodge,cleared,s.used,s.life]
+ })
+ assert.match(result[0],/Caramel vent/)
+ assert.deepEqual(result.slice(1),[true,[true,3,50,0],true,['shield'],3])
+})
+
 test('ice crystals appear on every candy type only during its own stop',async()=>{
  const counts=await page().evaluate(()=>{
   toggle(6)

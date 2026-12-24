@@ -40,8 +40,11 @@ const Waves=(()=>{
   h.time=now
   if(now<h.next)return
   run.hazard=null
-  run.impact={centers:h.centers,until:now+.18}
-  const distance=Math.min(...h.centers.map(x=>Math.abs(run.x-x)))
+  return resolveStrike(run,h.centers)
+ }
+ function resolveStrike(run,centers){
+  run.impact={centers,until:run.world+.18}
+  const distance=Math.min(...centers.map(x=>Math.abs(run.x-x)))
   if(distance<gap)return 'hit'
   return distance<(run.ids.includes('magnet')?117:87)?'graze':'miss'
  }
@@ -90,6 +93,6 @@ const Waves=(()=>{
   }
   g.restore()
  }
- return {move,crystal,warning,strike,gap,left,right}
+ return {move,crystal,warning,strike,resolveStrike,gap,left,right}
 })()
 if(typeof module!=='undefined')module.exports=Waves

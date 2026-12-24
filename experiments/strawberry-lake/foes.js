@@ -12,7 +12,7 @@ const Foes = (() => {
   if(!style)return null
   return {stage,hp:style.hp,maxHp:style.hp,warning,x:400,y:136,time:0,flash:0,next:2,wave:0,lanes:[],enraged:false}
  }
- function pattern(b){
+ function pattern(b,playerX){
   const n=b.wave, side=n%2?-1:1
   switch(b.stage){
    case 3:{
@@ -23,8 +23,9 @@ const Foes = (() => {
    case 5:
     return [0,1,2,3,4].map(i=>({x:400+side*(i-2)*144,y:178-27*i,kind:2}))
    case 7:{
-    const vent=[400,282,518][n%3]
-    return [0,-1,1,-2,2].map(i=>({x:vent+i*(n%2?100:124),y:178-48*Math.abs(i),kind:Math.abs(i)%2}))
+    if(n%2)return [{x:Math.round(playerX),vent:true}]
+    const vent=[400,282,518][n/2%3]
+    return [0,-1,1,-2,2].map(i=>({x:vent+i*(n%4?100:124),y:178-48*Math.abs(i),kind:Math.abs(i)%2}))
    }
    case 10:{
     // Move the missing tooth across the crown, keeping one wide escape lane.
@@ -35,7 +36,7 @@ const Foes = (() => {
    }
   }
  }
- function step(b,dt,spawn){
+ function step(b,dt,spawn,playerX=400){
   if(!b.hp)return
   b.time+=dt
   const t=b.time
@@ -48,14 +49,18 @@ const Foes = (() => {
   }
   b.x=Math.round(b.x)
   b.y=Math.round(b.y)
-  while(t>=b.next-warning){
-   if(!b.lanes.length)b.lanes=pattern(b)
+  let eruption
+  while(t>=b.next-b.warning){
+   if(!b.lanes.length)b.lanes=pattern(b,playerX)
    if(t<b.next)break
-   for(const {x,y,kind} of b.lanes)spawn(x,y,kind)
+   if(b.lanes[0].vent)eruption=b.lanes[0].x
+   else for(const {x,y,kind} of b.lanes)spawn(x,y,kind)
    b.lanes=[]
    b.wave++
+   b.warning=b.stage===7&&b.wave%2?1.4:warning
    b.next+=b.enraged?1.48:styles[b.stage].period
   }
+  return eruption
  }
  function chainDamage(shot){
   return (shot.parry?6:3)+(shot.stitch?2:0)

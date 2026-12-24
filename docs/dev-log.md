@@ -15,6 +15,19 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-24 | Caramel vents reward deliberate sidesteps
+
+Molten Pudding alternates volleys with aimed ground eruptions in campaign
+and boss rehearsal. Vents replace a volley rather than stacking with it.
+The original 54 HP and 39-second fight window remain intact. At 120 Hz,
+a six-card Storm kit lost at 33.5 seconds standing still and won at 32.9
+seconds with sidesteps. A defensive kit still cleared before 58 seconds.
+The dodge benchmark now uses ordered stage-entry kits without the previous
+early Star Stitch. All four stationary samples lost and all four steering
+samples won without damage. 125 checks passed including 30 stars, freeze,
+graze and shield. Both browser archive paths passed; Mac bundle and signature
+verified without local launch. Human timing feedback remains open.
+
 ## 2026-12-24 | Falling crowns before the Sugar King
 
 A stationary Storm / Double Greens / Juicer build previously cleared stage

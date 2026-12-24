@@ -480,6 +480,15 @@ function graze(x){
   if(!prime)burst(x,242,hud.graze,gold)
  }
 }
+function strikeResult(strike){
+ get('encounter').textContent=''
+ if(strike==='hit'&&s.safe<=0){
+  takeHit()
+  if(!s.life)s.fatal='strike'
+ }
+ if(strike==='graze')graze(s.x)
+ if(s.life)soundEffect(stage===8?'zap':'press')
+}
 function advance(dt){
  s.t+=dt;s.safe-=dt;s.flash-=dt;s.rush=max(0,s.rush-dt)
  s.ice+=dt
@@ -496,15 +505,8 @@ function advance(dt){
  if(strike==='warn'){
   soundEffect('warning')
   get('encounter').textContent=stage===10?hud.crown:stage===8?hud.lightning:hud.press
- }else if(strike){
-  get('encounter').textContent=''
-  if(strike==='hit'&&s.safe<=0){
-   takeHit()
-   if(!s.life)s.fatal='strike'
-  }
-  if(strike==='graze')graze(s.x)
-  if(s.life)soundEffect(stage===8?'zap':'press')
- }
+ }else if(strike)strikeResult(strike)
+ if(stage===7&&s.impact&&s.world>=s.impact.until)s.impact=null
  if(!s.practice&&s.t>=bossArrival[stage]){
   if(!s.boss){
    s.encounter=stage===1?Shortcake:Foes
@@ -516,8 +518,12 @@ function advance(dt){
   }
   if(enemyDt){
    const warned=s.boss.lanes.length>0
-   s.encounter.step(s.boss,enemyDt,spawn)
-   if(!warned&&s.boss.lanes.length)soundEffect('warning')
+   const vent=s.encounter.step(s.boss,enemyDt,spawn,s.x)
+   if(stage===7&&vent!==undefined)strikeResult(Waves.resolveStrike(s,[vent]))
+   if(!warned&&s.boss.lanes.length){
+    if(s.boss.lanes[0].vent)get('encounter').textContent=hud.vent
+    soundEffect('warning')
+   }
   }
  }else if(!s.practice&&!s.warned&&countdown(stage,s.t)){
   s.warned=true
@@ -693,7 +699,9 @@ function draw(){
  const steady=quiet.checked||reduced()
  if(s.practice)Practice.lanes()
  const warning=s.hazard?Waves.warning(s.hazard.centers):s.boss?.lanes.length?Waves.warning(s.boss.lanes):null
- if(s.hazard||s.impact)stageStrike(stage,s.hazard,s.impact)
+ const ventLane=stage===7&&s.boss?.lanes[0]?.vent
+ if(ventLane||stage===7&&s.impact)caramelVent(s.boss,s.impact)
+ else if(s.hazard||s.impact)stageStrike(stage,s.hazard,s.impact)
  if(warning)for(const {start,end} of warning.bands){
   box(start,168,end-start,212,'#ff164929')
  }
@@ -777,7 +785,9 @@ function draw(){
    box(round(o.x+r*cos(i*.7)),round(o.y+r*sin(i*.7)),4,4,i%2?gold:pink)
   }
   const inset=textWidth(o.label,18)/2+4
-  label(o.label,max(inset,min(800-inset,o.x)),o.y-14-65*o.age,18,o.col,true)
+  const y=o.y-14-65*o.age
+  const nearSign=ventLane&&y>188&&y<243&&abs(o.x-s.boss.lanes[0].x)<inset+15
+  label(o.label,max(inset,min(800-inset,o.x)),nearSign?y-56:y,18,o.col,true)
  }
  const chainButton=get('chain'),ready=s.power===100
  const chainText=ready?ui.readyChain:msg('ui','power',{percent:s.power})
@@ -800,6 +810,7 @@ function draw(){
   label('+'+toast.points,739,y,18)
  }
  if(s.practice)return Practice.hud()
+ if(ventLane)ventBubbles(s.boss)
  if(warning)dangerLanes(s.hazard||s.boss,warning)
  encounterHud()
  box(15,14,174,39)

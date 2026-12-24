@@ -63,7 +63,8 @@ sweets still falling from the previous wave.
 | 9. Chocolate Factory | Dodge twin presses and survive |
 | 10. The Sugar King | Defeat Sugar King |
 
-Lightning and presses lock onto your position, then strike after 1.4 seconds.
+Molten Pudding alternates candy volleys with caramel vents. Vents, lightning,
+presses and falling crowns lock onto your position, then strike after 1.4 seconds.
 Shots cannot stop them. Leave the stripes before the gold meter fills.
 A close dodge charges Chain once, even between two presses. Deep Freeze
 pauses the meter and Fiber Shield can absorb a strike.
