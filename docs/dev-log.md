@@ -15,6 +15,10 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | Follow the chain
+
+A spark travels between locked targets. Individual awards float over the candy and the HUD shows the latest chain subtotal. Pending targets disappear when settled on defeat. Tested concurrent chains, reduced motion and defeat; 70 unit and 76 browser cases passed.
+
 ## 2026-12-23 | Anchor the opening kitchen
 
 Replace moving photographic strips with a cached kitchen plate and a masked Taro foreground. Anchor the lean at the boots and blink on the foreground only. Chromium compares two poses for facial movement and unchanged kitchen, cake and boot samples, plus identical reduced-motion frames.

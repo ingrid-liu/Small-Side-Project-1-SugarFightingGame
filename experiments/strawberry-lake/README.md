@@ -19,6 +19,9 @@ two seconds between successive kills adds another 20%. Grazes grant 50%.
 Damage does not drain charge. At 100%, press X or click Chain to fire;
 Space never spends charge. The special resets the streak and its kills
 start charging the next shot. A four-target chain restores 60%.
+Each jump takes 90 ms. The first four targets award 100, 200, 300 and
+400 points. The running total under the score counts only that chain.
+Reduce flashes or system reduced motion keeps the links static.
 Regular shots have a 320 ms cooldown. Protein Shake increases the rate by
 30%. Juicer lets each normal shot strike two different targets,
 including shots from Double Greens and Veggie Storm.

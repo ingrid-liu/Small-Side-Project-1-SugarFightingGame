@@ -320,10 +320,18 @@ function hit(m,n,parry=false){
   s.rush=5
   s.shot=min(s.shot,Gear.cooldown(s.ids,s.rush))
  }
- m.dead=true;s.score+=(parry?200:100)*n
+ const points=(parry?200:100)*n
+ m.dead=true;s.score+=points
  soundEffect(n===1?'hit':'chain')
- burst(m.x,m.y,n===1?(parry?'+200':'+100'):n+'x CHAIN',parry?pink:n===1?'white':gold)
+ burst(m.x,m.y,'+'+points,parry?pink:n===1?'white':gold)
  if(n>1)s.best=max(s.best,n)
+ return points
+}
+function resolveLink(link){
+ if(link.done)return
+ link.done=true
+ link.chain.points+=hit(link.to,link.n,link.parry)
+ s.chainToast={points:link.chain.points,n:link.n,parry:link.parry,until:s.t+1.1}
 }
 function advance(dt){
  s.t+=dt;s.safe-=dt;s.flash-=dt;s.rush=max(0,s.rush-dt)
@@ -386,8 +394,10 @@ function advance(dt){
   else b.dead=true
   // Charged shots break both shells; ordinary shots only peel one layer.
   if(!b.chain&&!Tower.damage(m)){burst(m.x,m.y,'Crack!',gold);continue}
-  hit(m,1,b.parry)
+  const points=hit(m,1,b.parry)
   if(b.chain){
+   // Share the running total only among targets locked by this shot.
+   const chain={points}
    const reach=Gear.reach(s.ids)
    let from=m
    for(let n=2;n<=(s.ids.includes('pulse')?5:4);n++){
@@ -395,14 +405,14 @@ function advance(dt){
     const to=s.sweets.filter(o=>!o.dead&&o.y>0&&o.y<375&&distance(o)<reach)
       .sort((a,b)=>distance(a)-distance(b))[0]
     if(!to)break
-    s.links.push({from,to,delay:(n-1)*.09,age:0,n,parry:b.parry})
+    s.links.push({from,to,delay:(n-1)*.09,age:0,n,parry:b.parry,chain})
     to.dead=true;from=to
    }
   }
  }
  for(const link of s.links){
   link.age+=dt
-  if(link.age>=link.delay&&!link.done){hit(link.to,link.n,link.parry);link.done=true}
+  if(link.age>=link.delay)resolveLink(link)
  }
  for(const m of s.sweets){
   if(m.dead||m.passed||m.y<269)continue
@@ -436,9 +446,7 @@ function advance(dt){
  const result=outcome(stage,s)
  if(result){
   // Targets disappear on lock. Credit the delayed hits before saving the score.
-  for(const link of s.links){
-   if(!link.done){hit(link.to,link.n,link.parry);link.done=true}
-  }
+  s.links.forEach(resolveLink)
   status(result)
  }else if(!s.picked&&s.xp>=8)draft()
 }
@@ -463,6 +471,24 @@ function titleFrame(time){
   label(objective(1),680,34,16,gold)
   label(forecast(1),680,57,14)
  }
+}
+function drawLink({from,to,age,delay,parry,done},steady){
+ if(!done)sweet(to)
+ const progress=done?1:steady?0:1+(age-delay)/.09
+ if(progress<=0)return
+ const x=round(from.x+(to.x-from.x)*progress)
+ const y=round(from.y+(to.y-from.y)*progress)
+ const tint=parry?pink:'#dcff64'
+ g.beginPath()
+ g.moveTo(from.x,from.y)
+ g.lineTo(x,y)
+ for(const [width,color] of [[8,ink],[5,tint],[2,'white']]){
+  g.lineWidth=width;g.strokeStyle=color;g.stroke()
+ }
+ if(done)return
+ box(x-10,y-3,21,7,tint)
+ box(x-3,y-10,7,21,tint)
+ box(x-4,y-4,9,9,'white')
 }
 function draw(){
  if(state==='ready')return titleFrame(sceneTime)
@@ -537,10 +563,7 @@ function draw(){
   const r=b.chain?20:10
   g.drawImage(items[3],round(b.x-r),round(b.y-r),2*r,2*r)
  }
- for(const {from,to,age,delay,parry} of s.links){
-  if(age<delay){sweet(to);continue}
-  g.strokeStyle=parry?pink:'#e5ff71';g.lineWidth=7;g.beginPath();g.moveTo(from.x,from.y);g.lineTo(to.x,to.y);g.stroke()
- }
+ for(const link of s.links)drawLink(link,steady)
  for(const o of s.fx){
   for(let i=0;i<9;i++){
    const r=10+o.age*83
@@ -551,6 +574,13 @@ function draw(){
  get('chain').textContent=s.power===100?'X  Chain!':'Chain '+s.power+'%'
  get('chain').classList.toggle('ready',s.power===100)
  get('chain').disabled=s.power<100||state!=='play'
+ const toast=s.chainToast
+ if(toast&&s.t<toast.until){
+  const tint=toast.parry?pink:gold
+  box(608,57,176,29,ink)
+  label(toast.n+'x CHAIN',651,72,16,tint)
+  label('+'+toast.points,739,72,18)
+ }
  if(s.practice)return Practice.hud()
  if(s.boss)dangerLanes(s.boss,stage===1)
  encounterHud()
