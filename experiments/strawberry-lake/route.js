@@ -22,7 +22,14 @@ const Route=(()=>{
 
  function create(fromStage,toStage){
   const d=distances[fromStage-1],goal=distances[toStage-1]
-  return {d,goal,time:0,walked:0,facing:goal<d?-1:1,direction:goal<d?-1:1}
+  const direction=goal<d?-1:1
+  return {d,goal,time:0,walked:0,facing:direction,direction,lag:24*direction}
+ }
+ function redirect(m,stage){
+  const goal=distances[stage-1]
+  if(goal===undefined)return
+  m.goal=goal
+  m.direction=Math.sign(goal-m.d)||m.direction
  }
  function position(d){
   const i=road.findIndex(p=>p.d>=d)
@@ -32,6 +39,9 @@ const Route=(()=>{
  }
  function step(m,dt){
   m.time+=dt
+  // Ease through a reversal instead of teleporting Mochi to the other side.
+  const shift=24*m.direction-m.lag
+  m.lag+=Math.sign(shift)*Math.min(Math.abs(shift),dt*120)
   const left=m.goal-m.d
   if(!left)return true
   const before=position(m.d)
@@ -42,17 +52,22 @@ const Route=(()=>{
   if(dx)m.facing=Math.sign(dx)
   return m.d===m.goal
  }
- function skip(m){m.d=m.goal}
+ function skip(m){m.d=m.goal;m.lag=24*m.direction}
  function trail(m){
   // Facing changes at hairpin bends; road direction only changes on a new trip.
-  const d=Math.max(0,Math.min(distances.at(-1),m.d-24*m.direction))
+  const d=Math.max(0,Math.min(distances.at(-1),m.d-m.lag))
   const {x,y}=position(d)
   return {x,y}
  }
- function pick(x,y,highestUnlocked){
+ function pick(x,y,highestUnlocked,standing){
   const i=stops.findIndex(([a,b])=>Math.hypot(x-2*a,y-2*b)<=26||
    (Math.abs(x-2*a)<=27&&y-2*b>=19&&y-2*b<37))
-  return i>=0&&i<highestUnlocked?i+1:null
+  if(i>=0)return i<highestUnlocked?i+1:null
+  if(standing>=1&&standing<=highestUnlocked){
+   const [a,b]=stops[standing-1]
+   if(Math.abs(x-2*a)<=24&&y>=2*b-68&&y<=2*b-20)return standing
+  }
+  return null
  }
 
  const ink='#512749',cream='#fff6d6',white='#fffaff',gold='#ffca45'
@@ -348,6 +363,27 @@ const Route=(()=>{
   })
  }
 
+ // Keep direction markers clear of the numbered stops and their stars.
+ const signs=[]
+ for(let d=0;d<distances.at(-1);d+=21){
+  const p=position(d),q=position(d+2)
+  const x=round(p.x*2),y=round(p.y*2)
+  if(stops.some(([a,b])=>Math.abs(x-2*a)<35&&y-2*b>-29&&y-2*b<44))continue
+  const dx=q.x-p.x,dy=q.y-p.y
+  const horizontal=Math.abs(dx)>=Math.abs(dy)
+  signs.push({x,y,d,u:horizontal?Math.sign(dx):0,v:horizontal?0:Math.sign(dy)})
+ }
+ function drawSigns(box,m){
+  for(const {x,y,d,u,v} of signs){
+   if((d-m.d)*m.direction<10||(m.goal-d)*m.direction<0)continue
+   for(const pad of [1,0])for(let i=-2;i<=2;i++){
+    const tip=(1-Math.abs(i))*m.direction
+    box(x+2*(u*tip-v*i)-1-pad,y+2*(v*tip+u*i)-1-pad,
+     3+2*pad,3+2*pad,pad?ink:'#ff5274')
+   }
+  }
+ }
+
  let cached,unlocked
  function draw(g,m,highestUnlocked,poses,mastery,cleared,companion){
   g.save()
@@ -375,6 +411,7 @@ const Route=(()=>{
   const walking=m.d!==m.goal
   const frame=walking?Math.floor(m.walked/6)%8:m.time%3.4>3.25?10:8+Math.floor(m.time*2)%2
   if(walking){
+   drawSigns(box,m)
    const goal=position(m.goal)
    const cx=round(goal.x*2),cy=round(goal.y*2)-30
    g.save()
@@ -395,11 +432,11 @@ const Route=(()=>{
   }
   if(companion){
    const dog=trail(m)
-   const gap=Math.abs(m.d-(m.direction>0?0:distances.at(-1)))
-   const dx=round(dog.x*2)-m.direction*Math.max(0,round(42-gap*2))
-   const dy=round(dog.y*2)-20
+   const gap=Math.abs(m.d-(m.lag>0?0:distances.at(-1)))
+   const dx=round(dog.x*2)-Math.sign(m.lag)*Math.max(0,round(Math.abs(m.lag)*1.75-gap*2))
+   const dy=round(dog.y*2)-20+round(25*(1-Math.abs(m.lag)/24))
    // Use the local road tangent rather than flipping as Taro rounds a bend.
-   const ahead=position(Math.max(0,Math.min(distances.at(-1),m.d-20*m.direction)))
+   const ahead=position(Math.max(0,Math.min(distances.at(-1),m.d-m.lag+4*m.direction)))
    const face=Math.sign(walking?ahead.x-dog.x:x-dx)||m.direction
    oval(dx,dy,13,3,'#51274988')
    companion.draw(g,{x:dx,face,running:walking,time:m.time,
@@ -411,6 +448,6 @@ const Route=(()=>{
   if(poses&&poses[frame])g.drawImage(poses[frame],-24,-48,48,48)
   g.restore()
  }
- return {create,step,draw,pick,skip,trail}
+ return {create,redirect,step,draw,pick,skip,trail}
 })()
 if(typeof module!=='undefined')module.exports=Route

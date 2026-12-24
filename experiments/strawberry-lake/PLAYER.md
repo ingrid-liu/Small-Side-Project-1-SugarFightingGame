@@ -45,7 +45,9 @@ keep their own effects.
 
 Choose **Strawberry Lake** to begin or **Continue** for the highest unlocked
 stage. Select **Play** after the story. On **Map**, use Left / Right to
-choose an unlocked stop and **Enter** to visit it.
+choose an unlocked stop and **Enter** to visit it. Change destinations
+mid-walk with the arrows or click another unlocked stop. **Enter** while
+walking skips to the selected stop without starting the stage.
 
 Keep at least one heart. Survive for 60 seconds on survival stages.
 On boss stages, defeat the boss **before** the minute runs out.

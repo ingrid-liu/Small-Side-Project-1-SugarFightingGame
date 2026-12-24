@@ -15,6 +15,12 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-24 | Map turns and destination feedback
+
+- Redirect a walk with arrow taps or unlocked markers. Preserve the current position and animation clock, ease Mochi across turns and draw directional signs only along the remaining route.
+- Announce the selected stop, correct focus after Back or Mute, allow clicks on standing Taro and prevent a second click from skipping the story.
+- Passed 155 unit and targeted browser tests including scaled pointer input, reduced motion, map progression, keyboard navigation and ten-stage persistence.
+
 ## 2026-12-24 | Charged boss aim
 
 - Show predicted direct damage in the charged prompt and mark that portion of the boss bar in gold. Bracket a single visible blocker. No damage or difficulty changes.

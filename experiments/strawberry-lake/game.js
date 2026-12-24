@@ -381,6 +381,18 @@ function travel(from,to){
  route=Route.create(from,stop)
  if(reduced())Route.skip(route)
  status('map')
+ if(document.activeElement===get('back'))get('start').focus({preventScroll:true})
+ announceStop()
+}
+function announceStop(){
+ get('encounter').textContent=stop+'. '+levels[stop]+'. '+objective(stop)+'.'
+}
+function redirectWalk(target){
+ if(target<1||target>highest||target===stop)return
+ stop=target
+ Route.redirect(route,stop)
+ if(reduced())Route.skip(route)
+ announceStop()
 }
 function visit(n){
  startAudio()
@@ -979,8 +991,9 @@ window.onkeydown=e=>{
  if(e.code==='Escape'&&s.rehearsal&&['won','lost'].includes(state))return Rehearsal.exit()
  if(e.code==='Escape'&&(['intro','map','recap'].includes(state)||state==='won'&&stage===finalStage))return back()
  if(state==='map'&&keys[e.code]){
+  if(button&&e.target!==get('start'))get('start').focus({preventScroll:true})
   const target=stop+(keys[e.code]==='right'?1:-1)
-  if(route.d===route.goal&&target>=1&&target<=highest)travel(stop,target)
+  redirectWalk(target)
   return
  }
  if(keys[e.code]){if(state==='ready')toggle();held.add(keys[e.code])}
@@ -1003,11 +1016,14 @@ window.onblur=window.onfocus=focusChanged
 document.addEventListener('visibilitychange',focusChanged)
 canvas.onclick=e=>{
  if(state==='won'&&stage===finalStage)return
+ if(state==='intro'&&e.detail>1)return
  if(state==='map'){
   const rect=canvas.getBoundingClientRect()
-  const n=Route.pick((e.clientX-rect.left)*800/rect.width,(e.clientY-rect.top)*450/rect.height,highest)
-  if(!n||route.d!==route.goal)return
-  return n===stop?visit(stop):travel(stop,n)
+  const standing=route.d===route.goal?stop:null
+  const n=Route.pick((e.clientX-rect.left)*800/rect.width,(e.clientY-rect.top)*450/rect.height,highest,standing)
+  if(!n)return
+  if(n===stop&&route.d===route.goal)return visit(stop)
+  return redirectWalk(n)
  }
  if(state!=='play'&&state!=='draft')toggle()
 }
