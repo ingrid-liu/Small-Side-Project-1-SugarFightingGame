@@ -86,6 +86,28 @@ test('cancel preserves a paused run, confirm discards only that attempt',async()
  assert.equal(await p.evaluate(()=>localStorage.getItem('taro.journey')),before)
 })
 
+test('a composing or modified digit never spends a draft pick',async()=>{
+ const p=page()
+ await p.evaluate(()=>toggle(1))
+ for(const digit of ['1','2','3']){
+  const before=await p.evaluate(()=>{
+   draft()
+   const heading=document.activeElement
+   for(const opts of [{isComposing:true},{keyCode:229},{repeat:true},{shiftKey:true},{metaKey:true},{altKey:true},{ctrlKey:true}]){
+    heading.dispatchEvent(new KeyboardEvent('keydown',{key:'1',code:'Digit1',bubbles:true,...opts}))
+   }
+   return [heading.id,state,s.ids.length]
+  })
+  assert.deepEqual(before,['choose','draft',Number(digit)-1])
+  const card=p.locator('#choices button[aria-keyshortcuts="'+digit+'"]')
+  assert.equal(await card.locator('img').getAttribute('alt'),'')
+  const name=await card.locator('strong').textContent()
+  await p.keyboard.press(digit)
+  assert.deepEqual(await p.evaluate(()=>[state,s.ids.length,Gear.cards.find(c=>c.id===s.ids.at(-1)).name]),
+   ['play',Number(digit),name])
+ }
+})
+
 test('Space still shoots after clicking mute and cannot dismiss a draft',async()=>{
  const p=page()
  await p.emulateMedia({reducedMotion:'reduce'})

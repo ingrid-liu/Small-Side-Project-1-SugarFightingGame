@@ -57,7 +57,10 @@ function cardFace(card,i){
   tier.textContent=(i+1)+' / '+collection[card.rarity]
   name.textContent=card.name
   effect.textContent=card.effect
-  btn.append(tier,gearIcon(card),name,effect)
+ const icon=gearIcon(card)
+ icon.alt=icon.title=''
+ btn.setAttribute('aria-keyshortcuts',String(i+1))
+ btn.append(tier,icon,name,effect)
   return btn
 }
 function openGuide(){
@@ -121,7 +124,7 @@ function draft(){
   e.stopPropagation()
   if(e.code==='Tab')return
   e.preventDefault()
-  if(e.repeat||e.altKey||e.ctrlKey||e.metaKey)return
+  if(e.repeat||e.isComposing||e.keyCode===229||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return
   if(['1','2','3'].includes(e.key))buttons[Number(e.key)-1].click()
  }
  modal.showModal()
