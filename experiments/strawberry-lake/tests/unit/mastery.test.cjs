@@ -2,6 +2,18 @@ const test=require('node:test')
 const assert=require('node:assert/strict')
 const M=require('../../mastery.js')
 
+test('unlabelled ratings fill left to right without moving labelled goals',()=>{
+ for(const chain of [0,3])for(const clean of [false,true]){
+  const marks=M.marks(true,{chain,clean})
+  const pixels=new Map()
+  const ctx={save(){},restore(){},fillRect(x,y){if(y===20)pixels.set(x,this.fillStyle)}}
+  M.row(ctx,50,20,marks)
+  const expected=[true,clean||chain>=3,clean&&chain>=3]
+  assert.deepEqual([33,50,67].map(x=>pixels.get(x)==='#ffea65'),expected)
+  assert.deepEqual(marks,[true,chain>=3,clean])
+ }
+})
+
 test('clear, three-target chain and no damage can be earned on separate runs',()=>{
  let record={chain:0,clean:false}
  for(const best of [0,2,3,4,5]){

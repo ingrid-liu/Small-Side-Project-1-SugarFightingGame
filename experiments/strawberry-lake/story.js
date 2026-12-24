@@ -43,7 +43,7 @@ function mapRecords(){
 function resultStars(x,y){
  const marks=Mastery.marks(true,mastery[stage-1])
  box(x-144,y-16,288,32,ink)
- marks.forEach((on,i)=>Mastery.star(g,x-124+i*25,y-1,on,3))
+ Mastery.rating(g,x-99,y-1,marks,25,3)
  const total=Mastery.total(clearedStages(),mastery)
  label(total===finalStage*3?hud.master:s.newStars?msg('hud','newStars',{count:s.newStars}):hud.stars,x+1,y,14,gold)
  label(total+' / '+finalStage*3,x+98,y,16)

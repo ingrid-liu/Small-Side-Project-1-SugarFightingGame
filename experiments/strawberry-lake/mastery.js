@@ -6,8 +6,11 @@ const Mastery=(()=>{
  function marks(cleared,record){
   return [cleared,cleared&&record.chain>=3,cleared&&record.clean]
  }
+ function count(marks){
+  return marks.filter(Boolean).length
+ }
  function total(cleared,records){
-  return records.reduce((sum,record,i)=>sum+marks(i<cleared,record).filter(Boolean).length,0)
+  return records.reduce((sum,record,i)=>sum+count(marks(i<cleared,record)),0)
  }
  // A small stitched star on the same grid as the pixel interface.
  function star(ctx,x,y,on,scale=2){
@@ -23,13 +26,18 @@ const Mastery=(()=>{
   })
   ctx.restore()
  }
+ // Unlabelled ratings show the count. Only labelled goals use mark positions.
+ function rating(ctx,x,y,marks,spacing,scale){
+  const earned=count(marks)
+  for(let i=0;i<3;i++)star(ctx,x+(i-1)*spacing,y,i<earned,scale)
+ }
  function row(ctx,x,y,marks){
   ctx.save()
   ctx.fillStyle='#401730'
   ctx.fillRect(x-26,y-8,54,18)
-  marks.forEach((on,i)=>star(ctx,x+(i-1)*17,y,on))
+  rating(ctx,x,y,marks,17,2)
   ctx.restore()
  }
- return {update,marks,total,star,row}
+ return {update,marks,total,star,row,rating}
 })()
 if(typeof module!=='undefined')module.exports=Mastery

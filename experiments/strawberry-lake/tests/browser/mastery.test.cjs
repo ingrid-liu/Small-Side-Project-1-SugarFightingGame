@@ -2,6 +2,23 @@ const {test}=require('node:test')
 const assert=require('node:assert/strict')
 const page=require('./game-fixture.cjs').useGame()
 
+test('a clean Sugar King win with zero chain shows two consecutive stars',async()=>{
+ const p=page()
+ await p.emulateMedia({reducedMotion:'reduce'})
+ const result=await p.evaluate(()=>{
+  for(let n=1;n<=10;n++){
+   toggle(n)
+   s.best=n<=5?3:0
+   s.score=n===10?13700:100
+   status('won')
+  }
+  draw()
+  const colors=[505,530,555].map(x=>Array.from(g.getImageData(x,35,1,1).data.slice(0,3)))
+  return [s.newStars,Mastery.total(10,mastery),Mastery.marks(true,mastery[9]),colors]
+ })
+ assert.deepEqual(result,[2,25,[true,false,true],[[255,234,101],[255,234,101],[82,48,74]]])
+})
+
 test('a last-frame chain scores each locked target before saving the clear',async()=>{
  const p=page()
  const result=await p.evaluate(()=>{
