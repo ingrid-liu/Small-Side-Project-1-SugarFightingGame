@@ -15,6 +15,10 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | Mochi walks the road
+
+After the lake clear, Mochi follows Taro along the sampled map road in either direction. A gold marker shows the destination during travel. The map uses the combat sprite at native resolution without touching combat state. Verified all 100 stop pairs, skip, reduced motion, map interaction and campaign navigation; 97 targeted checks passed.
+
 ## 2026-12-23 | Follow the red thread into battle
 
 Replace the full-screen mosaic crossfade with a directional stitched transition. Preserve the title or story shot at entry and the last combat frame on return. The clock remains frozen; reduced motion skips the wipe. Checked both directions, exact endpoint pixels, campaign progression and archive integrity.

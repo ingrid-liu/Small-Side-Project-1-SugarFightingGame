@@ -86,7 +86,7 @@ const Mochi = (() => {
  ]
  const tail=['..kk..','.kcck.','kccsok','kshook','.kbook','..kbok','...kk.']
  const paw=['kbook','kccck','kscck','.kkk.']
- function draw(g,p){
+ function draw(g,p,ground=feet,scale=2){
   function stamp(x,y,rows){
    rows.forEach((row,j)=>{
     for(let i=0;i<row.length;i++){
@@ -101,8 +101,8 @@ const Mochi = (() => {
   const stride=p.running?Math.sign(Math.sin(p.wag)):0
   const bob=stride?1:Math.sin(p.time*3)>0?1:0
   g.save()
-  g.translate(Math.round(p.x),feet)
-  g.scale(2*p.face,2)
+  g.translate(Math.round(p.x),ground)
+  g.scale(scale*p.face,scale)
   g.translate(-15,-25-hop)
   stamp(0,10+Math.round(2*Math.sin(p.wag)),tail)
   stamp(9-stride,20,paw)

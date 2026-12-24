@@ -542,7 +542,7 @@ function draw(){
  if(state==='intro')return storyFrame(sceneTime,reduced())
  if(state==='won'&&!s.rehearsal)return victoryFrame()
  if(state==='map'){
-  Route.draw(g,route,highest,poses,mastery,clearedStages())
+  Route.draw(g,route,highest,poses,mastery,clearedStages(),unlocked?Mochi:null)
   mapRecords()
   get('start').textContent=route.d===route.goal?'Enter':'Skip walk'
   return

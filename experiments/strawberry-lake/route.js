@@ -22,7 +22,7 @@ const Route=(()=>{
 
  function create(fromStage,toStage){
   const d=distances[fromStage-1],goal=distances[toStage-1]
-  return {d,goal,time:0,walked:0,facing:goal<d?-1:1}
+  return {d,goal,time:0,walked:0,facing:goal<d?-1:1,direction:goal<d?-1:1}
  }
  function position(d){
   const i=road.findIndex(p=>p.d>=d)
@@ -43,6 +43,12 @@ const Route=(()=>{
   return m.d===m.goal
  }
  function skip(m){m.d=m.goal}
+ function trail(m){
+  // Facing changes at hairpin bends; road direction only changes on a new trip.
+  const d=Math.max(0,Math.min(distances.at(-1),m.d-24*m.direction))
+  const {x,y}=position(d)
+  return {x,y}
+ }
  function pick(x,y,highestUnlocked){
   const i=stops.findIndex(([a,b])=>Math.hypot(x-2*a,y-2*b)<=26||
    (Math.abs(x-2*a)<=27&&y-2*b>=19&&y-2*b<37))
@@ -343,7 +349,7 @@ const Route=(()=>{
  }
 
  let cached,unlocked
- function draw(g,m,highestUnlocked,poses,mastery,cleared){
+ function draw(g,m,highestUnlocked,poses,mastery,cleared,companion){
   g.save()
   g.imageSmoothingEnabled=false
   if(typeof document!=='undefined'){
@@ -368,10 +374,36 @@ const Route=(()=>{
   const p=position(m.d),x=round(p.x*2),y=round(p.y*2)
   const walking=m.d!==m.goal
   const frame=walking?Math.floor(m.walked/6)%8:m.time%3.4>3.25?10:8+Math.floor(m.time*2)%2
-  if(!walking){
+  if(walking){
+   const goal=position(m.goal)
+   const cx=round(goal.x*2),cy=round(goal.y*2)-30
+   g.save()
+   g.globalAlpha=Math.min(1,Math.abs(m.goal-m.d)/36)
+   for(let i=0;i<6;i++){
+    const w=12-i*2
+    box(cx-w-2,cy-14+2*i,w*2+4,6,ink)
+   }
+   for(let i=0;i<6;i++){
+    const w=12-i*2
+    box(cx-w,cy-13+2*i,w*2,3,gold)
+   }
+   g.restore()
+  }else{
    const r=25+round(2*Math.sin(m.time*5))
    for(const s of [-1,1])for(let j=0;j<5;j++)
     box(x+s*(r+j*2)-1,y-j*2,2,j*4+2,j===4?ink:cream)
+  }
+  if(companion){
+   const dog=trail(m)
+   const gap=Math.abs(m.d-(m.direction>0?0:distances.at(-1)))
+   const dx=round(dog.x*2)-m.direction*Math.max(0,round(42-gap*2))
+   const dy=round(dog.y*2)-20
+   // Use the local road tangent rather than flipping as Taro rounds a bend.
+   const ahead=position(Math.max(0,Math.min(distances.at(-1),m.d-20*m.direction)))
+   const face=Math.sign(walking?ahead.x-dog.x:x-dx)||m.direction
+   oval(dx,dy,13,3,'#51274988')
+   companion.draw(g,{x:dx,face,running:walking,time:m.time,
+    cheer:0,cooldown:0,wag:walking?m.walked*.25:m.time*9},dy,1)
   }
   oval(x,y-22,15,3,'#51274988')
   g.translate(x,y-20)
@@ -379,6 +411,6 @@ const Route=(()=>{
   if(poses&&poses[frame])g.drawImage(poses[frame],-24,-48,48,48)
   g.restore()
  }
- return {create,step,draw,pick,skip}
+ return {create,step,draw,pick,skip,trail}
 })()
 if(typeof module!=='undefined')module.exports=Route
