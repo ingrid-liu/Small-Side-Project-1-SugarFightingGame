@@ -199,19 +199,58 @@ function rainOnGlass(ctx,time){
  ctx.restore()
 }
 
-// Sample both scenes through the same coarse grid.
-let mosaic
+// The red thread travels from the photo into the game, then unwinds on victory.
+// Only the narrow band beside the stitches is pixelated.
+let incoming,tiles
 function pixelDissolve(progress,outgoing){
- const mix=progress*progress*(3-2*progress)
- const cols=Math.round(800/(1+28*Math.sin(Math.PI*mix)**2))
- const rows=Math.ceil(cols*9/16)
- mosaic??=surface(800,450)
- mosaic.drawImage(canvas,0,0,cols,rows)
+ if(progress>=1)return
+ if(progress<=0)return outgoing()
+ incoming??=surface(800,450)
+ incoming.drawImage(canvas,0,0)
  outgoing()
- mosaic.globalAlpha=1-mix
- mosaic.drawImage(canvas,0,0,cols,rows)
- mosaic.globalAlpha=1
- g.drawImage(mosaic.canvas,0,0,cols,rows,0,0,800,450)
+ const returning=state==='won'
+ const photo=returning?incoming.canvas:canvas
+ tiles??=surface(80,45)
+ tiles.drawImage(photo,0,0,80,45)
+ const t=returning?progress:1-progress
+ const edge=-100+1000*t
+ g.save()
+ g.imageSmoothingEnabled=false
+ const seam=new Path2D()
+ let previous
+ for(let row=0;row<45;row++){
+  const y=row*10
+  const x=10*Math.round((edge+30*Math.sin(row*.21)+.14*(225-y))/10)
+  if(!row)seam.moveTo(x,0)
+  else if(previous!==x)seam.lineTo(x,y)
+  seam.lineTo(x,y+10)
+  previous=x
+  const bound=Math.max(0,Math.min(800,x))
+  const start=returning?0:bound
+  const width=returning?bound:800-bound
+  if(width)g.drawImage(incoming.canvas,start,y,width,10,start,y,width,10)
+  if(x<0||x>840)continue
+  const size=2+(row*17%5)
+  g.drawImage(tiles.canvas,x/10-size,row,size,1,x-size*10,y,size*10,10)
+ }
+ g.lineJoin='round'
+ for(const [color,width] of [['#491732',9],['#ff315e',6],['#ffd3a9',2]]){
+  g.strokeStyle=color
+  g.lineWidth=width
+  if(width===2)g.setLineDash([10,7])
+  g.stroke(seam)
+ }
+ if(!quiet.checked&&!reduced()){
+  for(let i=0;i<8;i++){
+   const y=i*60+10
+   const x=round(edge+30*sin(y*.021)+.14*(225-y)+20+i*23%41)
+   const r=2+(i%3)
+   box(x-r,y-r,r*2,r*2,gold)
+   box(x-1,y-r*2,2,r*4,'white')
+   box(x-r*2,y-1,r*4,2,'white')
+  }
+ }
+ g.restore()
 }
 
 if(typeof module!=='undefined')module.exports={outcome,objective,rainOnGlass,countdown,forecast,bossArrival,finalStage}

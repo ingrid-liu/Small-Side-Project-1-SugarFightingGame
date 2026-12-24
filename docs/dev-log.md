@@ -15,6 +15,10 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | Follow the red thread into battle
+
+Replace the full-screen mosaic crossfade with a directional stitched transition. Preserve the title or story shot at entry and the last combat frame on return. The clock remains frozen; reduced motion skips the wipe. Checked both directions, exact endpoint pixels, campaign progression and archive integrity.
+
 ## 2026-12-23 | Boss practice after a loss
 
 Rehearse the five boss encounters with the failed kit and the original time window. Compare damage, repeat or restore the loss. Practice cannot advance the campaign. Verified 76 unit tests and 89 browser tests, plus a separate shield, heart and retry regression. Browser archive and Mac signature checks passed.

@@ -29,7 +29,9 @@ Reduce flashes or system reduced motion keeps the links static.
 Regular shots have a 320 ms cooldown. Protein Shake increases the rate by
 30%. Juicer lets each normal shot strike two different targets,
 including shots from Double Greens and Veggie Storm.
-Escape pauses or resumes. Start in the kitchen; skip the dissolve with Enter.
+Escape pauses or resumes. Start in the kitchen; skip the transition with Enter.
+The red thread reveals the pixel world from the right and returns to the
+photograph from the left. The 1.2-second wipe consumes no combat time.
 
 After a loss against a boss, Boss practice starts directly at its arrival
 with the failed run's gear, fresh health and defenses, and no draft. The
