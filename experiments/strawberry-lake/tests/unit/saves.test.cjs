@@ -6,6 +6,18 @@ function create(data={}){
  const db={getItem:k=>data[k]??null,setItem:(k,v)=>data[k]=v}
  return system(gear,wardrobe,10,()=>db)
 }
+test('matching scarves travel with earned stars and cannot be imported early',()=>{
+ const saves=create()
+ const data={...saves.fresh(),highest:6,scarf:true}
+ for(let i=0;i<5;i++)data.mastery[i]={chain:3,clean:true}
+ assert.deepEqual(saves.parseImport(saves.portable(data).text),data)
+ assert.throws(()=>saves.parse(JSON.stringify({...data,scarf:1})))
+ data.mastery[0].clean=false
+ assert.throws(()=>saves.parseImport(JSON.stringify(data)))
+ delete data.scarf
+ assert.deepEqual(saves.parseImport(JSON.stringify(data)),data)
+})
+
 test('Opal Star survives portable backups only with complete mastery',()=>{
  const saves=create()
  const gold={...saves.fresh(),completed:true,highest:10,wearing:true,

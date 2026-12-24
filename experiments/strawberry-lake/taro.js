@@ -135,6 +135,12 @@ function classicTaro(ids=[],wearing=false,outfit={},kick=0) {
    layer(8,8,['.eee.','ewfhe','efffe','ehfhe','.eee.'],
      {e:edge,f:fill,h:'#4c182b',w:'#fff9ec'})
   }
+  if(outfit.scarf){
+   const knit={r:'#e52a52',d:'#951832',c:'#ffedc0'}
+   layer(14,20,['.drrrrrrrd.','drrcrrrrrrd','.dddrrdddd.'],knit)
+   layer(22,22,frame<8?['rrrrrcrr','drrrrcrr','..dddd']:
+    ['rrd','.rrd','..rrd','..ccd','..rrd'],knit)
+  }
   layer(16,21,['...a...','..aba..','aabbbaa','.abbba.','..aba..','.aa.aa.'],
     outfit.prism?{a:'#29ddee',b:'#dcffff'}:wearing?{a:'#ffb322',b:'#fff593'}:{a:'#994ab2',b:'#edb5ff'})
   if(wearing)dot(18,23+bob,'#ffffff')

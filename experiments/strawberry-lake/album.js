@@ -16,7 +16,7 @@ function initAlbum(){
    icon.clearRect(0,0,68,54)
    pup.x=34
    pup.wag=reduced()?0:elapsed*12
-   Mochi.draw(icon,pup,53)
+   Mochi.draw(icon,pup,53,2,false,scarf)
   }
  }
  function showScene(index,auto=false){

@@ -385,7 +385,7 @@ const Route=(()=>{
  }
 
  let cached,unlocked
- function draw(g,m,highestUnlocked,poses,mastery,cleared,companion){
+ function draw(g,m,highestUnlocked,poses,mastery,cleared,companion,scarf=false){
   g.save()
   g.imageSmoothingEnabled=false
   if(typeof document!=='undefined'){
@@ -440,7 +440,7 @@ const Route=(()=>{
    const face=Math.sign(walking?ahead.x-dog.x:x-dx)||m.direction
    oval(dx,dy,13,3,'#51274988')
    companion.draw(g,{x:dx,face,running:walking,time:m.time,
-    cheer:0,cooldown:0,wag:walking?m.walked*.25:m.time*9},dy,1)
+    cheer:0,cooldown:0,wag:walking?m.walked*.25:m.time*9},dy,1,false,scarf)
   }
   oval(x,y-22,15,3,'#51274988')
   g.translate(x,y-20)

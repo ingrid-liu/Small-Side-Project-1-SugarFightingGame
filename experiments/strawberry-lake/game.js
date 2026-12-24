@@ -60,6 +60,7 @@ const saves=saveSystem(Gear,Wardrobe,finalStage,()=>localStorage)
 const initial=saves.load()
 let {highest,completed,wearing}=initial
 let prism=initial.prism===true
+let scarf=initial.scarf===true
 unlocked=highest>=2
 musicBox=highest>=3
 let badge=highest>=4
@@ -249,6 +250,7 @@ let checkpoint=[]
 const entries=[[],...initial.entries]
 function snapshot(){
  return {game:'Sugar Journey',version:1,highest,completed,wearing,...(prism?{prism:true}:{}),
+  ...(scarf?{scarf:true}:{}),
   records:records.slice(1),entries:entries.slice(1),outfit:selectedClothes(),mastery}
 }
 function saveProgress(){
@@ -382,6 +384,7 @@ function status(next,restoring=false){
   get('endRehearsal').blur()
  }
  if(result&&!s.practice&&!s.rehearsal&&!restoring){
+  const scarfOwned=hasScarves()
   const first=next==='won'&&stage>clearedStages()
   if(next==='won'){
    const before=Mastery.marks(!first,mastery[stage-1])
@@ -417,7 +420,11 @@ function status(next,restoring=false){
    highest=max(highest,stage+1)
    entries[stage+1]=[...s.ids]
   }
- if(first||s.newOpal)get('room').textContent=ui.newGift
+  if(!scarfOwned&&hasScarves()){
+   s.newScarf=true
+   get('encounter').textContent+=' '+msg('hud','gift',{name:collection.scarves})
+  }
+  if(first||s.newOpal||s.newScarf)get('room').textContent=ui.newGift
   s.record=s.score>records[stage]
   records[stage]=max(records[stage],s.score)
   saveProgress()
@@ -861,7 +868,7 @@ function draw(){
  if(state==='intro')return storyFrame(sceneTime,reduced())
  if(state==='won'&&!s.rehearsal)return victoryFrame()
  if(state==='map'){
-  Route.draw(g,route,highest,poses,mastery,clearedStages(),unlocked?Mochi:null)
+  Route.draw(g,route,highest,poses,mastery,clearedStages(),unlocked?Mochi:null,scarf)
   mapRecords()
   const start=get('start'),startText=route.d===route.goal?ui.enter:ui.skipWalk
   if(start.textContent!==startText)start.textContent=startText
@@ -926,7 +933,7 @@ function drawCombat(finishing=false){
   box(4,y,10,2,'white')
  }
  g.restore()
- if(s.pet)Mochi.draw(g,s.pet,376,2,still)
+ if(s.pet)Mochi.draw(g,s.pet,376,2,still,scarf)
  if(s.ids.includes('shield')&&!s.used.includes('shield')){
   for(let i=0;i<3;i++){
    const a=i*2*PI/3+(still?0:s.t*3.6)

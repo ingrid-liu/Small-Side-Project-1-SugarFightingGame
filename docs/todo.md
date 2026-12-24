@@ -17,7 +17,8 @@
 
 ## Collection ideas
 
-- [ ] Explore a lakeside swim set, hiking shoes, a sun hat and matching
-  scarves for Taro and Mochi. Keep cosmetics separate from combat stats.
+- [ ] Explore a lakeside swim set, hiking shoes and a sun hat.
+- [x] Unlock matching scarves for Taro and Mochi at 15 stars. Keep
+  cosmetics separate from combat stats.
 - [x] Replace the shortcake collectible with a strawberry enamel pin.
 - [x] Try interchangeable felt boots in several colors and button hair clips.

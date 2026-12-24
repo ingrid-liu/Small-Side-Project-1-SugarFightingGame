@@ -15,6 +15,11 @@ Updated 2026-12-24 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-24 | Twin Scarves at 15 stars
+
+- Unlock a matching pair halfway to Star Master. Choose the scarves in Keepsakes without replacing boots, clips or badges. Show them on the shelf, in combat and along the route. Preserve the choice in optional version-one save data.
+- Passed 59 checks covering the 15-star crossing, replay, 44 Taro frames, Mochi’s ready charm, save transfer, layout and two complete campaigns. Verified the shelf and running sprites visually.
+
 ## 2026-12-24 | Gummy Forest: follow the red thread
 
 - Stage 4 introduces two gummy bears linked by the story thread. A direct shot clears the pair for one hit plus 100 bonus points; a charged shot prioritizes the twin. The guide and introduction explain the choice.

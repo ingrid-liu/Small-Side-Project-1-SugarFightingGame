@@ -84,7 +84,7 @@ function resultStars(x,y){
  box(x-144,y-16,288,32,ink)
  Mastery.rating(g,x-99,y-1,marks,25,3)
  const total=Mastery.total(clearedStages(),mastery)
- const reward=s.newOpal?collection.opal:total===finalStage*3?hud.master:s.newStars?msg('hud','newStars',{count:s.newStars}):hud.stars
+ const reward=s.newOpal?collection.opal:s.newScarf?collection.scarves:total===finalStage*3?hud.master:s.newStars?msg('hud','newStars',{count:s.newStars}):hud.stars
  label(reward,x+1,y,14,s.newOpal?'#79ffff':gold,false,92)
  label(total+' / '+finalStage*3,x+98,y,16)
 }
@@ -124,7 +124,7 @@ function lakeClear(){
  g.beginPath()
  g.rect(698,364,83,68)
  g.clip()
- Mochi.draw(g,dog,425)
+ Mochi.draw(g,dog,425,2,false,scarf)
  g.restore()
 }
 

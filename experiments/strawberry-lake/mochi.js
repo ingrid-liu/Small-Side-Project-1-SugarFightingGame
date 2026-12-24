@@ -86,7 +86,7 @@ const Mochi = (() => {
  ]
  const tail=['..kk..','.kcck.','kccsok','kshook','.kbook','..kbok','...kk.']
  const paw=['kbook','kccck','kscck','.kkk.']
- function draw(g,p,ground=feet,scale=2,still=false){
+ function draw(g,p,ground=feet,scale=2,still=false,scarf=false){
   function stamp(x,y,rows){
    rows.forEach((row,j)=>{
     for(let i=0;i<row.length;i++){
@@ -112,6 +112,17 @@ const Mochi = (() => {
   stamp(17+stride,21-(stride<0?2:0),paw)
   g.translate(12,-bob)
   stamp(0,0,head)
+  if(scarf){
+   g.fillStyle='#951832'
+   g.fillRect(-3,15,11,4)
+   g.fillStyle='#e52a52'
+   g.fillRect(-3,15,11,2)
+   g.fillRect(-5,16,5,3)
+   const tip=p.running&&!still?15:17
+   g.fillRect(-7,tip,4,3)
+   g.fillStyle='#ffedc0'
+   g.fillRect(-5,tip,1,3)
+  }
   stamp(0,16,['.kkkkkkkkkkkkk','..kkkkkkkkkkk','.......kkk','.......kkk','.......kkk'])
   if(p.cooldown<=0){
    g.fillStyle='#ffda20'

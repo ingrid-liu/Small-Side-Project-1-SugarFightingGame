@@ -85,7 +85,7 @@ test('complete all three stages with keyboard controls, carry gear and reopen th
  await p.reload()
  await p.setViewportSize({width:390,height:844})
  await p.click('#room')
- assert.equal(await p.textContent('#count'),'3 / 3')
+ assert.equal(await p.textContent('#count'),'3 / 4')
  assert.match(await p.textContent('#note'),/Starlight Badge.*Equipped/)
  assert.ok(await p.isVisible('#chest'))
  await p.reload()

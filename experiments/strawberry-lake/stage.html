@@ -22,7 +22,7 @@ dialog::backdrop{background:#221426ec}
 #garments button.locked>span{filter:grayscale(1) brightness(.55);opacity:.65}
 #garments button:hover,#garments button:focus-visible{outline:2px dashed #ffdc89;outline-offset:-2px}
 #garments button:focus-visible{outline:3px solid #fff7ad;box-shadow:0 0 0 3px #371b31}
-#garments [aria-pressed=true]::after{content:"";position:absolute;bottom:3%;right:0;width:23%;height:23%;background:#aeff86;clip-path:polygon(0 50%,18% 33%,38% 56%,85% 0,100% 18%,38% 94%)}
+#garments [aria-pressed=true]::after,#scarves[aria-pressed=true]::after{content:"";position:absolute;bottom:3%;right:0;width:23%;height:23%;background:#aeff86;clip-path:polygon(0 50%,18% 33%,38% 56%,85% 0,100% 18%,38% 94%)}
 .sewn{position:absolute;display:block;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 26%,#fffa,transparent 17%),radial-gradient(circle,var(--fill) 52%,var(--edge) 54%,var(--fill) 60%,var(--edge) 72%);box-shadow:0 3px 0 var(--edge),0 5px 6px #210e1c99}
 .sewn::before{content:"";position:absolute;inset:28%;background:radial-gradient(circle,#45182c 36%,#fffa 41%,transparent 48%) 0 0/50% 50%;transform:rotate(22deg)}
 #hairpin{width:5.5%;left:15%;top:17%;transform:rotate(-15deg);pointer-events:none}
@@ -42,6 +42,15 @@ dialog::backdrop{background:#221426ec}
 .toy::before,#chest{background:url(ASSET:pins.png) left center/400% auto no-repeat;filter:drop-shadow(0 3px 2px #31132677)}
 .toy::before{content:'';display:block;width:100%;height:100%}
 #carousel::before{background-position:33.333% center}
+#shelf #scarves{left:55%;top:57%;width:10%;height:16%;background:none;transform:rotate(8deg)}
+#scarves::before{display:none}
+#scarves.locked .knit{filter:grayscale(1) brightness(.55);opacity:.65}
+.knit{position:absolute;left:7%;width:86%;top:23%;height:36%;border-radius:38% 35% 50% 44%;
+ background:repeating-linear-gradient(115deg,#fff2 0 1px,#46041922 1px 3px,transparent 3px 5px),linear-gradient(#ab183e,#fa4063 38%,#c61746 79%,#771833);
+ box-shadow:0 3px 4px #32071977;pointer-events:none}
+.knit::before{content:'';position:absolute;top:52%;left:7%;width:24%;height:155%;transform:rotate(22deg);border-radius:22%;
+ background:repeating-linear-gradient(30deg,#fff2 0 1px,transparent 1px 3px),linear-gradient(#9d1436,#df214c 65%,#ffe5bc 65% 77%,#bf103e 77%);box-shadow:0 3px 4px #350c2177}
+#knit{left:23%;top:48.5%;width:14%;height:4.5%}
 #shelf #badge{left:67%;top:58%;width:9%}
 #shelf #opal{left:78%;top:60%;width:9%}
 #badge::before,#opal::before,#chest{background-position:66.667% center}
@@ -272,6 +281,8 @@ dialog output{font-size:14px;line-height:1.45}
 <span id="feltShoes" hidden></span>
 <span id="hairpin" class="sewn" hidden></span>
 <div id="garments"></div>
+<span id="knit" class="knit" hidden></span>
+<button class="toy" id="scarves" hidden><span class="knit"></span></button>
 <button class="toy" id="pin" aria-label="{{ui.pin}}"></button>
 <button class="toy" id="carousel" aria-label="{{ui.musicBox}}"></button>
 <span id="chest" hidden></span>

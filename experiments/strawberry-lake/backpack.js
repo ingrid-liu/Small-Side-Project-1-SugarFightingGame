@@ -1,8 +1,11 @@
+function hasScarves(){
+ return Mastery.total(clearedStages(),mastery)>=15
+}
 function hasOpal(){
  return completed&&Mastery.total(finalStage,mastery)===finalStage*3
 }
 function initBackpack(selection){
- const outfit=()=>({...Wardrobe.outfit(selection),prism})
+ const outfit=()=>({...Wardrobe.outfit(selection),prism,scarf})
  const room=get('home')
  const clearedStages=()=>completed?finalStage:highest-1
  let temporary=false
@@ -64,7 +67,7 @@ function initBackpack(selection){
   get('closet').setAttribute('aria-pressed',String(outfits))
   get('wear').hidden=outfits||!badge
   get('count').textContent=outfits?max(0,clearedStages()-3)+' / '+Wardrobe.items.length:
-   completed?(hasOpal()?4:3)+' / 4':min(3,clearedStages())+' / 3'
+   (min(3,clearedStages())+Number(hasScarves())+Number(hasOpal()))+' / '+(3+Number(badge)+Number(completed))
   if(outfits){
    const focus=state==='won'&&stage>=4?stage:max(4,clearedStages())
    showOutfit(Wardrobe.items.find(item=>item.stage===focus))
@@ -84,6 +87,12 @@ function initBackpack(selection){
   if(owned&&play&&n<3)soundEffect('coin')
  }
  function dress(){
+  const scarves=get('scarves')
+  scarves.hidden=!badge
+  scarves.classList.toggle('locked',!hasScarves())
+  scarves.setAttribute('aria-pressed',String(scarf))
+  scarves.title=scarves.ariaLabel=hasScarves()?collection.scarves:collection.scarfGoal
+  get('knit').hidden=!scarf
   get('badge').classList.toggle('locked',!badge)
   get('badge').classList.toggle('felt',wearing)
   get('badge').ariaLabel=wearing?collection.felt:ui.badge
@@ -102,7 +111,8 @@ function initBackpack(selection){
   get('carousel').classList.toggle('locked',!musicBox)
   dress()
   updateOutfit()
-  shelfPage(state==='won'&&stage>=4&&!s.newOpal)
+  shelfPage(state==='won'&&stage>=4&&!s.newOpal&&!s.newScarf)
+  if(s.newScarf)showScarves()
   if(s.newOpal)showToy(3)
   get('go').textContent=state==='ready'&&unlocked&&!completed?levels[highest]:get('start').textContent
   room.showModal()
@@ -123,6 +133,19 @@ function initBackpack(selection){
  get('opal').onclick=()=>{
   if(hasOpal())equipStar(true,!prism)
   else get('note').textContent=collection.opalGoal
+ }
+ function showScarves(){
+  get('note').textContent=!hasScarves()?collection.scarfGoal:sessionNote(scarf?
+   msg('collection','detail',{item:collection.scarves,status:collection.equipped}):collection.scarfReady)
+ }
+ get('scarves').onclick=()=>{
+  if(hasScarves()){
+   scarf=!scarf
+   temporary=!saveProgress()
+   dress()
+   poses=playerSprites(s.ids,wearing,outfit())
+  }
+  showScarves()
  }
  get('room').onclick=openRoom
  get('close').onclick=()=>room.close()

@@ -45,7 +45,7 @@ function validate(catalog){
   for(const key of keys)text(group,key)
   for(const [key,tokens] of Object.entries(templates))text(group,key,tokens)
  }
- section('collection','mint copper glacier ruby lavender gold golden felt opal opalGoal wearFelt wearGold equipped spent unknown none Common Silver Gold Purple',{
+ section('collection','mint copper glacier ruby lavender gold golden felt scarves scarfGoal scarfReady opal opalGoal wearFelt wearGold equipped spent unknown none Common Silver Gold Purple',{
   temporary:['text'],
   unlock:['item','level'],
   collect:['item','level'],
