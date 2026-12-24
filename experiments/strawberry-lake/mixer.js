@@ -34,26 +34,36 @@ const cueTier={
 }
 
 // Own the live effect voices so pauses and mute also silence tails in flight.
-function effectBus(context,bank=cues){
- const output=context.createGain()
- output.connect(context.destination)
+function effectBus(context,bank=cues,clock=()=>performance.now()/1000){
+ const output=context?.createGain()
+ output?.connect(context.destination)
+ let master=1
  const active=new Map()
  const last=new Map()
- function clear(){
-  for(const voice of active.keys()){
+ function stop(voice){
+  if(!active.delete(voice))return
+  if(voice.media){
+   clearTimeout(voice.timer)
+   voice.media.pause()
+  }else{
    voice.disconnect()
    voice.stop()
   }
-  active.clear()
+ }
+ function clear(){
+  for(const voice of active.keys())stop(voice)
   last.clear()
  }
  function level(volume){
-  output.gain.value=volume
+  master=volume
+  if(output)output.gain.value=volume
   if(!volume)clear()
+  else for(const [voice,key] of active)if(voice.media)voice.media.volume=volume*bank[key][1]
  }
- function allow(key){
-  const now=context.currentTime
-  if(!output.gain.value||now-(last.get(key)??-1)<.065)return false
+ function allow(key,media){
+  const now=clock()
+  if(!master||now-(last.get(key)??-1)<.065)return false
+  if(media)for(const voice of active.keys())if(voice.media===media)stop(voice)
   if(active.size>=4){
    let lowest=cueTier[key]??0
    if(lowest<2)return false
@@ -65,9 +75,7 @@ function effectBus(context,bank=cues){
     }
    }
    if(!victim)return false
-   active.delete(victim)
-   victim.disconnect()
-   victim.stop()
+   stop(victim)
   }
   last.set(key,now)
   return true
@@ -94,7 +102,24 @@ function effectBus(context,bank=cues){
   connect(voice,volume,key)
   voice.start(now,offset,duration)
  }
- return {level,allow,connect,clear,play}
+ function fallback(key,media){
+  // Reuse one element per recording. A stale play promise must never
+  // pause a newer cue using the same element (notably portal and vent).
+  const [,gain,offset,duration,rate=1]=bank[key]
+  if(!allow(key,media))return
+  const voice={media}
+  active.set(voice,key)
+  media.volume=master*gain
+  media.playbackRate=rate
+  media.preservesPitch=false
+  media.currentTime=offset
+  media.play().then(()=>{
+   if(!active.has(voice))return
+   const left=Math.max(0,offset+duration-media.currentTime)
+   voice.timer=setTimeout(()=>stop(voice),left*1000/rate)
+  },()=>active.delete(voice))
+ }
+ return {level,allow,connect,clear,play,fallback}
 }
 
 // Ease the existing backing track under story beats and card decisions.

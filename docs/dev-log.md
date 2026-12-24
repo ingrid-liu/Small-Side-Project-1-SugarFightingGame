@@ -15,6 +15,11 @@ Updated 2026-12-24 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-24 | Keep combat audible without Web Audio
+
+- Route existing clips through a shared four-voice budget even when the browser lacks Web Audio, rejects initialization or cannot decode a sample. Restore the trimmed shot, pop, chain and vent cues, including their playback speeds. Cancel pending tails across scene changes and mute.
+- Passed 172 audio and unit checks, including real media playback without an audio context and delayed start cancellation. Verified all ten stages offline and in both loopback builds on Mac Chromium. Human listening review remains open.
+
 ## 2026-12-24 | Hold Space into combat
 
 - Reproduced a held Space starting the opening but leaving the launcher idle. Carry the physical hold through the kitchen or chapter wipe, including Skip and reduced motion. Release, focus loss, pause or drafting clears it. Other focused buttons retain their own actions.

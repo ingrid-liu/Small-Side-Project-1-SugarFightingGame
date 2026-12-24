@@ -54,7 +54,7 @@ test('sample windows stay in the existing recordings and close the volume envelo
 test('duplicate hits are rate limited and mute drops all tails',()=>{
  const output={gain:{},connect(){}}
  const context={currentTime:0,createGain:()=>output}
- const bus=effectBus(context)
+ const bus=effectBus(context,undefined,()=>context.currentTime)
  bus.level(.5)
  assert.equal(output.gain.value,.5)
  assert.ok(bus.allow('hit'))
@@ -112,6 +112,29 @@ test('charge, launch and results survive sustained fire without silencing warnin
   assert.ok(bus.allow(cue))
   assert.deepEqual(stopped,['hit'])
  }
+})
+
+test('a late media start cannot stop a replacement or revive a muted cue',async t=>{
+ const starts=[],timers=[]
+ t.mock.method(global,'setTimeout',(fn,delay)=>{timers.push({fn,delay});return timers.length})
+ t.mock.method(global,'clearTimeout',()=>{})
+ const media={play:()=>new Promise(resolve=>starts.push(resolve)),pause(){this.pauses++},pauses:0}
+ const bus=effectBus(null)
+ bus.fallback('vent',media)
+ bus.fallback('transition',media)
+ assert.equal(media.pauses,1)
+ starts[1]()
+ starts[0]()
+ await Promise.resolve()
+ assert.equal(timers.length,1)
+ assert.equal(timers[0].delay,520)
+ bus.clear()
+ bus.fallback('vent',media)
+ bus.level(0)
+ starts[2]()
+ await Promise.resolve()
+ assert.equal(timers.length,1)
+ assert.equal(media.pauses,3)
 })
 
 test('mute cancels a pending transition without restoring the old volume',t=>{

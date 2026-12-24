@@ -166,12 +166,13 @@ function warmEffects(){
 }
 function startAudio(){
  audioStarted=true
- if(!audio&&window.AudioContext){
+ if(!effects&&window.AudioContext){
   try{audio=new AudioContext()}catch{
    sceneMix.disabled=true
    sceneMix.checked=false
-   return
   }
+ }
+ if(!effects){
   effects=effectBus(audio)
   effects.level(silentEffects()?0:mix.effects/100)
  }
@@ -202,7 +203,7 @@ function syncAudio(){
  warmEffects()
  for(const id of clips){
   const clip=get(id)
-  clip.volume=silent?0:mix.effects/100*(clip.paused?1:cues[id]?.[1]??1)
+  if(clip.paused||silent||!mix.effects)clip.volume=silent?0:mix.effects/100
   if(stopped||!clip.volume)clip.pause()
  }
  get('sound').ariaLabel=get('sound').title=muted?ui.unmute:ui.mute
@@ -210,15 +211,9 @@ function syncAudio(){
 }
 function soundEffect(key){
  if(silentEffects())return
- const [id,gain]=cues[key]
- if(samples[id]&&audio.state==='running')return effects.play(key,samples[id])
- // Full recordings can still play without Web Audio. Never substitute an
- // untrimmed whole clip for each shot while the sample bank is decoding.
- if(key!==id)return
- const clip=get(id)
- clip.volume=gain*mix.effects/100
- clip.currentTime=0
- clip.play().catch(()=>{})
+ const [id]=cues[key]
+ if(samples[id]&&audio?.state==='running')return effects.play(key,samples[id])
+ effects?.fallback(key,get(id))
 }
 for(const channel of Object.keys(mix)){
  const slider=get(channel+'Level')

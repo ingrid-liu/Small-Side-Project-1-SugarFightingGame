@@ -116,7 +116,10 @@ bus limits overlapping voices to four and suppresses
 repeated identical cues within 65 ms. The first frame of each boss lane
 warning plays a dedicated 280 ms double tap. It can displace a shot
 when all four voices are occupied. Damage, arrival and defeat use
-separate clips. All four have full-recording media element fallbacks.
+separate clips. When Web Audio is unavailable or a sample cannot decode,
+the same bus plays the recording through its media element, using the
+cue offset, playback rate and a best-effort stop timer. Effects sharing
+a recording restart that element instead of layering duplicate sounds.
 The visual lane indicators stay active without audio.
 
 This browser experiment uses simplified hitboxes. Ask
