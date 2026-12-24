@@ -3,9 +3,9 @@ const assert = require('node:assert/strict')
 const Gear = require('../../gear.js')
 
 test('each tier has its expected cards with English labels', () => {
- const tiers = {Common:['dash','shield'], Silver:['pierce','rush','shake'],
-  Gold:['double','revive'], Purple:['freeze','mochi','storm']}
- assert.equal(Gear.cards.length, 10)
+ const tiers = {Common:['dash','magnet','shield'], Silver:['battery','pierce','pulse','rush','shake'],
+  Gold:['double','heart','revive'], Purple:['freeze','mochi','storm']}
+ assert.equal(Gear.cards.length, 14)
  for (const [tier, ids] of Object.entries(tiers)) {
   const cards = Gear.cards.filter(card => card.rarity === tier)
   assert.deepEqual(cards.map(card => card.id).sort(), ids)
@@ -16,29 +16,64 @@ test('each tier has its expected cards with English labels', () => {
  }
 })
 
-test('Mochi is draftable only before joining for free',()=>{
- assert.equal(Gear.offer([],()=>.999,1)[0].id,'mochi')
- for(const stage of [2,3])assert.ok(!Gear.offer([],()=>.999,stage).some(c=>c.id==='mochi'))
+const gates = {dash:1, shield:1, rush:1, shake:1, mochi:1, magnet:2, pierce:2,
+ battery:3, revive:3, double:4, heart:4, pulse:5, freeze:5, storm:6}
+const allIds = Object.keys(gates)
+
+test('stage one is the default and Mochi leaves the pool after it', () => {
+ assert.equal(Gear.offer([], () => .999)[0].id, 'mochi')
+ for (const id of allIds) {
+  assert.equal(Gear.unlockStage(id), gates[id])
+  const others = allIds.filter(other => other !== id)
+  const draw = stage => Gear.offer(others, () => 0, stage).map(card => card.id)
+  assert.deepEqual(draw(), gates[id] === 1 ? [id] : [])
+  for (let stage = 1; stage <= 10; stage++) {
+   const eligible = stage >= gates[id] && (id !== 'mochi' || stage === 1)
+   assert.deepEqual(draw(stage), eligible ? [id] : [], id + ' at stage ' + stage)
+  }
+ }
+})
+
+test('every inventory with one pick per prior stage gets three unique valid offers through stage 10', () => {
+ for (let stage = 1; stage <= 10; stage++) {
+  function check(owned, start) {
+   const needed = stage - 1 - owned.length
+   if (needed) {
+    for (let i = start; i <= allIds.length - needed; i++) check([...owned, allIds[i]], i + 1)
+    return
+   }
+   for (const roll of [0, .999]) {
+    const ids = Gear.offer(owned, () => roll, stage).map(card => card.id)
+    assert.equal(ids.length, 3)
+    assert.equal(new Set(ids).size, 3)
+    for (const id of ids) {
+     assert.ok(!owned.includes(id) && gates[id] <= stage)
+     if (stage > 1) assert.notEqual(id, 'mochi')
+    }
+   }
+  }
+  check([], 0)
+ }
 })
 
 test('first draw uses 60/25/12/3 tier weights', () => {
  const counts = {}
  for (let i = 0; i < 100; i++) {
-  const [card] = Gear.offer([], () => (i + .5) / 100)
+  const [card] = Gear.offer([], () => (i + .5) / 100, 6)
   counts[card.rarity] = (counts[card.rarity] || 0) + 1
  }
  assert.deepEqual(counts, {Common:60, Silver:25, Gold:12, Purple:3})
 })
 
 test('repeated rolls yield distinct unowned cards and skip exhausted tiers', () => {
- const owned = Object.freeze(['dash','shield','rush'])
- const picks = Gear.offer(owned, () => 0)
+ const owned = Object.freeze(['dash','shield','rush','magnet','battery','pulse'])
+ const picks = Gear.offer(owned, () => 0, 7)
  assert.deepEqual(picks.map(card => card.id), ['shake','pierce','revive'])
  assert.ok(picks.every(card => Gear.cards.includes(card)))
 })
 
 test('only one Purple when two non-Purple cards remain', () => {
- const picks = Gear.offer(['dash','shield','rush','shake','pierce'], () => .999)
+ const picks = Gear.offer(['dash','shield','rush','shake','pierce','magnet','battery','pulse'], () => .999, 9)
  assert.deepEqual(picks.map(card => card.rarity), ['Purple','Gold','Gold'])
  assert.equal(new Set(picks).size, 3)
 })
@@ -47,7 +82,7 @@ test('relax the Purple cap to fill an offer, then stop at exhaustion', () => {
  const all = Gear.cards.map(card => card.id)
  for (const remaining of [['storm','freeze','dash'], ['storm','freeze'], ['freeze'], []]) {
   const owned = all.filter(id => !remaining.includes(id))
-  const picks = Gear.offer(owned, () => .999)
+  const picks = Gear.offer(owned, () => .999, 10)
   assert.deepEqual(picks.map(card => card.id).sort(), remaining.slice().sort())
  }
 })
