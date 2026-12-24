@@ -28,6 +28,10 @@ function homecoming(){
  label('Sugar King  '+s.score,629,115,19)
  label('Best chain  '+s.best,629,144,18)
  label((s.record?'New record  ':'Best score  ')+records[stage],629,173,17,pink)
+ if(s.gift){
+  box(479,206,300,36,'#36152ce6')
+  label('New: '+s.gift.name,629,224,16,gold)
+ }
  if(!still&&s.lastFrame&&sceneTime<1.2){
   pixelDissolve(sceneTime/1.2,()=>g.drawImage(s.lastFrame,0,0))
  }

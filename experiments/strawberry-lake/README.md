@@ -48,6 +48,13 @@ feet at y=376. Keep this ratio when scaling the whole stage. The earlier
 This browser experiment uses simplified hitboxes and generated tones. Ask
 players whether they can spot the safe route and trigger a chain deliberately.
 
+## Backpack
+
+Keepsakes records the first three rewards. Outfits unlocks one item per
+clear from stage four onward. Select boots and a button independently,
+or select an equipped item again to remove it. Cosmetics never alter
+combat stats. See the [reward table](../../docs/toy-room.md).
+
 ## Gear draft
 
 Open Field Guide before a run or while paused to inspect the fourteen cards.
@@ -91,6 +98,8 @@ before integration. The offline game itself needs no npm packages.
 
 - Boss only: `node --test tests/unit/boss.test.cjs`
 - Companion only: `node --test tests/unit/mochi.test.cjs`
+- Outfit rules and poses: `node --test tests/unit/wardrobe.test.cjs tests/unit/outfits.test.cjs`
+- Backpack and persistence: `node --test tests/browser/wardrobe.test.cjs`
 - Guide and Rush: `node --test tests/browser/guide.test.cjs`
 - Full ten-stage movement replay: `node --test tests/browser/campaign.test.cjs`
 - Optional balance report: `node --test tests/bench/campaign.cjs` (15 seeded runs;

@@ -119,46 +119,7 @@ function spawn(x,y,kind){
  if(stage>3)candy.v*=1+(stage-3)*.04
  s.sweets.push(candy)
 }
-const room=get('home')
-function showToy(n,play=false){
- const owned=[false,unlocked,musicBox,badge][n]
- const name=['','Strawberry Pin','Candy Music Box','Starlight Badge'][n]
- const level=levels[n]
- get('note').textContent=owned?name+'  /  '+level:'Clear '+level+' to collect the '+name+'.'
- if(n===3&&owned)get('note').textContent=(wearing?name:'Felt Star')+'  /  Equipped'
- if(owned&&play&&n<3)soundEffect('coin')
-}
-function dress(){
- get('badge').classList.toggle('locked',!badge)
- get('badge').classList.toggle('felt',wearing)
- get('badge').ariaLabel=wearing?'Felt Star':'Starlight Badge'
- get('chest').hidden=!wearing
- get('wear').hidden=!badge
- get('wear').textContent=wearing?'Wear felt star':'Wear gold star'
-}
-function openRoom(){
- get('pin').classList.toggle('locked',!unlocked)
- get('carousel').classList.toggle('locked',!musicBox)
- dress()
- get('count').textContent=[unlocked,musicBox,badge].filter(Boolean).length+' / 3'
- get('go').textContent=state==='ready'&&unlocked?levels[highest]:get('start').textContent
- room.showModal()
- showToy(state==='won'?min(stage,3):musicBox?3:unlocked?2:1,state==='won')
-}
-get('pin').onclick=()=>showToy(1,true)
-get('carousel').onclick=()=>showToy(2,true)
-get('wear').onclick=get('badge').onclick=()=>{
- if(badge){
-  wearing=!wearing
-  try{localStorage.setItem('taro.star',wearing?'gold':'felt')}catch{}
-  dress()
-  refreshKit()
- }
- showToy(3)
-}
-get('room').onclick=openRoom
-get('close').onclick=()=>room.close()
-get('go').onclick=()=>{room.close();toggle()}
+const {room,clearedStages,outfit}=initBackpack()
 function status(next){
  sceneTime=0
  state=next;held.clear()
@@ -176,7 +137,8 @@ function status(next){
  get('room').disabled=false
  get('room').textContent='Backpack'
  if(next==='won'||next==='lost'){
-  const first=next==='won'&&stage<=3&&![false,unlocked,musicBox,badge][stage]
+  const first=next==='won'&&stage>clearedStages()
+  s.gift=first?Wardrobe.items.find(item=>item.stage===stage):null
   if(first&&stage===3){
    badge=wearing=true
    refreshKit()
@@ -538,7 +500,7 @@ function draw(){
   label(state==='pause'?'Paused':state==='won'?'Stage Clear!':s.life>0?"Time's up!":'Game Over',400,157,34,gold)
   label('Score '+s.score+'   Best chain '+s.best,400,200,19)
   label((s.record?'New record!  ':'Personal best  ')+records[stage],400,231,18,gold)
-  if(state==='won')label(stage===3?'Starlight Badge':'Next: '+levels[stage+1],400,268,21,pink)
+  if(state==='won')label(s.gift?'New: '+s.gift.name:stage===3?'Starlight Badge':'Next: '+levels[stage+1],400,268,21,pink)
   if(state==='lost'&&s.boss)label(bosses[stage]+': '+s.boss.hp+' HP left',400,268,21,pink)
   label(get('start').textContent,400,304,18)
  }

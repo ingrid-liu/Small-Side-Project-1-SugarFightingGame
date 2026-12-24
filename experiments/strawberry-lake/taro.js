@@ -45,8 +45,10 @@ const portrait = [
   '.......bbbbbbbb.....bbbbbbbb.......',
 ]
 
-function classicTaro(ids=[],wearing=false) {
+function classicTaro(ids=[],wearing=false,outfit={}) {
  const frames=[]
+ const dash=ids.includes('dash')
+ const boots=outfit.boots||(dash?{edge:'#126466',fill:'#6cfbec'}:{edge:'b',fill:'r'})
  // Offsets for the two boots, raised hand, trailing hair and torso.
  const stride=[
   [-3,0,3,-2, 0,0,0],[-2,0,2,-3, -1,1,1],
@@ -67,7 +69,7 @@ function classicTaro(ids=[],wearing=false) {
    for(let y=37;y<=41;y++)for(let x=0;x<4+y-35&&x<8;x++){
     const col=x0+dx+(flip?x:3-x)
     const edge=y===37||y===41||x===0||x===y-32
-    const shoe=ids.includes('dash')?(edge?'#126466':x===2?'#ffffff':'#6cfbec'):(edge?'b':'r')
+    const shoe=edge?boots.edge:dash&&x===2?'#ffffff':boots.fill
     dot(col,y+dy,shoe)
    }
   }
@@ -102,6 +104,11 @@ function classicTaro(ids=[],wearing=false) {
   }
   if(ids.includes('freeze')){
    layer(5,2,['b.b.b','.bwb.','bbwbb','.bwb.','b.b.b'],{b:'#66edff',w:'#ffffff'})
+  }
+  if(outfit.clip){
+   const {edge,fill}=outfit.clip
+   layer(8,8,['.eee.','ewfhe','efffe','ehfhe','.eee.'],
+     {e:edge,f:fill,h:'#4c182b',w:'#fff9ec'})
   }
   layer(16,21,['...a...','..aba..','aabbbaa','.abbba.','..aba..','.aa.aa.'],
     wearing?{a:'#ffb322',b:'#fff593'}:{a:'#994ab2',b:'#edb5ff'})

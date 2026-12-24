@@ -9,7 +9,7 @@
   fatigue, and whether players can hear attack warnings over the music.
 - [ ] Tune distinct effects for grazes, charge, chains, card reveals,
   companion attacks, boss warnings and victories.
-- [ ] Add independent Music and Effects volume sliders with zero-volume
+- [x] Add independent Music and Effects volume sliders with zero-volume
   support, persistent settings and a master mute. If voices ship, give
   dialogue a separate control.
 - [ ] Test mixing, pause, resume, mute and settings persistence on desktop
@@ -20,4 +20,4 @@
 - [ ] Explore a lakeside swim set, hiking shoes, a sun hat and matching
   scarves for Taro and Mochi. Keep cosmetics separate from combat stats.
 - [x] Replace the shortcake collectible with a strawberry enamel pin.
-- [ ] Try interchangeable felt boots in several colors and button hair clips.
+- [x] Try interchangeable felt boots in several colors and button hair clips.

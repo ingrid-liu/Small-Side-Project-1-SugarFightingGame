@@ -15,6 +15,20 @@ Updated 2026-12-23 · Phase 0, game vision and scope
 | Gameplay and audiovisual tests | In progress | First 60-second browser encounter ready for player feedback. |
 | Playable slice and release | In progress | Kitchen to Strawberry Lake and back playable. Validate difficulty with players. |
 
+## 2026-12-23 | Seven wearable rewards | Backpack and combat
+
+Stage 4 through 10 now grant four pairs of felt boots and three button
+clips. The study case switches between Keepsakes and Outfits. The selected
+look carries through the map and all eleven combat poses. Dinner Dash
+keeps its stripe. Awards follow stage completion, so older saves qualify
+without replaying. A failed outfit write shows a session-only warning.
+
+48 unit tests and 34 Chromium flows passed. Checked the study with mint
+boots and a gold button against the same combination at Candy Waltz.
+Phone-width checks cover the collection, not touch combat. The photo
+uses a tint mask on the existing felt boots and a button overlay. Other
+story photographs still show their original clothes.
+
 ## 2026-12-23 | Late boss pacing | Repeatable draft benchmark
 
 Use `node --test tests/bench/campaign.cjs` with the browser suite environment.

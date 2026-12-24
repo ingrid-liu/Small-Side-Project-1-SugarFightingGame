@@ -10,9 +10,15 @@ display case. Keep pixel art for combat, including white Mochi with black outlin
 | Map stop | Challenge | First clear | Status |
 | --- | --- | --- | --- |
 | 01 Strawberry Lake | Beat Shortcake before timeout | Strawberry Pin and access to Candy Waltz with Mochi | Playable |
-| 02 Candy Waltz | Read swaying clusters | Candy Music Box with a short melody | Playable |
+| 02 Candy Waltz | Read swaying clusters | Candy Music Box | Playable |
 | 03 Macaron Tower | Break double shells and dodge chocolates | Starlight Badge | Playable |
-| 04 Donut Bakery | Dodge a rolling boss | Donut cushion | Proposal |
+| 04 Gummy Forest | Follow bouncing clusters | Mint boots | Playable |
+| 05 Chocolate River | Defeat Truffle | Copper button clip | Playable |
+| 06 Ice Cream Mountain | Anticipate sudden thaws | Ice blue boots | Playable |
+| 07 Caramel Volcano | Defeat Molten Pudding | Ruby button clip | Playable |
+| 08 Cotton Candy Sky | Track drifting clouds | Lavender boots | Playable |
+| 09 Chocolate Factory | Read lane changes | Gold button clip | Playable |
+| 10 The Sugar King | Survive the enraged crown and defeat the king | Golden boots | Playable |
 
 Keep clearance sufficient for progression. Optional score and chain goals can
 reward mastery without blocking access. No duplicate items on replay.
@@ -25,6 +31,12 @@ Macaron Tower. On first clear, the gold badge replaces the felt star on
 Taro's sweater. The other star stays in the case. Swap it, reload and verify
 the choice in the backpack and pixel combat. Neither star affects stats.
 Earlier crown and macaron saves grant the badge automatically.
+
+Outfits use two independent slots. Select a worn item again to return
+to the default look. Outfit ownership follows cleared stages, including
+older saves. A new gift never overwrites the player's selection. Check
+both the study and the moving pixel character, including Dinner Dash.
+Changing outfits while paused must not restore a spent combat effect.
 
 During playtesting, ask which object the player wants next and whether the
 room changes their choice to continue, replay or stop for the day.

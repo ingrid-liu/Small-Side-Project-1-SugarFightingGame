@@ -14,6 +14,27 @@ footer{flex-wrap:wrap}
 dialog{padding:0;border:0;color:#fff5e2;background:#402333;width:min(96vw,1250px,calc((100svh - 168px)*16/9));max-width:96vw}
 dialog::backdrop{background:#221426ec}
 #shelf{position:relative;aspect-ratio:16/9;background:center/cover url(ASSET:study.png)}
+#shelf{isolation:isolate}
+#shelf.outfits .toy{display:none}
+#shelf:not(.outfits) #garments{display:none}
+#garments{position:absolute;inset:0;pointer-events:none}
+#garments button{position:absolute;pointer-events:auto;min-width:0;min-height:0;background:none;padding:0;width:7.6%;height:14%;transform:rotate(3deg)}
+#garments button.locked{filter:grayscale(1) brightness(.55);opacity:.65}
+#garments button:hover,#garments button:focus-visible{outline:2px dashed #ffdc89;outline-offset:-2px}
+#garments [aria-pressed=true]::after{content:"";position:absolute;bottom:3%;right:0;width:23%;height:23%;background:#aeff86;clip-path:polygon(0 50%,18% 33%,38% 56%,85% 0,100% 18%,38% 94%)}
+.sewn{position:absolute;display:block;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 26%,#fffa,transparent 17%),radial-gradient(circle,var(--fill) 52%,var(--edge) 54%,var(--fill) 60%,var(--edge) 72%);box-shadow:0 3px 0 var(--edge),0 5px 6px #210e1c99}
+.sewn::before{content:"";position:absolute;inset:28%;background:radial-gradient(circle,#45182c 36%,#fffa 41%,transparent 48%) 0 0/50% 50%;transform:rotate(22deg)}
+#hairpin{width:5.5%;left:15%;top:17%;transform:rotate(-15deg);pointer-events:none}
+#garments .sewn{width:72%;left:14%;top:14%}
+.bootPair{position:absolute;inset:18% 9%;filter:drop-shadow(0 3px 2px #150e22)}
+.bootPair::before,.bootPair::after{content:"";position:absolute;inset:0 51% 0 0;background:radial-gradient(ellipse at 36% 58%,#fff7,transparent 25%),linear-gradient(90deg,#0003,#fff3 45%,#0002),linear-gradient(var(--edge) 12%,var(--fill) 13% 82%,var(--edge) 83%);clip-path:polygon(25% 3%,88% 0,98% 5%,100% 88%,93% 98%,12% 100%,1% 91%,0 68%,8% 56%,26% 51%)}
+.bootPair::after{inset:0 0 0 51%;transform:scaleX(-1)}
+#feltShoes{position:absolute;inset:0;mix-blend-mode:color;background:var(--fill);pointer-events:none;clip-path:polygon(19.6% 83%,20.4% 81%,23% 79%,25% 79%,27.4% 82%,27.8% 91%,27% 94%,20% 94.6%,18% 92%,18% 88%,19.6% 83%,31.6% 83%,32.2% 80.5%,35% 79%,38.6% 79.7%,40% 83%,42% 87%,42% 91%,40% 93%,33% 94.3%,31.8% 92%,31.6% 83%)}
+#hairpin[hidden],#feltShoes[hidden]{display:none}
+#home{width:min(96vw,1120px,calc((100svh - 172px)*16/9))}
+#home header{gap:6px}
+#home header button[aria-pressed=true]{background:#ffdc89;color:#402333}
+@media(max-width:540px){#home header{flex-wrap:wrap;padding:6px}#title{flex-basis:100%}#home section output{flex-basis:100%}}
 .toy{position:absolute;top:39%;height:33%;width:18%;background:transparent;padding:0;min-width:0;min-height:0}
 #shelf .toy{width:10%;aspect-ratio:3/4;height:auto;top:30%}
 #pin{left:65%}#carousel{left:80%}
@@ -121,8 +142,11 @@ dialog output{font-size:14px;line-height:1.45}
 <audio id="coin" preload="none" src="AUDIO:get_coin.wav"></audio>
 <audio id="loss" preload="none" src="AUDIO:game_over.wav"></audio>
 <dialog id="home" aria-labelledby="title">
-<header><strong id="title">Taro's Backpack</strong><span id="count"></span><button id="close" aria-label="Close">&times;</button></header>
+<header><strong id="title">Taro's Backpack</strong><button id="gifts" aria-pressed="true">Keepsakes</button><button id="closet" aria-pressed="false">Outfits</button><span id="count"></span><button id="close" aria-label="Close">&times;</button></header>
 <div id="shelf">
+<span id="feltShoes" hidden></span>
+<span id="hairpin" class="sewn" hidden></span>
+<div id="garments"></div>
 <button class="toy" id="pin" aria-label="Strawberry Pin"></button>
 <button class="toy" id="carousel" aria-label="Candy Music Box"></button>
 <span id="chest" hidden></span>
