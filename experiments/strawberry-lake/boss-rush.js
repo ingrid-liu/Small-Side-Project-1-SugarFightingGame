@@ -25,8 +25,8 @@ const BossRush=(()=>{
  }
  function recap(){
   if(!Number.isFinite(fastest))return
-  box(435,280,350,38,'#36152cee')
-  label(English.rush.title+' / '+bestLabel(),610,300,16,gold,false,328)
+  box(435,300,350,38,'#36152cee')
+  label(English.rush.title+' / '+bestLabel(),610,320,16,gold,false,328)
  }
  readBest()
  function start(){

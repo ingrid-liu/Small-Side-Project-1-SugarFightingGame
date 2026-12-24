@@ -15,6 +15,11 @@ Updated 2026-12-24 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-24 | Choose a replay from Home Again
+
+- Select any cleared stop by pointer or arrow keys. Show its missing goals before walking back across the map. Keep campaign records untouched until the next clear.
+- Cover scaled hit targets, double clicks, keyboard focus and both recap rows in browser tests. Local desktop checks passed offline and loopback campaigns, reinstall, restart, recap and Mac bundle verification. Finder launch remains a manual check.
+
 ## 2026-12-24 | Keep combat audible without Web Audio
 
 - Route existing clips through a shared four-voice budget even when the browser lacks Web Audio, rejects initialization or cannot decode a sample. Restore the trimmed shot, pop, chain and vent cues, including their playback speeds. Cancel pending tails across scene changes and mute.

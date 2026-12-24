@@ -89,6 +89,10 @@ dialog output{font-size:14px;line-height:1.45}
 #pages{grid-auto-rows:max-content}
 #book{width:min(940px,96vw);max-height:94svh;border:3px solid #ac6082;background:#321c36}
 #book[open]{display:flex;flex-direction:column}
+#playfield{position:relative}
+#revisits{position:absolute;inset:0;pointer-events:none}
+#revisits button{position:absolute;min-width:0;min-height:0;padding:0;pointer-events:auto;background:none}
+#revisits button:focus-visible{outline:2px dashed white;outline-offset:-2px}
 #book header{background:#532944;color:#ffdf8a;font-size:20px}
 #book header button[aria-pressed]{font-size:15px;color:white}
 #book header button[aria-pressed=true]{color:#402333;background:#ffdc89}
@@ -129,7 +133,10 @@ dialog output{font-size:14px;line-height:1.45}
 <p>{{ui.startup}}</p>
 <button id="reload">{{ui.retry}}</button>
 </section>
+<div id="playfield">
 <canvas width="800" height="450" aria-label="{{ui.title}}" aria-keyshortcuts="ArrowLeft ArrowRight Space X Escape"></canvas>
+<div id="revisits" role="group" aria-label="{{ui.journeyMap}}" hidden></div>
+</div>
 <span id="encounter" role="status" aria-atomic="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></span>
 <footer>
 <span id="saveWarning" role="status" hidden>{{ui.saveWarning}}</span>

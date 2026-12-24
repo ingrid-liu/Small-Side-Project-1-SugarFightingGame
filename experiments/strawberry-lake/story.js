@@ -201,6 +201,16 @@ function victoryFrame(){
 function nextChallenge(){
  return mastery.findIndex(record=>!record.clean||record.chain<3)+1
 }
+function recapSpot(i){
+ return {x:610+67*(i%5-2),y:139+57*Math.floor(i/5)}
+}
+function replayGoals(n){
+ const record=mastery[n-1]
+ const goals=[]
+ if(record.chain<3)goals.push(hud.goalChain)
+ if(!record.clean)goals.push(hud.goalClean)
+ return goals.length?msg('hud','missing',{goals:goals.join(' / ')}):hud.threeStars
+}
 function recapSummary(){
  const total=Mastery.total(finalStage,mastery)
  const best=Math.max(...mastery.map(m=>m.chain))
@@ -208,19 +218,24 @@ function recapSummary(){
 }
 function recapFrame(){
  Scenes.draw(g,kitchen,finalStage,sceneTime,'ending',reduced())
- const target=nextChallenge()
  const x=610
- box(435,34,350,240,'#36152cee')
- label(target?hud.complete:hud.perfect,x,66,25,gold)
+ box(435,34,350,260,'#36152cee')
+ label(nextChallenge()?hud.complete:hud.perfect,x,66,25,gold)
  const total=Mastery.total(finalStage,mastery)
  const best=Math.max(...mastery.map(m=>m.chain))
  label(msg('hud','recap',{total,chain:best}),x,99,17)
  mastery.forEach((record,i)=>{
-  const col=x+67*(i%5-2),row=139+57*Math.floor(i/5)
-  label(String(i+1).padStart(2,'0'),col,row,15,target===i+1?pink:'white')
+  const {x:col,y:row}=recapSpot(i)
+  const selected=recapStop===i+1
+  if(selected){
+   box(col-31,row-15,63,50,gold)
+   box(col-29,row-13,59,46,'#703251')
+  }
+  label(String(i+1).padStart(2,'0'),col,row,15,selected?gold:'white')
   Mastery.row(g,col,row+20,Mastery.marks(true,record))
  })
- label(target?msg('hud','next',{level:levels[target]}):hud.master,x,252,17,gold,false,330)
+ label(levels[recapStop],x,251,18,gold,false,330)
+ label(replayGoals(recapStop),x,276,15,'#adf5dc',false,330)
  BossRush.recap()
 }
 

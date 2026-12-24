@@ -125,8 +125,10 @@ health and fresh defenses. Practice doesn't change scores or progress.
 
 After defeating the Sugar King, choose **Journey** to see all ten sets
 of stars. **Replay** repeats the final fight from the start of the stage.
-On later visits, **Home Again** opens the recap. **View map** highlights
-the first stage still missing a star, or the final stage if you have all 30.
+On later visits, **Home Again** opens the recap. It highlights the first
+stage missing a star, or the final stage if you have all 30. Hover over a
+number or use the arrow keys to see its remaining goals. Click the number
+or press Enter to walk there on the map. **View map** uses that selection.
 
 ## Boss Rush
 

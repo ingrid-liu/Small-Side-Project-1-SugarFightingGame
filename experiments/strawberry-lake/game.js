@@ -278,7 +278,41 @@ function spawn(x,y,kind,pattern){
  s.sweets.push(candy)
 }
 const {room,clearedStages,outfit,selectedClothes}=initBackpack(initial.outfit)
-let holdIntro=false
+let holdIntro=false,recapStop=finalStage
+function selectRecap(n){
+ if(state!=='recap')return
+ recapStop=n
+ for(const button of get('revisits').children){
+  const current=Number(button.dataset.stage)===n
+  button.tabIndex=current?0:-1
+  button.setAttribute('aria-current',String(current))
+ }
+ get('encounter').textContent=levels[n]+'. '+replayGoals(n)
+}
+function openRecap(){
+ const buttons=mastery.map((record,i)=>{
+  const n=i+1,{x,y}=recapSpot(i)
+  const button=document.createElement('button')
+  button.dataset.stage=n
+  button.style.left=(x-32)/8+'%'
+  button.style.top=(y-16)/4.5+'%'
+  button.style.width=64/8+'%'
+  button.style.height=52/4.5+'%'
+  const stars=Mastery.count(Mastery.marks(true,record))
+  button.ariaLabel=msg('collection',stars===1?'single':'summary',{title:levels[n],stars,score:records[n]})+'. '+replayGoals(n)
+  button.onfocus=()=>selectRecap(n)
+  button.onpointermove=()=>{
+   if(recapStop===n)return
+   if(get('revisits').contains(document.activeElement))button.focus({preventScroll:true})
+   else selectRecap(n)
+  }
+  button.onclick=()=>{if(state==='recap')travel(finalStage,n)}
+  return button
+ })
+ get('revisits').replaceChildren(...buttons)
+ selectRecap(nextChallenge()||finalStage)
+ if(document.activeElement===get('back'))get('start').focus({preventScroll:true})
+}
 function status(next,restoring=false){
  holdIntro=next==='intro'&&restoring
  frozenDrawn=false
@@ -327,6 +361,8 @@ function status(next,restoring=false){
  get('endRehearsal').hidden=!s.rehearsal
  get('endRehearsal').textContent=s.rushRun?English.rush.exit:ui.exit
  get('bossRush').hidden=state!=='recap'||!completed
+ get('revisits').hidden=state!=='recap'
+ if(state==='recap')openRecap()
  get('practice').hidden=state!=='ready'&&!s.practice
  get('practice').textContent=s.practice?ui.exit:ui.practice
  get('room').hidden=!!s.rehearsal||!!s.practice||['play','enter','draft','intro','map'].includes(state)
@@ -443,7 +479,7 @@ function toggle(destination=0){
   stage=finalStage
   return status('recap')
  }
- if(!destination&&state==='recap')return travel(finalStage,nextChallenge()||finalStage)
+ if(!destination&&state==='recap')return travel(finalStage,recapStop)
  if(!destination&&state==='ready'&&unlocked)return visit(highest)
  if(!destination&&state==='won'&&stage<finalStage)return travel(stage,stage+1)
  if(!destination&&state==='map'){
@@ -1078,6 +1114,15 @@ window.onkeydown=e=>{
  if(document.querySelector('dialog[open]')||e.target===get('other'))return
  if(e.altKey||e.metaKey||e.ctrlKey||e.isComposing)return
  const button=e.target instanceof HTMLButtonElement
+ if(state==='recap'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code)){
+  e.preventDefault()
+  if(e.repeat)return
+  const offset={ArrowLeft:-1,ArrowRight:1,ArrowUp:-5,ArrowDown:5}[e.code]
+  const candidate=recapStop+offset
+  const next=candidate<1||candidate>finalStage?recapStop:candidate
+  get('revisits').children[next-1].focus({preventScroll:true})
+  return
+ }
  if((state==='won'||state==='lost')&&e.code==='Space'&&(!button||e.target===get('start')||s.rehearsal)){
   e.preventDefault()
   return
@@ -1131,6 +1176,7 @@ function focusChanged(){
 window.onblur=window.onfocus=focusChanged
 document.addEventListener('visibilitychange',focusChanged)
 canvas.onclick=e=>{
+ if(state==='recap'||state==='map'&&e.detail>1)return
  if(state==='won'&&stage===finalStage)return
  if(state==='intro'&&e.detail>1)return
  if(state==='map'){

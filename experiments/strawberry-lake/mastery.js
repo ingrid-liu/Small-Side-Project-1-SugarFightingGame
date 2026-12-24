@@ -38,6 +38,6 @@ const Mastery=(()=>{
   rating(ctx,x,y,marks,17,2)
   ctx.restore()
  }
- return {update,marks,total,star,row,rating}
+ return {update,marks,count,total,star,row,rating}
 })()
 if(typeof module!=='undefined')module.exports=Mastery

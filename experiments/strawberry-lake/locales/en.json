@@ -243,6 +243,8 @@
     "goalClear": "Clear",
     "goalChain": "Chain 3+",
     "goalClean": "No HP lost",
+    "missing": "Still needed: {goals}",
+    "threeStars": "All three stars",
     "master": "STAR MASTER",
     "mapBest": "Best {score}   Chain {chain}",
     "newStars": "+{count} NEW",
