@@ -7,6 +7,13 @@ const {outcome}=require('../../story.js')
 test('all chapter and gear keys are complete and gameplay identifiers are not localizable',()=>{
  validate(english)
  for(const edit of [
+  c=>delete c.ui.start,
+  c=>c.ui.leaveNote=' ',
+  c=>c.ui.power='Chain {value}%',
+  c=>c.ui.bossPractice='{title} {title}',
+  c=>c.gear.shield.name='Shield {hp}',
+  c=>c.ending.unused='Extra',
+  c=>c.battle.unused='Extra',
   c=>delete c.stages[10],
   c=>c.stages[3].return=' ',
   c=>delete c.gear.vine,

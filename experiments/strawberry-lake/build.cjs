@@ -7,7 +7,9 @@ const scripts = ['taro.js', 'boss.js', 'foes.js', 'mastery.js', 'route.js', 'sce
 const english = require('./locales/en.json')
 require('./locales/validate.cjs')(english)
 const catalog = JSON.stringify(english).replaceAll('<', '\\u003c').replace(/(ASSET|AUDIO):/g, '$1\\u003a')
-const html = embed(read('stage.html').replace('/* GAME */', () =>
-  "'use strict'\nconst English="+catalog+";\n"+scripts.map(read).join('\n')))
+const {messages,renderLabels}=require('./locales/messages.js')
+const template=renderLabels(read('stage.html'),english)
+const html = embed(template.replace('/* GAME */', () =>
+  "'use strict'\nconst English="+catalog+";\nconst msg=("+messages.toString()+")(English);\n"+scripts.map(read).join('\n')))
 if(/(?:AUDIO|ASSET):[\w-]+\./.test(html))throw Error('Unresolved media reference in offline build')
 fs.writeFileSync(process.argv[2] || 'Sugar-Journey.html', html)

@@ -17,7 +17,7 @@ function validate(catalog){
  function record(group,id,keys){
   const data=catalog[group]?.[id]
   if(!data||Object.keys(data).length!==keys.length||
-    keys.some(key=>typeof data[key]!=='string'||!data[key].trim()))
+    keys.some(key=>typeof data[key]!=='string'||!data[key].trim()||/[{}]/.test(data[key])))
    throw Error('Invalid '+group+'.'+id+' (expected '+keys.join(', ')+')')
  }
  fields('stages',Array.from({length:finalStage},(_,i)=>String(i+1)))
@@ -28,11 +28,35 @@ function validate(catalog){
  }
  fields('gear',cards.map(card=>card.id))
  for(const {id} of cards)record('gear',id,['name','effect','note'])
+ fields('ending',['title','line'])
  text('ending','title')
  text('ending','line')
  const messages={defeat:['boss'],survive:[],arrival:['seconds'],countdown:['boss','seconds'],
   rage:['boss'],health:['remaining','total'],approaching:['boss'],arrived:['boss','health'],
   enraged:['boss'],left:['boss','health']}
+ fields('battle',Object.keys(messages))
  for(const [key,tokens] of Object.entries(messages))text('battle',key,tokens)
+ function section(group,labels,templates){
+  const keys=labels.trim().split(/\s+/)
+  fields(group,[...keys,...Object.keys(templates)])
+  for(const key of keys)text(group,key)
+  for(const [key,tokens] of Object.entries(templates))text(group,key,tokens)
+ }
+ section('practice','again title chain ready paused clear points boss win timeout same only',{
+  graze:['count'],progress:['count'],damage:['dealt','total'],time:['seconds'],change:['amount']
+ })
+ section('transfer','complete paste copied manual invalid failed',{
+  stage:['number'],summary:['cards','progress','score','stars','title'],
+  current:['summary'],confirm:['backup','current']
+ })
+ section('ui',`
+  startup retry title brand windowTitle saveWarning start back leave practice rehearse exit
+  map album jump room guide equipment settings chainTitle empty mute unmute leaveTitle leaveNote
+  stay leaveConfirm credits closeAlbum original team artist musicCredit samples archive thanks
+  closeBook gear chainLabel charge launch closeMix music effects sceneMix quiet autoStory save
+  export import code cancel copy review replace backpack gifts outfits close pin musicBox badge
+  swap play pick journey backMap home newGift stages again continue viewMap enter skip pause
+  resume next replay repeatDrill skipWalk chainPractice journeyMap readyChain
+ `,{bossPractice:['title'],power:['percent']})
 }
 module.exports=validate

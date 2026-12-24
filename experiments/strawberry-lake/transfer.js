@@ -4,9 +4,11 @@ function initTransfer(){
  let pending=null,revision=0
  function describe(data){
   const stage=data.highest
-  return (data.completed?'All clear':'Stage '+stage)+' / '+levels[stage]+
-   '\nStars: '+Mastery.total(data.completed?finalStage:stage-1,data.mastery)+
-   ' / Cards: '+data.entries[stage-1].length+' / Best: '+data.records.reduce((a,b)=>a+b,0)
+  return msg('transfer','summary',{
+   progress:data.completed?English.transfer.complete:msg('transfer','stage',{number:stage}),
+   title:levels[stage],stars:Mastery.total(data.completed?finalStage:stage-1,data.mastery),
+   cards:data.entries[stage-1].length,score:data.records.reduce((a,b)=>a+b,0)
+  })
  }
  function close(){
   revision++
@@ -24,9 +26,10 @@ function initTransfer(){
   get('reviewSave').hidden=backup
   get('confirmSave').hidden=true
   code.readOnly=backup
-  code.placeholder=backup?'':'Paste a Sugar Journey save code'
+  code.placeholder=backup?'':English.transfer.paste
   if(backup)code.value=JSON.stringify(snapshot())
-  message.textContent=backup?describe(snapshot()):'Current: '+describe(snapshot())
+  const summary=describe(snapshot())
+  message.textContent=backup?summary:msg('transfer','current',{summary})
   code.focus()
   code.select()
  }
@@ -39,31 +42,30 @@ function initTransfer(){
   code.select()
   try{
    await navigator.clipboard.writeText(code.value)
-   if(request===revision)message.textContent='Save code copied.'
+   if(request===revision)message.textContent=English.transfer.copied
   }catch{
    if(request!==revision)return
    code.focus()
    code.select()
-   message.textContent='Code selected. Use Copy from the context menu.'
+   message.textContent=English.transfer.manual
   }
  }
  get('reviewSave').onclick=()=>{
   try{pending=saves.parseImport(code.value)}catch{
-   message.textContent='Invalid or unsupported save code. No changes made.'
+   message.textContent=English.transfer.invalid
    return
   }
   code.readOnly=true
   code.hidden=true
   get('reviewSave').hidden=true
   get('confirmSave').hidden=false
-  message.textContent='CURRENT\n'+describe(snapshot())+'\n\nBACKUP\n'+describe(pending)+
-   '\n\nReplace progress and restart?'
+  message.textContent=msg('transfer','confirm',{current:describe(snapshot()),backup:describe(pending)})
   get('cancelSave').focus()
  }
  get('confirmSave').onclick=()=>{
   if(!pending)return
   if(!saves.store(pending,true)){
-   message.textContent='Save changed or storage unavailable. No changes made. Back up before reloading.'
+   message.textContent=English.transfer.failed
    return
   }
   location.reload()

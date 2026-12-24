@@ -36,7 +36,7 @@ const Practice=(()=>{
   if(s.best===4)return status('practiced')
   if(!s.power){
    charge(100)
-   burst(s.x,210,'Try again',gold)
+   burst(s.x,210,English.practice.again,gold)
   }
  }
  function lanes(){
@@ -56,19 +56,21 @@ const Practice=(()=>{
  }
  function hud(){
   box(15,14,174,39)
-  label('PRACTICE',102,34,18,gold)
+  label(English.practice.title,102,34,18,gold)
   box(608,14,176,39)
-  label('CHAIN',650,34,16,pink)
+  label(English.practice.chain,650,34,16,pink)
   box(690,29,78,10,'#805669')
   box(690,29,round(78*s.power/100),10,'#cafa69')
   const aim=s.practice.aim
   box(265,402,270,34)
-  label(!aim?'Graze  '+s.power/50+' / 2':s.power===100?'X  Chain ready!':'Chain  '+s.best+' / 4',400,420,19,aim?'#cafa69':gold)
+  const prompt=!aim?msg('practice','graze',{count:s.power/50}):
+   s.power===100?English.practice.ready:msg('practice','progress',{count:s.best})
+  label(prompt,400,420,19,aim?'#cafa69':gold)
   if(state==='play')return
   box(0,0,800,450,'#24132777')
   box(230,165,340,115)
-  label(state==='pause'?'Paused':'4x CHAIN!',400,204,32,gold)
-  label(state==='pause'?'Practice':'+1,000 points',400,248,19)
+  label(state==='pause'?English.practice.paused:English.practice.clear,400,204,32,gold)
+  label(state==='pause'?English.ui.practice:English.practice.points,400,248,19)
  }
  return {start,step,lanes,hud}
 })()
@@ -97,18 +99,18 @@ const Rehearsal=(()=>{
  }
  function hud(){
   box(15,57,174,26)
-  label('BOSS PRACTICE',102,71,15,gold)
+  label(English.practice.boss,102,71,15,gold)
   if(state==='play')return
   box(0,0,800,450,'#24132788')
   box(180,115,440,220)
-  const title=state==='pause'?'Paused':state==='won'?'Practice clear!':s.life>0?"Time's up!":'Try again'
+  const title=state==='pause'?English.practice.paused:state==='won'?English.practice.win:s.life>0?English.practice.timeout:English.practice.again
   label(title,400,156,30,gold)
   label(campaign.stages[stage].boss,400,201,22)
-  label((s.boss.maxHp-s.boss.hp)+' / '+s.boss.maxHp+' damage',400,234,19,pink)
-  label('Fight time  '+(s.t-bossArrival[stage]).toFixed(1)+'s',400,267,17)
+  label(msg('practice','damage',{dealt:s.boss.maxHp-s.boss.hp,total:s.boss.maxHp}),400,234,19,pink)
+  label(msg('practice','time',{seconds:(s.t-bossArrival[stage]).toFixed(1)}),400,267,17)
   const delta=loss.boss.hp-s.boss.hp
-  const comparison=delta===0?'Same damage':(delta>0?'+':'')+delta+' damage'
-  label(state==='pause'?'Practice only':comparison+' vs stage attempt',400,307,16,gold)
+  const comparison=delta===0?English.practice.same:msg('practice','change',{amount:(delta>0?'+':'')+delta})
+  label(state==='pause'?English.practice.only:comparison,400,307,16,gold)
  }
  return {start,exit,hud}
 })()

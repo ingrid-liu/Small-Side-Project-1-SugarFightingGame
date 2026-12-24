@@ -49,6 +49,7 @@ function cut(im,x,y,w,h){
  return a.canvas
 }
 const mix={music:22,effects:65}
+const ui=English.ui
 const fadeMusic=musicFader(get('music'))
 let audioStarted=false,effects
 let musicEQ
@@ -107,7 +108,7 @@ function syncAudio(){
  }
  if(!audioStarted||!target||stopped)music.pause()
  else if(music.paused)music.play().catch(()=>{})
- get('sound').ariaLabel=get('sound').title=muted?'Unmute':'Mute'
+ get('sound').ariaLabel=get('sound').title=muted?ui.unmute:ui.mute
  get('waves').setAttribute('d',muted?'M16 9l6 6m0-6-6 6':'M15 9q3 3 0 6M18 5q7 7 0 14')
 }
 function soundEffect(key){
@@ -186,8 +187,8 @@ function status(next,restoring=false){
  sceneTime=0
  const resuming=state==='pause'||state==='draft'
  state=next;held.clear()
- const title=s.practice?'Chain practice':state==='ready'?'Sugar Journey':state==='map'?'Journey map':levels[stage]
- canvas.setAttribute('aria-label',s.rehearsal?'Boss practice: '+title:state==='recap'?recapSummary():title)
+ const title=s.practice?ui.chainPractice:state==='ready'?ui.title:state==='map'?ui.journeyMap:levels[stage]
+ canvas.setAttribute('aria-label',s.rehearsal?msg('ui','bossPractice',{title}):state==='recap'?recapSummary():title)
  if(!['pause','draft'].includes(state)&&!(state==='play'&&resuming))get('encounter').textContent=state==='intro'?
   title+'. '+objective(stage)+'. '+forecast(stage)+'.':''
  effects?.clear()
@@ -198,12 +199,12 @@ function status(next,restoring=false){
  triggers.clear();s.queued=false
  const finale=!s.rehearsal&&state==='won'&&stage===finalStage
  get('back').hidden=!finale&&!['intro','map','recap'].includes(state)
- get('back').textContent=finale?'Journey':state==='intro'?'Back to map':'Title'
+ get('back').textContent=finale?ui.journey:state==='intro'?ui.backMap:ui.home
  get('leave').hidden=state!=='pause'||!!s.practice||!!s.rehearsal
  get('rehearse').hidden=state!=='lost'||!s.boss||!!s.rehearsal
  get('endRehearsal').hidden=!s.rehearsal
  get('practice').hidden=state!=='ready'&&!s.practice
- get('practice').textContent=s.practice?'Exit practice':'Practice'
+ get('practice').textContent=s.practice?ui.exit:ui.practice
  get('room').hidden=!!s.rehearsal||!!s.practice||['play','enter','draft','intro','map'].includes(state)
  get('map').hidden=get('room').hidden||state==='pause'||state==='recap'
  get('guide').hidden=get('room').hidden
@@ -212,7 +213,7 @@ function status(next,restoring=false){
  get('chain').hidden=!['play','pause','draft'].includes(state)
  canvas.style.imageRendering=['ready','intro','won','recap'].includes(state)?'auto':'pixelated'
  get('room').disabled=false
- get('room').textContent='Backpack'
+ get('room').textContent=ui.room
  const result=next==='won'||next==='lost'
  if(result){
   get('start').blur()
@@ -244,7 +245,7 @@ function status(next,restoring=false){
    highest=max(highest,stage+1)
    entries[stage+1]=[...s.ids]
   }
-  if(first)get('room').textContent='New gift!'
+  if(first)get('room').textContent=ui.newGift
   s.record=s.score>records[stage]
   records[stage]=max(records[stage],s.score)
   saveProgress()
@@ -252,10 +253,14 @@ function status(next,restoring=false){
  get('other').hidden=!unlocked||get('room').hidden||state==='pause'
  get('albumButton').hidden=!!s.rehearsal||!unlocked||!['won','ready','lost','recap'].includes(state)
  const menu=get('other')
- menu.replaceChildren(new Option('Stages',''))
+ menu.replaceChildren(new Option(ui.stages,''))
  for(let i=1;i<=highest;i++)menu.add(new Option(i+'  '+levels[i],String(i)))
- get('start').textContent=({practiced:'Again',ready:completed?'Home Again':unlocked?'Continue':levels[1],recap:'View map',map:'Enter',intro:'Play',enter:'Skip',play:'Pause',draft:'Pause',pause:'Resume',won:stage<finalStage?'Next':'Replay',lost:'Retry'})[state]
- if(s.rehearsal&&result)get('start').textContent='Practice again'
+ get('start').textContent=({
+  practiced:ui.again,ready:completed?English.ending.title:unlocked?ui.continue:levels[1],
+  recap:ui.viewMap,map:ui.enter,intro:ui.play,enter:ui.skip,play:ui.pause,draft:ui.pause,
+  pause:ui.resume,won:stage<finalStage?ui.next:ui.replay,lost:ui.retry
+ })[state]
+ if(s.rehearsal&&result)get('start').textContent=ui.repeatDrill
 }
 function travel(from,to){
  stop=max(1,min(highest,to))
@@ -544,7 +549,7 @@ function draw(){
  if(state==='map'){
   Route.draw(g,route,highest,poses,mastery,clearedStages(),unlocked?Mochi:null)
   mapRecords()
-  get('start').textContent=route.d===route.goal?'Enter':'Skip walk'
+  get('start').textContent=route.d===route.goal?ui.enter:ui.skipWalk
   return
  }
  if(stage===2||stage>=4)Worlds.draw(g,stage,s.world,reduced())
@@ -625,7 +630,7 @@ function draw(){
   }
   label(o.label,o.x,o.y-14-65*o.age,18,o.col,true)
  }
- get('chain').textContent=s.power===100?'X  Chain!':'Chain '+s.power+'%'
+ get('chain').textContent=s.power===100?ui.readyChain:msg('ui','power',{percent:s.power})
  get('chain').classList.toggle('ready',s.power===100)
  get('chain').disabled=s.power<100||state!=='play'
  const toast=s.chainToast

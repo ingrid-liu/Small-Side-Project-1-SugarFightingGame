@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sugar Fighting · Sugar Journey</title>
+<title>{{ui.windowTitle}}</title>
 <style>
 *{box-sizing:border-box}body{background:#241529;color:#fff5e2;margin:0;min-height:100svh;display:grid;place-items:center;font:600 15px ui-monospace,monospace}
 main{width:min(100vw,1240px,calc((100svh - 75px)*16/9))}canvas{display:block;width:100%;aspect-ratio:16/9;image-rendering:pixelated;touch-action:none;cursor:pointer}
@@ -114,41 +114,41 @@ dialog output{font-size:14px;line-height:1.45}
 </style>
 <main>
 <section id="startup" role="alert" hidden>
-<p>Could not open Sugar Journey. Check the game file or try a newer browser.</p>
-<button id="reload">Retry</button>
+<p>{{ui.startup}}</p>
+<button id="reload">{{ui.retry}}</button>
 </section>
-<canvas width="800" height="450" aria-label="Sugar Journey" aria-keyshortcuts="ArrowLeft ArrowRight Space X Escape"></canvas>
+<canvas width="800" height="450" aria-label="{{ui.title}}" aria-keyshortcuts="ArrowLeft ArrowRight Space X Escape"></canvas>
 <span id="encounter" role="status" aria-atomic="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></span>
 <footer>
-<span id="saveWarning" role="status" hidden>Progress not saved</span>
-<button id="start">Start</button>
-<button id="back" aria-keyshortcuts="Escape" hidden>Back</button>
-<button id="leave" aria-haspopup="dialog" aria-controls="leaveRun" hidden>Leave stage</button>
-<button id="practice" hidden>Practice</button>
-<button id="rehearse" hidden>Boss practice</button>
-<button id="endRehearsal" hidden>Exit practice</button>
-<button id="map" hidden>Map</button>
-<button id="albumButton" aria-haspopup="dialog" aria-controls="album" hidden>Album</button>
-<select id="other" aria-label="Jump to stage" hidden></select>
-<button id="room" disabled>Backpack</button>
-<button id="guide" aria-haspopup="dialog" aria-controls="book">Field Guide</button>
-<div id="kit" aria-label="Equipment"></div>
-<button id="mix" hidden>Settings</button>
-<button id="chain" title="Chain shot (X)" aria-keyshortcuts="X" disabled>Chain 0%</button>
-<button id="sound" title="Mute" aria-label="Mute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H3v6h3l5 4z"/><path id="waves" d="M15 9q3 3 0 6M18 5q7 7 0 14"/></svg></button>
+<span id="saveWarning" role="status" hidden>{{ui.saveWarning}}</span>
+<button id="start">{{ui.start}}</button>
+<button id="back" aria-keyshortcuts="Escape" hidden>{{ui.back}}</button>
+<button id="leave" aria-haspopup="dialog" aria-controls="leaveRun" hidden>{{ui.leave}}</button>
+<button id="practice" hidden>{{ui.practice}}</button>
+<button id="rehearse" hidden>{{ui.rehearse}}</button>
+<button id="endRehearsal" hidden>{{ui.exit}}</button>
+<button id="map" hidden>{{ui.map}}</button>
+<button id="albumButton" aria-haspopup="dialog" aria-controls="album" hidden>{{ui.album}}</button>
+<select id="other" aria-label="{{ui.jump}}" hidden></select>
+<button id="room" disabled>{{ui.room}}</button>
+<button id="guide" aria-haspopup="dialog" aria-controls="book">{{ui.guide}}</button>
+<div id="kit" aria-label="{{ui.equipment}}"></div>
+<button id="mix" hidden>{{ui.settings}}</button>
+<button id="chain" title="{{ui.chainTitle}}" aria-keyshortcuts="X" disabled>{{ui.empty}}</button>
+<button id="sound" title="{{ui.mute}}" aria-label="{{ui.mute}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H3v6h3l5 4z"/><path id="waves" d="M15 9q3 3 0 6M18 5q7 7 0 14"/></svg></button>
 </footer>
 </main>
 <dialog id="leaveRun" aria-labelledby="leaveTitle" aria-describedby="leaveNote">
-<header><strong id="leaveTitle">Leave this stage?</strong></header>
-<p id="leaveNote">Your current score and new card will be lost. Cleared stages and starting gear are saved.</p>
-<section><button id="stay" autofocus>Stay paused</button><button id="leaveConfirm">Return to map</button></section>
+<header><strong id="leaveTitle">{{ui.leaveTitle}}</strong></header>
+<p id="leaveNote">{{ui.leaveNote}}</p>
+<section><button id="stay" autofocus>{{ui.stay}}</button><button id="leaveConfirm">{{ui.leaveConfirm}}</button></section>
 </dialog>
 <dialog id="album" aria-labelledby="albumTitle">
 <header>
-<strong id="albumTitle">Sugar Journey</strong>
-<button id="photos" aria-pressed="true">Album</button>
-<button id="credits" aria-pressed="false">Credits</button>
-<button id="closeAlbum" aria-label="Close album">&times;</button>
+<strong id="albumTitle">{{ui.title}}</strong>
+<button id="photos" aria-pressed="true">{{ui.album}}</button>
+<button id="credits" aria-pressed="false">{{ui.credits}}</button>
+<button id="closeAlbum" aria-label="{{ui.closeAlbum}}">&times;</button>
 </header>
 <div id="albumBody">
 <div id="collection">
@@ -157,44 +157,44 @@ dialog output{font-size:14px;line-height:1.45}
 </div>
 <div id="byline" hidden>
 <canvas id="postcard" width="640" height="360" aria-hidden="true"></canvas>
-<h2>Sugar Fighting</h2>
+<h2>{{ui.brand}}</h2>
 <dl>
-<dt>Original Python game and creative direction</dt><dd>Ingrid</dd>
-<dt>Design, artwork and development</dt><dd>Ingrid with AI assistance</dd>
-<dt>Original music</dt><dd>Ingrid</dd>
-<dt>Sound samples</dt><dd>Original project audio archive</dd>
+<dt>{{ui.original}}</dt><dd>Ingrid</dd>
+<dt>{{ui.team}}</dt><dd>{{ui.artist}}</dd>
+<dt>{{ui.musicCredit}}</dt><dd>Ingrid</dd>
+<dt>{{ui.samples}}</dt><dd>{{ui.archive}}</dd>
 </dl>
-<p>Thank you for following Taro's thread.</p>
+<p>{{ui.thanks}}</p>
 </div>
 </div>
 </dialog>
 <dialog id="book" aria-labelledby="bookTitle">
-<header><strong id="bookTitle" tabindex="-1" autofocus>Field Guide</strong><button id="closeBook" aria-label="Close Field Guide">&times;</button></header>
-<div id="pages" role="group" aria-label="Gear"></div>
+<header><strong id="bookTitle" tabindex="-1" autofocus>{{ui.guide}}</strong><button id="closeBook" aria-label="{{ui.closeBook}}">&times;</button></header>
+<div id="pages" role="group" aria-label="{{ui.gear}}"></div>
 <output id="gearDetail" aria-live="polite"></output>
-<p><b>Chain:</b> Pop sweets or dodge closely (+50% per near miss). At 100%, press <b>X</b> to hit up to 4 nearby targets.</p>
+<p><b>{{ui.chainLabel}}</b> {{ui.charge}} <b>X</b> {{ui.launch}}</p>
 </dialog>
 <dialog id="mixer" aria-labelledby="mixTitle">
-<header><strong id="mixTitle">Settings</strong><button id="closeMix" aria-label="Close settings">&times;</button></header>
-<label>Music <input id="musicLevel" type="range" min="0" max="100" value="22"><output id="musicValue"></output></label>
-<label>Effects <input id="effectsLevel" type="range" min="0" max="100" value="65"><output id="effectsValue"></output></label>
-<label class="comfort">Scene music mix <input id="sceneMix" type="checkbox"></label>
-<label class="comfort">Reduce flashes <input id="quiet" type="checkbox"></label>
-<label class="comfort">Auto-play after story <input id="autoStory" type="checkbox"></label>
-<button id="aboutGame" aria-haspopup="dialog" aria-controls="album">Credits</button>
+<header><strong id="mixTitle">{{ui.settings}}</strong><button id="closeMix" aria-label="{{ui.closeMix}}">&times;</button></header>
+<label>{{ui.music}} <input id="musicLevel" type="range" min="0" max="100" value="22"><output id="musicValue"></output></label>
+<label>{{ui.effects}} <input id="effectsLevel" type="range" min="0" max="100" value="65"><output id="effectsValue"></output></label>
+<label class="comfort">{{ui.sceneMix}} <input id="sceneMix" type="checkbox"></label>
+<label class="comfort">{{ui.quiet}} <input id="quiet" type="checkbox"></label>
+<label class="comfort">{{ui.autoStory}} <input id="autoStory" type="checkbox"></label>
+<button id="aboutGame" aria-haspopup="dialog" aria-controls="album">{{ui.credits}}</button>
 <section id="saveMenu">
-<strong>Save data</strong>
-<button id="exportSave">Back up</button>
-<button id="importSave">Restore</button>
+<strong>{{ui.save}}</strong>
+<button id="exportSave">{{ui.export}}</button>
+<button id="importSave">{{ui.import}}</button>
 </section>
 <div id="transfer" hidden>
-<textarea id="saveCode" aria-label="Save code" rows="3" spellcheck="false" autocapitalize="off"></textarea>
+<textarea id="saveCode" aria-label="{{ui.code}}" rows="3" spellcheck="false" autocapitalize="off"></textarea>
 <p id="saveMessage" role="status"></p>
 <section>
-<button id="cancelSave">Cancel</button>
-<button id="copySave">Copy code</button>
-<button id="reviewSave">Preview</button>
-<button id="confirmSave">Replace save</button>
+<button id="cancelSave">{{ui.cancel}}</button>
+<button id="copySave">{{ui.copy}}</button>
+<button id="reviewSave">{{ui.review}}</button>
+<button id="confirmSave">{{ui.replace}}</button>
 </section>
 </div>
 </dialog>
@@ -203,19 +203,19 @@ dialog output{font-size:14px;line-height:1.45}
 <audio id="point" preload="none" src="AUDIO:point_get.flac"></audio>
 <audio id="loss" preload="none" src="AUDIO:game_over.wav"></audio>
 <dialog id="home" aria-labelledby="title">
-<header><strong id="title">Taro's Backpack</strong><button id="gifts" aria-pressed="true">Keepsakes</button><button id="closet" aria-pressed="false">Outfits</button><span id="count"></span><button id="close" aria-label="Close">&times;</button></header>
+<header><strong id="title">{{ui.backpack}}</strong><button id="gifts" aria-pressed="true">{{ui.gifts}}</button><button id="closet" aria-pressed="false">{{ui.outfits}}</button><span id="count"></span><button id="close" aria-label="{{ui.close}}">&times;</button></header>
 <div id="shelf">
 <span id="feltShoes" hidden></span>
 <span id="hairpin" class="sewn" hidden></span>
 <div id="garments"></div>
-<button class="toy" id="pin" aria-label="Strawberry Pin"></button>
-<button class="toy" id="carousel" aria-label="Candy Music Box"></button>
+<button class="toy" id="pin" aria-label="{{ui.pin}}"></button>
+<button class="toy" id="carousel" aria-label="{{ui.musicBox}}"></button>
 <span id="chest" hidden></span>
-<button class="toy" id="badge" aria-label="Starlight Badge"></button>
+<button class="toy" id="badge" aria-label="{{ui.badge}}"></button>
 </div>
-<section><output id="note"></output><button id="wear" hidden>Swap star</button><button id="go">Play</button></section>
+<section><output id="note"></output><button id="wear" hidden>{{ui.swap}}</button><button id="go">{{ui.play}}</button></section>
 </dialog>
-<dialog id="draft" aria-labelledby="choose"><h2 id="choose" tabindex="-1" autofocus>Level up! Pick one</h2><div id="choices"></div></dialog>
+<dialog id="draft" aria-labelledby="choose"><h2 id="choose" tabindex="-1" autofocus>{{ui.pick}}</h2><div id="choices"></div></dialog>
 <style>
 #other{background:#4d3052;color:#fff5e2;font:inherit;height:42px;border:0;padding:0 6px;max-width:160px}
 #chain{min-width:110px}
