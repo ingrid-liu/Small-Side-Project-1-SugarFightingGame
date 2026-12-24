@@ -1,4 +1,16 @@
 // Classic C sprite. The face center is at column 18, the boots end at row 41.
+const juicerColors={k:'#63233a',o:'#ff8625',s:'#e94a25',w:'#fff29e',g:'#a5ee37',d:'#358042'}
+function carrotShot(){
+ const ctx=surface(9,12)
+ const rows=['....k....','...kok...','...kwk...','..kwook..','..kowok..',
+  '.kowoosk.','.koooosk.','.kssoosk.','..kkgkk..','.kgkgkgk.','..kdgdk..','...kkk...']
+ rows.forEach((row,y)=>[...row].forEach((key,x)=>{
+  if(key==='.')return
+  ctx.fillStyle=juicerColors[key]
+  ctx.fillRect(x,y,1,1)
+ }))
+ return ctx.canvas
+}
 const colors = {" ":"ffffff","h":"561325","a":"fa9855","f":"ffe0c4","e":"1f1419","s":"ffb18e","r":"fe8283","m":"d95093","p":"412043","y":"ffdc50","g":"7ebe17","d":"467416","l":"c9ec42","b":"bd4248"}
 const portrait = [
   '..........aa.aa.....aa.aa..........',
@@ -95,7 +107,7 @@ function classicTaro(ids=[],wearing=false,outfit={},kick=0) {
   }
   function layer(x,y,rows,palette){
    rows.forEach((row,j)=>[...row].forEach((k,i)=>{
-    if(k!=='.')dot(x+i,y+j+bob,palette[k])
+    if(k!=='.')dot(x+i,y+j+bob,palette?palette[k]:k)
    }))
   }
   if(ids.includes('shake')){
@@ -107,10 +119,13 @@ function classicTaro(ids=[],wearing=false,outfit={},kick=0) {
   const dx=Math.ceil(kick/2)
   for(const [x,y,key] of arm)dot(x+dx,y+bob+kick,key)
   if(ids.includes('double')){
-   layer(-2+dx,20+kick,['.ddd..','dyygd.','dygggd','.ddggg','...ddd'],colors)
+   layer(-2+dx,20+kick,['.ddd..','dyygd.','dygggd','.ddggg','...ddd'])
   }
   if(ids.includes('storm')){
    layer(3+dx,17+kick,['..y..','yywyy','.ywy.','y...y'],{y:'#ffc2ff',w:'#9b36fb'})
+  }
+  if(ids.includes('pierce')){
+   layer(-3+dx,12+kick,['kkk....','kwwkk..','kwoookk','.koowok','.ksook.','..ksk..','..kk...'],juicerColors)
   }
   if(ids.includes('freeze')){
    layer(5,2,['b.b.b','.bwb.','bbwbb','.bwb.','b.b.b'],{b:'#66edff',w:'#ffffff'})

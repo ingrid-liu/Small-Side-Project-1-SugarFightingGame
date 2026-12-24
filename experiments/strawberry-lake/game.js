@@ -595,6 +595,7 @@ function titleFrame(time){
   label(forecast(1),680,57,14)
  }
 }
+const carrot=carrotShot()
 function drawLink({from,to,age,delay,parry,done},steady){
  if(!done)sweet(to)
  const progress=done?1:steady?0:1+(age-delay)/.09
@@ -715,6 +716,10 @@ function draw(){
  }
  for(const b of s.shots){
   if(b.pet){box(round(b.x)-6,round(b.y)-6,12,12,ink);box(round(b.x)-4,round(b.y)-4,8,8,gold);continue}
+  if(b.pierce){
+   g.drawImage(carrot,round(b.x)-9,round(b.y)-12,18,24)
+   continue
+  }
   const r=b.chain?20:10
   g.drawImage(items[3],round(b.x-r),round(b.y-r),2*r,2*r)
   if(b.stitch){

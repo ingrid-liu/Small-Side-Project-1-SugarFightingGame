@@ -318,7 +318,7 @@
     "pierce": {
       "name": "Juicer",
       "effect": "Hit 2 targets per shot",
-      "note": "Each regular projectile can hit two targets. Line up sweets to hit both with one shot."
+      "note": "Line up two sweets. The carrot tip breaks on the first hit, leaving one regular shot."
     },
     "revive": {
       "name": "Second Chance",

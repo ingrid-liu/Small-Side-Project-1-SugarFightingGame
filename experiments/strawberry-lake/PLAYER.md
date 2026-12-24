@@ -33,6 +33,10 @@ no damage and your save stays unchanged.
 
 ## Campaign
 
+With Juicer, each regular shot starts as an orange carrot. After hitting
+one sweet, it loses the tip and can hit one more. Chain and Mochi shots
+keep their own effects.
+
 Choose **Strawberry Lake** to begin or **Continue** for the highest unlocked
 stage. Select **Play** after the story. On **Map**, use Left / Right to
 choose an unlocked stop and **Enter** to visit it.
