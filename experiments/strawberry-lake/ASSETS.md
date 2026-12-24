@@ -39,8 +39,7 @@ The [boss track](audio/sugar_rush.wav) uses 32 kHz stereo PCM, -2 dB gain
 and short boundary fades. It is independent of the story soundtrack.
 
 Leaf shot, candy pop and link spark (c009617) are separate Sound effects.
-The original point clip remains available for the charged launch and
-comparison in Sound Lab.
+The original point clip remains available only in the private Sound Lab.
 
 The 0.6-second Mochi collar effect (75eb0b5) was generated with Sound
 for this game. It plays only on a successful assist. Listen in Sound Lab
@@ -61,15 +60,24 @@ separately with Sound. The 32 kHz mono exports use 25 ms tail fades.
 | Boss Stamp | 20 ms | 360 ms | -3 dB |
 | Thread Snap | 60 ms | 220 ms | -6 dB |
 
-The original game_over.wav is preserved outside the game and Sound Lab.
-Ingrid confirmed authorship of the original music in bgm.wav. This does
-not establish the origin of the two remaining legacy effects or approve a release.
-All three files come from [the original sound directory](../../sound/) at
-commit a00a315. The [Python prototype](../../legacy/SugarFighting_prototype.py)
-names bgm.wav, get_coin.wav and game_over.wav. Repository presence is the
-evidence for point_get.flac. The browser loops the backing track and uses
-short sections of the recordings for effects; see [mixer source](mixer.js).
-No external stream is required.
+The six reward and interaction effects (36d163b) were generated separately
+with Sound. Exports use 32 kHz mono PCM and 25 ms tail fades.
+
+| Cue | Source start | Length | Gain |
+| --- | --- | --- | --- |
+| Close Whisk | 30 ms | 220 ms | +6 dB |
+| Leaf Ready | 0 ms | 330 ms | +7 dB |
+| Leaf Blast | 24 ms | 320 ms | -4 dB |
+| Thread Portal | 150 ms | 520 ms | +5 dB |
+| Card Fan | 30 ms | 320 ms | -1 dB |
+| Star Reward | 30 ms | 400 ms | -4 dB |
+
+Ingrid confirmed authorship of the optional original music in bgm.wav.
+The [original sound directory](../../sound/) at a00a315 also contains
+get_coin.wav and game_over.wav, neither embedded in the game or Sound Lab.
+The private comparison sample point_get.flac has lab-only scope. Its
+provenance beyond repository presence remains unverified. No external
+stream is required.
 
 ## Checks before public distribution
 

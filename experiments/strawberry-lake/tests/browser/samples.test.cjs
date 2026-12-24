@@ -76,8 +76,31 @@ test('ten projectiles use one shot sample and combat tails stop on draft, loss a
  assert.equal(result.shots,10)
  assert.deepEqual(result.events,[
   ['leaf',.018,.12],['charm',0,.32],['spark',.066,.32],'stop','stop','stop',
-  ['coin',0,.45],'stop',['loss',0,.22],'stop'
+  ['deal',0,.32],'stop',['loss',0,.22],'stop'
  ])
+})
+
+test('portal, near miss, charge, launch, draft and victory use distinct clips once',async()=>{
+ const p=page()
+ await p.click('#map')
+ await p.waitForFunction(()=>audio.state==='running'&&clips.every(id=>samples[id]))
+ await p.evaluate(()=>{
+  window.cueLog=[]
+  effects.play=(key,buffer)=>cueLog.push(clips.find(id=>samples[id]===buffer))
+  status('ready')
+  toggle()
+ })
+ await p.waitForFunction(()=>state==='play')
+ const result=await p.evaluate(()=>{
+  graze(s.x)
+  graze(s.x)
+  special()
+  draft()
+  get('choices').firstElementChild.click()
+  status('won')
+  return cueLog
+ })
+ assert.deepEqual(result,['transition','graze','charge','launch','deal','coin'])
 })
 
 test('each strike plays its own sample once and respects mute and pause',async()=>{

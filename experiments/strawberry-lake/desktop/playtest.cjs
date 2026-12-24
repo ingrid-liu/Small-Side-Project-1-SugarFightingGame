@@ -57,7 +57,7 @@ async function main(){
    await p.keyboard.down('ArrowRight')
    await p.waitForFunction(()=>s.x>240)
    await p.keyboard.up('ArrowRight')
-   await p.waitForFunction(()=>get('music').currentTime>0&&samples.point)
+   await p.waitForFunction(()=>get('music').currentTime>0&&clips.every(id=>samples[id]))
    await p.keyboard.press('Escape')
    assert.equal(await p.evaluate(()=>state),'pause')
    await p.click('#practice')

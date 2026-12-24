@@ -4,7 +4,12 @@ const inventory=require('../../media.json')
 const {review,mediaSource,embed}=require('../../media.cjs')
 
 test('all private preview assets match their recorded files and targets',()=>{
- assert.equal(inventory.filter(row=>row.scope==='game').length,22)
+ assert.equal(inventory.filter(row=>row.scope==='game').length,26)
+ const point=inventory.find(row=>row.file==='point_get.flac')
+ assert.equal(point.scope,'lab')
+ assert.throws(()=>embed('AUDIO:point_get.flac',[point]),/Unregistered/)
+ assert.match(embed('AUDIO:point_get.flac',[point],'lab'),/^data:audio\/flac;/)
+ assert.ok(!inventory.some(row=>row.file==='get_coin.wav'))
  assert.ok(!inventory.some(row=>row.file==='game_over.wav'))
  for(const name of ['bgm.wav','berry_bounce.wav'])assert.ok(inventory.some(row=>row.file===name))
  assert.equal(inventory.filter(row=>row.scope==='mac').length,1)

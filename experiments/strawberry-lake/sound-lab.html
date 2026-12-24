@@ -67,7 +67,8 @@ section{margin-top:26px;padding-top:8px;border-top:1px solid #d9bec4}
 /* MIXER */
 const el=id=>document.getElementById(id)
 let track=el('battle')
-const clips={point:'AUDIO:point_get.flac',coin:'AUDIO:get_coin.wav',charm:'AUDIO:mochi_charm.wav',
+const clips={point:'AUDIO:point_get.flac',charm:'AUDIO:mochi_charm.wav',
+ graze:'AUDIO:close_whisk.wav',charge:'AUDIO:leaf_ready.wav',launch:'AUDIO:leaf_blast.wav',transition:'AUDIO:thread_portal.wav',deal:'AUDIO:card_fan.wav',coin:'AUDIO:star_reward.wav',
  warning:'AUDIO:lane_alert.wav',damage:'AUDIO:felt_bump.wav',arrival:'AUDIO:boss_stamp.wav',loss:'AUDIO:thread_snap.wav',
  zap:'AUDIO:sky_zap.wav',press:'AUDIO:twin_press.wav',
  leaf:'AUDIO:leaf_shot.wav',pop:'AUDIO:candy_pop.wav',spark:'AUDIO:link_spark.wav'}
@@ -146,7 +147,7 @@ el('trackChoice').onchange=async()=>{
 }
 for(const [key,title] of Object.entries({
  shot:'Shot',charm:'Mochi',hit:'Hit',chain:'Chain',graze:'Graze',charge:'Charged',launch:'Launch',
- transition:'Portal',coin:'Reward',arrival:'Boss arrival',warning:'Warning',damage:'Damage',
+ transition:'Portal',deal:'Card reveal',coin:'Reward',arrival:'Boss arrival',warning:'Warning',damage:'Damage',
  zap:'Lightning',press:'Press',loss:'Defeat'
 })){
  const button=document.createElement('button')

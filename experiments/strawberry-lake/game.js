@@ -281,7 +281,9 @@ function status(next,restoring=false){
  effects?.clear()
  for(const id of clips)get(id).pause()
  syncAudio()
- if(next==='won'||next==='draft')soundEffect('coin')
+ if(next==='enter')soundEffect('transition')
+ if(next==='won')soundEffect('coin')
+ if(next==='draft')soundEffect('deal')
  if(next==='lost'&&!restoring)soundEffect('loss')
  if(next==='lost'&&!s.rehearsal){
   s.tip=retryTip(stage,s)
@@ -396,10 +398,7 @@ function toggle(destination=0){
   return visit(stop)
  }
  if(!destination&&state==='intro')return status(reduced()?'play':'enter')
- if(state==='ready'&&!destination&&!reduced()){
-  status('enter')
-  return soundEffect('transition')
- }
+ if(state==='ready'&&!destination&&!reduced())return status('enter')
  if(destination){
   stage=destination
   checkpoint=[...entries[stage]]
@@ -890,7 +889,7 @@ function loop(now){
   else Route.step(route,dt)
  }
  if(state==='intro'&&sceneTime>=5&&autoStory.checked&&!reduced())status('enter')
- if(state==='enter'&&(reduced()||sceneTime>=1.2)){status('play');soundEffect('transition');dt=0}
+ if(state==='enter'&&(reduced()||sceneTime>=1.2)){status('play');dt=0}
  while(state==='play'&&dt>0){advance(min(dt,1/120));dt-=1/120}
  const frozen=state==='pause'||state==='draft'||state==='lost'||state==='practiced'||(state==='won'&&s.rehearsal)
  if(!frozen||!frozenDrawn)draw()

@@ -26,16 +26,17 @@ function mediaSource(file,scope,rows=inventory){
  return {source,bytes}
 }
 
-function embed(html,rows=inventory){
+function embed(html,rows=inventory,target='game'){
  const used=new Set()
  const result=html.replace(/(ASSET|AUDIO):([-\w]+\.(png|wav|flac))/g,(_,kind,file,extension)=>{
   if((kind==='ASSET')!==(extension==='png'))throw Error('Incorrect media type: '+file)
   used.add(file)
   const type=extension==='png'?'image/png':'audio/'+extension
-  return 'data:'+type+';base64,'+mediaSource(file,'game',rows).bytes.toString('base64')
+  const scope=target==='lab'&&rows.some(row=>row.file===file&&row.scope==='lab')?'lab':'game'
+  return 'data:'+type+';base64,'+mediaSource(file,scope,rows).bytes.toString('base64')
  })
  for(const row of rows){
-  if(row.scope==='game'&&!used.has(row.file))throw Error('Unused media: '+row.file)
+  if((row.scope==='game'||target==='lab'&&row.scope==='lab')&&!used.has(row.file))throw Error('Unused media: '+row.file)
  }
  return result
 }

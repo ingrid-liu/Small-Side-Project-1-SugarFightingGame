@@ -26,7 +26,8 @@ test('chain sparks can replace gunfire but never a warning',()=>{
 
 test('sample windows stay in the existing recordings and close the volume envelope',()=>{
  const {cues}=require('../../mixer.js')
- const samples={point:{duration:.244},coin:{duration:.451},loss:{duration:.22},charm:{duration:.6},
+ const samples={coin:{duration:.4},loss:{duration:.22},charm:{duration:.6},
+  graze:{duration:.22},charge:{duration:.33},launch:{duration:.32},transition:{duration:.52},deal:{duration:.32},
   damage:{duration:.16},warning:{duration:.28},arrival:{duration:.36},
   leaf:{duration:.4},pop:{duration:.5},spark:{duration:.6},zap:{duration:.36},press:{duration:.36}}
  const calls=[]

@@ -162,12 +162,63 @@
     "permission": null
   },
   {
-    "file": "get_coin.wav",
-    "role": "Rewards and transitions",
-    "origin": "a00a315",
-    "sha256": "36e5b3d9a98f8e7de260f638c984709a9561c5ecf24915cd53cc98756ae706c6",
+    "file": "close_whisk.wav",
+    "localAudio": true,
+    "role": "Near miss",
+    "origin": "36d163b",
+    "sha256": "07f06ef8428bc302db2538a6a26e528af73ec7a0daca36b66a5af31a3eb5cec0",
     "scope": "game",
-    "credit": null,
+    "credit": "Generated with Sound",
+    "permission": null
+  },
+  {
+    "file": "leaf_ready.wav",
+    "localAudio": true,
+    "role": "Chain ready",
+    "origin": "36d163b",
+    "sha256": "51742979ad0536f5d81be9cc2723872f1982f5a266a31c26f736eab092508f85",
+    "scope": "game",
+    "credit": "Generated with Sound",
+    "permission": null
+  },
+  {
+    "file": "leaf_blast.wav",
+    "localAudio": true,
+    "role": "Chain launch",
+    "origin": "36d163b",
+    "sha256": "ca25dba1f60841e1e89430b47c394e13bba940e2cb3beeb8103783cfa0a9d83f",
+    "scope": "game",
+    "credit": "Generated with Sound",
+    "permission": null
+  },
+  {
+    "file": "thread_portal.wav",
+    "localAudio": true,
+    "role": "Pixel portal",
+    "origin": "36d163b",
+    "sha256": "8a61520f64f46c766400f7601a95a04ae13206c8ab93a73d2e893cd29a859cbb",
+    "scope": "game",
+    "credit": "Generated with Sound",
+    "permission": null
+  },
+  {
+    "file": "card_fan.wav",
+    "localAudio": true,
+    "role": "Card reveal",
+    "origin": "36d163b",
+    "sha256": "83cbc608ea6a2348b265168ba2a57180b2a27585ee499ede263565c421eace2c",
+    "scope": "game",
+    "credit": "Generated with Sound",
+    "permission": null
+  },
+  {
+    "file": "star_reward.wav",
+    "localAudio": true,
+    "role": "Reward",
+    "origin": "36d163b",
+    "sha256": "1904015ff0eab3c964a897d8defac77a9ef5a76b4e0e095d3ca1dfd1f5ab88b6",
+    "scope": "game",
+    "credit": "Generated with Sound",
     "permission": null
   },
   {
@@ -208,10 +259,10 @@
   },
   {
     "file": "point_get.flac",
-    "role": "Shooting and hits",
+    "role": "Private Sound Lab combat comparison",
     "origin": "a00a315",
     "sha256": "aed2b41337e0267f304097fbb0e1227833d1979a03e22e309b38113a803c362a",
-    "scope": "game",
+    "scope": "lab",
     "credit": null,
     "permission": null
   }

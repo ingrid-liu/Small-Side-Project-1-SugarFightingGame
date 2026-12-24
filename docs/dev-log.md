@@ -15,6 +15,17 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-24 | Finish replacing legacy gameplay effects
+
+Six new Sound effects distinguish a graze, full charge, launch, portal,
+card reveal and reward. Start the portal cue once per animated entry.
+Restrict the classic comparison to Sound Lab and check every sample in
+desktop browser readiness. Verified 126 checks and the six-case sample
+suite with a new cue-order test. Both packaged browser campaign paths
+passed; Mac bundle checked without a native launch. Confirmed none of
+the three original effect recordings are embedded in the game. Original
+battle music remains selectable. Human listening review is still pending.
+
 ## 2026-12-24 | Separate danger cues from defeat
 
 Replaced all shared game_over.wav windows with four independent Sound

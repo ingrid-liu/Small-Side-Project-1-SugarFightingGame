@@ -9,16 +9,17 @@ const cues={
  shot:['leaf',.31,.018,.12],
  hit:['pop',.30,.024,.29],
  chain:['spark',.68,.066,.32],
- graze:['coin',.15,.08,.1],
- charge:['coin',.32,0,.3],
- launch:['point',.3,.04,.18],
+ graze:['graze',.32,0,.22],
+ charge:['charge',.62,0,.33],
+ launch:['launch',.48,0,.32],
  damage:['damage',.52,0,.16],
  arrival:['arrival',.49,0,.36],
  warning:['warning',.59,0,.28],
  zap:['zap',.49,0,.35],
  press:['press',.55,0,.35],
- transition:['coin',.22,.03,.19],
- coin:['coin',.48,0,.45],
+ transition:['transition',.58,0,.52],
+ deal:['deal',.56,0,.32],
+ coin:['coin',.48,0,.4],
  loss:['loss',.68,0,.22]
 }
 
@@ -28,7 +29,7 @@ const cueTier={
  shot:0,hit:1,charm:1,graze:1,
  chain:2,zap:2,press:2,transition:2,
  charge:3,launch:3,arrival:3,
- warning:4,damage:4,coin:5,loss:5
+ warning:4,damage:4,deal:5,coin:5,loss:5
 }
 
 // Own the live effect voices so pauses and mute also silence tails in flight.

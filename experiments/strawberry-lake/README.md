@@ -4,6 +4,9 @@ Private audio review: run `node sound-lab.cjs Sugar-Sound-Lab.html` and open
 the file offline. Select Berry Bounce, Original music, Red Thread or Sugar Rush. A bypasses EQ. B applies the selected scene EQ to the same
 recording. Compare Original combat and New combat separately with the
 Shot, Hit and Chain pads. The game uses New combat by default.
+The original comparison recording is exclusive to Sound Lab. Compare
+Graze, Charged and Launch for the three steps of a close-dodge counter.
+Card reveal and Reward distinguish drafting from a clear.
 
 Run `node build.cjs Sugar-Journey.html` here and open Sugar-Journey.html
 offline. The builder embeds art, scripts, four instrumental tracks and
