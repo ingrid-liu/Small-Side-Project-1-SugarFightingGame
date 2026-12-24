@@ -73,8 +73,9 @@ const Worlds = (() => {
   }
   if(stage===8){
    // A pastel rainbow bridge sinking into the cloud bank.
-   for(const color of ['#ffafca','#ffcfaf','#fff2cb','#abe5df','#c5c1fb']){
-    const radius = 110-5*['#ffafca','#ffcfaf','#fff2cb','#abe5df','#c5c1fb'].indexOf(color)
+   const bands = ['#ffafca','#ffcfaf','#fff2cb','#abe5df','#c5c1fb']
+   for(const [i,color] of bands.entries()){
+    const radius = 110-5*i
     oval(91,139,radius,radius-31,color)
    }
    oval(91,139,85,54,haze)
@@ -265,6 +266,71 @@ const Worlds = (() => {
    }
   }
  }
+ function animate(ctx,stage,t,p){
+  const {box,oval} = brush(ctx)
+  const [,,,ink,tile,shade,gold] = p
+  for(const x of [17,249]){
+   const side = x===17?1:-1
+   const phase = t+(side>0?0:3)
+   if(stage===9){
+    const cx = x+side*19
+    for(let i=0;i<8;i++){
+     const a = i*Math.PI/4+side*t
+     box(cx+12*Math.cos(a)-2,104+12*Math.sin(a),5,5,ink)
+    }
+    oval(cx,106,12,12,ink)
+    oval(cx,106,10,10,gold)
+    oval(cx,106,8,8,shade)
+    for(let i=0;i<4;i++){
+     const a = i*Math.PI/2+side*t
+     oval(cx+5*Math.cos(a),106+5*Math.sin(a),2,2,gold)
+    }
+    oval(cx,106,2,2,ink)
+   }
+   for(let i=0;i<8;i++){
+    const u = (phase*.5+i/8)%1
+    const dx = x+side*(i*19%46-7)+3*Math.sin(phase+i)
+    switch(stage){
+     case 4:
+     case 10: {
+      const y = 113-u*87
+      const r = Math.round(1+Math.sin(phase*3+i*7))
+      box(dx-r,y,2*r+1,1,gold)
+      box(dx,y-r,1,2*r+1,cream)
+      break
+     }
+     case 5:
+      box(x-9+i*11%18,54+u*49,2,4+i%3,i%2?gold:shade)
+      box(x+side*(23+u*75),102+i*7%20,8,1,gold)
+      break
+     case 6:
+      box(dx,10+u*97,2,2,cream)
+      break
+     case 7: {
+      const a = x+(i%2?1:-1)*u*(20+i*4)
+      const y = 53-u*(1-u)*(100+i*10)
+      oval(a,y,2,2,'#f56a31')
+      box(a-1,y-1,2,2,gold)
+      break
+     }
+     case 8:
+      if(i===0){
+       const a = x+side*34
+       const y = 37+4*Math.sin(phase)
+       box(a-4,y+15,9,6,shade)
+       for(const d of [-1,1]) box(a+d*3,y+9,1,7,shade)
+       oval(a,y,10,12,shade)
+       oval(a,y-1,9,11,tile)
+       oval(a,y-1,4,11,cream)
+      }
+      break
+     case 9:
+      oval(x+side*u*12,17-u*24,2+i%3,2+i%3,cream)
+      break
+    }
+   }
+  }
+ }
  function draw(g,stage,elapsed=0){
   const p = palettes[stage-4]
   if(!p) return
@@ -272,12 +338,7 @@ const Worlds = (() => {
   const frame = buffer || (buffer = canvas())
   const ctx = frame.getContext('2d')
   ctx.drawImage(cache.get(stage),0,0)
-  const {box} = brush(ctx)
-  for(let i=0;i<12;i++){
-   const x = (i%2 ? 224 : 0)+i*17%42
-   const y = 116-(i*29+elapsed*8)%95
-   box(x,y,2,2,cream)
-  }
+  animate(ctx,stage,elapsed,p)
   g.save()
   g.imageSmoothingEnabled = false
   // Pin the walkable edge exactly between destination rows 375 and 376.
