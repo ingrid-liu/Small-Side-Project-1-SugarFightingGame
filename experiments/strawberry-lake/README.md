@@ -326,8 +326,12 @@ before integration. The offline game itself needs no npm packages.
 - Backpack and persistence: `node --test tests/browser/wardrobe.test.cjs`
 - Guide and Rush: `node --test tests/browser/guide.test.cjs`
 - Full ten-stage movement replay: `node --test tests/browser/campaign.test.cjs`
-- Optional balance report: `node --test tests/bench/campaign.cjs` (15 seeded runs;
-  a player loss is a measured outcome, not a failed test).
+- Optional balance report: `node --test tests/bench/campaign.cjs` (30 runs:
+  three draft priorities, five seeds and steering at 15 or 5 Hz). Set
+  `SUGAR_BALANCE_HOLDOUT=1` for a second set of seeds. Draft and formation
+  rolls use independent streams per stage. Clearing early affects which
+  stages are reached; read the denominator on every row. Boss margins
+  cover wins only. A loss is a measured outcome, not a failed test.
 - Map and progression gates: `node --test tests/browser/journey.test.cjs`
 - Audio: `node --test tests/browser/audio.test.cjs`
 - Story clock: `node --test tests/browser/story-clock.test.cjs`

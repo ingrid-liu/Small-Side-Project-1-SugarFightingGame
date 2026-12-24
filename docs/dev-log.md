@@ -15,6 +15,14 @@ Updated 2026-12-24 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-24 | Gummy Forest approach timing | e1b846e75404
+
+- Stage 4 keeps its bounce above the field but settles into the landing lane by y=170 instead of y=269. No changes to HP, shots, armor or rewards.
+- Split draft and formation random draws per stage. Compare three gear priorities, five seeds per batch and two steering rates using tests/bench/campaign.cjs. Both builds use the same benchmark. Do not compare directly to older shared-RNG runs.
+- At 5 Hz steering, forest clears among arrivals rose from 4/15 to 13/15 on the initial batch and 4/12 to 9/12 on a separate holdout. Holdout damage per forest attempt fell from 2.83 to 1.42. At 15 Hz, holdout forest clears rose from 14/15 to 15/15.
+- On the new build, all 44 attempts reaching Molten Pudding across both batches won with at least 16.7 seconds left. Leave the timer alone until human feedback. The bot steers in discrete steps, holds fire and spends charge immediately. These are not human win rates.
+- 37 targeted checks passed, plus local desktop verification of offline and HTTP campaigns, restart, recap and Mac bundle contents. Hosted PR checks passed on the preceding milestone 95b2ce3.
+
 ## 2026-12-24 | Private review build 87f0d331f91d
 
 - Reproduced the failed three-stage replay at 38.175 seconds: the script stayed on the locked Queen lane with one heart. Keep the encounter unchanged and react to the displayed gap after 300 ms. A separate control checks that standing still costs a heart.

@@ -1,6 +1,7 @@
 const test=require('node:test')
 const assert=require('node:assert/strict')
 const Foes=require('../../foes.js')
+const {bossArrival}=require('../../story.js')
 const stages=[3,5,7,10]
 
 test('late bosses survive an opening twin burst but fit the solo-shot time budget',()=>{
@@ -17,7 +18,7 @@ test('late bosses survive an opening twin burst but fit the solo-shot time budge
  }
 })
 
-test('each 30-second encounter has a distinct pattern and escalating pressure',()=>{
+test('each full encounter has a distinct pattern and escalating pressure',()=>{
  const patterns=new Set()
  let lastInterval=Infinity,lastHealth=0
  for(const stage of stages){
@@ -25,7 +26,7 @@ test('each 30-second encounter has a distinct pattern and escalating pressure',(
   assert.ok(b.hp>lastHealth)
   lastHealth=b.hp
   let targets=[],start,count=0
-  for(let frame=0;frame<1800;frame++){
+  for(let frame=0;frame<(60-bossArrival[stage])*60;frame++){
    const drops=[]
    const vent=Foes.step(b,1/60,(x,y,kind)=>drops.push({x,y,kind}))
    if(vent!==undefined){
@@ -54,7 +55,7 @@ test('each 30-second encounter has a distinct pattern and escalating pressure',(
     start=b.time
    }
   }
-  // Count the scheduled interval, not rounded wave totals at the 30s boundary.
+  // Count the scheduled interval, not rounded wave totals at the time limit.
   const interval=(b.next-2)/b.wave
   assert.ok(interval<lastInterval)
   lastInterval=interval

@@ -117,7 +117,12 @@ const Waves=(()=>{
   m.iced=stage===6&&!m.volley&&!m.swarm&&age>.6&&age<1.05
   if(!m.volley&&!m.swarm)switch(stage){
    case 2:sway=54*Math.sin(2.4*age);break
-   case 4:sway=m.role==='gummy'?30*Math.sin(age*3):side*72*Math.abs(Math.sin(age*2));break
+   case 4:{
+    // Settle before the last approach, including fast chocolates.
+    const drift=m.role==='gummy'?30*Math.sin(age*3):side*72*Math.abs(Math.sin(age*2))
+    sway=drift*Math.max(0,Math.min(1,(170-m.y)/100))
+    break
+   }
    case 5:sway=64*Math.sin(1.75*age+m.origin/190);break
    case 6:
     if(m.iced)rate=0

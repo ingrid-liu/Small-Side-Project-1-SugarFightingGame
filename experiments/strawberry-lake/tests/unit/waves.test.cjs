@@ -51,6 +51,21 @@ test('all stages respect final lanes and boss warnings',()=>{
   assert.deepEqual([m.x,m.y],[170,131])
  }
 })
+test('forest sweets bounce high up but commit to their lane before reaching Taro',()=>{
+ for(const role of ['gummy',undefined]){
+  for(const kind of [0,1]){
+   const m={origin:320,y:50,kind,role,born:0,v:250}
+   move(m,4,.65,1/120)
+   assert.notEqual(m.x,m.origin)
+   for(let i=0;i<80;i++){
+    m.y=170+i
+    move(m,4,1+i/120,1/120)
+    assert.equal(m.x,m.origin)
+   }
+  }
+ }
+})
+
 test('moving swarms never show a freeze cue',()=>{
  const m={origin:200,y:0,born:0,v:100,swarm:true}
  move(m,6,.7,.01)

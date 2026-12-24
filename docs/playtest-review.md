@@ -1,6 +1,6 @@
 # Sugar Journey | Private playtest review
 
-Build `87f0d331f91d` | 2026-12-24 | [Player guide](../experiments/strawberry-lake/PLAYER.md)
+Build `e1b846e75404` | 2026-12-24 | [Player guide](../experiments/strawberry-lake/PLAYER.md)
 
 ## What to verify
 
@@ -11,6 +11,14 @@ Build `87f0d331f91d` | 2026-12-24 | [Player guide](../experiments/strawberry-lak
 | Are saves portable? | [Transfer checks](../experiments/strawberry-lake/tests/browser/transfer.test.cjs) cover manual copy, replacement and recovery. | Move a real save between Windows and Mac. Never share the code as feedback. |
 | Does the game sound right? | [Sound Lab](../experiments/strawberry-lake/README.md) and mixer tests cover cue selection and controls. | Listen for fatigue, loop seams and warning audibility with the owner. |
 | Is distribution ready? | [Platform roadmap](platform-roadmap.md) separates local preview tests from shipping. | Verify the current build on clean machines, review [asset permissions](../experiments/strawberry-lake/ASSETS.md), sign and notarize native packages, and obtain release approval before hosting. |
+
+## Forest follow-up
+
+After the Chain check, ask returning players to try Gummy Forest. Can they
+predict which lane a moving chocolate will land in? Record the build ID,
+card choices and last hit. The [automated comparison](dev-log.md) found
+fewer deaths when lateral movement ended earlier, but the new timing has
+not been evaluated by human players.
 
 ## Five-player Chain check
 
