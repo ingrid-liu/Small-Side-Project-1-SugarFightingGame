@@ -10,6 +10,7 @@ test('Mochi is announced on the way to the study',async()=>{
   visit(2)
   return [welcome,get('encounter').textContent]
  })
+ assert.match(welcome,/Come along, Mochi! Mochi fires/)
  assert.match(welcome,/Mochi fires alongside you! Next: Candy Waltz/)
  assert.match(story,/Mochi leads Taro into a study/)
 })

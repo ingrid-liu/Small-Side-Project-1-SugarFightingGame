@@ -297,7 +297,7 @@ function status(next,restoring=false){
  if(!['pause','draft'].includes(state)&&!(state==='play'&&resuming))get('encounter').textContent=state==='intro'?
   title+'. '+campaign.stages[stage].intro+' '+objective(stage)+'. '+forecast(stage)+'.':''
  if(next==='won'&&!s.rehearsal&&!s.practice){
-  const beat=stage===1?hud.mochi:campaign.stages[stage].return
+  const beat=campaign.stages[stage].return+(stage===1?' '+hud.mochi:'')
   get('encounter').textContent=stage===finalStage?
    campaign.ending.title+'. '+campaign.ending.line:
    hud.clear+' '+beat+' '+msg('hud','next',{level:levels[stage+1]})

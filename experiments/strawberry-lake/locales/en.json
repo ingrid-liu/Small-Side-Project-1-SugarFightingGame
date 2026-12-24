@@ -290,7 +290,7 @@
     },
     "6": {
       "title": "Ice Cream Mountain",
-      "intro": "Taro hooks the loop to a spoon. A sled with reins!",
+      "intro": "Taro climbs aboard the spoon. A sled with reins!",
       "return": "The spoon skids to a stop. Warm caramel bubbles under Taro's boots.",
       "wave": "Freeze, then speed up"
     },
@@ -309,7 +309,7 @@
     "9": {
       "title": "Chocolate Factory",
       "intro": "Taro smells strawberries. Someone is winding up her thread!",
-      "return": "The spool is empty. The last inch of thread leads to a golden crown.",
+      "return": "The spool stops turning. The thread leads to a golden crown.",
       "wave": "Dodge twin presses"
     },
     "10": {

@@ -101,6 +101,8 @@ function journeyPhoto(ctx,n,time,phase,still,photoOnly=false){
 }
 function lakeClear(){
  journeyPhoto(g,1,sceneTime,'return',reduced())
+ box(15,397,416,35,'#36152cef')
+ label(campaign.stages[1].return,223,415,15,'white',false,396)
  box(447,265,334,96,'#36152cef')
  resultStars(614,247)
  label(hud.clear,614,288,27,gold)
@@ -129,6 +131,22 @@ function victoryFrame(){
  const still=reduced()
  if(stage===1)lakeClear()
  else if(stage===finalStage)homecoming()
+ else if(stage===8){
+  journeyPhoto(g,stage,sceneTime,'return',still)
+  g.save()
+  g.translate(0,-12)
+  resultStars(629,249)
+  box(469,267,320,80,'#36152cef')
+  label(hud.clear,548,282,17,gold,false,146)
+  label(msg('hud',s.record?'record':'best',{score:records[stage]}),706,282,15,'white',false,150)
+  label(msg('hud','result',{score:s.score,chain:s.best}),629,307,16,'white',false,302)
+  label(msg('hud','next',{level:levels[stage+1]}),629,332,15,pink,false,302)
+  if(s.gift){
+   box(469,195,320,34,'#36152cef')
+   label(msg('hud','gift',{name:s.gift.name}),629,212,16,gold,false,302)
+  }
+  g.restore()
+ }
  else{
   journeyPhoto(g,stage,sceneTime,'return',still)
   const x=stage===3?170:630
@@ -393,7 +411,7 @@ function storyFrame(time,still){
  const goal=objective(stage)
  const detail=forecast(stage)
  const width=Math.min(360,Math.max(textWidth(goal,16),textWidth(detail,14))+28)
- const left=[3,10].includes(stage)?18:782-width
+ const left=[3,8,10].includes(stage)?18:782-width
  box(left,16,width,58,'#36152ce6')
  label(goal,left+width/2,34,16,gold,false,width-24)
  label(detail,left+width/2,57,14,'white',false,width-24)

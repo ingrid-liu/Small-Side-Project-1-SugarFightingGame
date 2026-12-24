@@ -7,7 +7,8 @@ test('photo motion stays in the prop region, with no drift in still mode',async(
   const ctx=surface(800,450)
   // Isolate photographic motion from the window lighting layer.
   ctx.fill=ctx.fillRect=()=>{}
-  const regions={2:[593,164,713,320],3:[442,0,626,194],5:[574,282,608,422],7:[348,178,747,382]}
+  const regions={2:[593,164,713,320],3:[442,0,626,194],5:[574,282,608,422],7:[348,178,747,382],
+   8:[545,0,760,200],10:[200,65,610,265]}
   return Object.entries(regions).map(([id,[left,top,right,bottom]])=>{
    function frame(t,still){
     Scenes.draw(ctx,journey,+id,t,'intro',still,true)

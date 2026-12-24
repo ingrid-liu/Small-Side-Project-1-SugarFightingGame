@@ -86,7 +86,36 @@ const Scenes = (() => {
         strip(end, r, end + dx, r);
       }
     }
-    if (stage === 2) {
+    if (stage === 10) {
+      bend(200, 258, p => [287, 318, -6 * tension(t) * Math.sin(Math.PI * p), 12]);
+    } else if (stage === 8) {
+      // Rotate the spoke field one spoke at a time. Crossfade two adjacent
+      // positions so the foreground sugar and the fixed supports never turn.
+      const phase = (t * .62) % 1;
+      g.save();
+      g.beginPath();
+      g.moveTo(545, 0);
+      for (const [x,y] of [[760,0],[760,180],[694,199],[650,135],[632,137],
+        [596,194],[568,175],[567,130],[545,98]]) g.lineTo(x,y);
+      g.clip();
+      // Feather the inner rim without mixing any of the next photograph.
+      for (const inset of [0,4,8,12]) {
+        g.beginPath();
+        g.ellipse(649, 128, 94-inset, 104-inset, .13, 0, 2 * Math.PI);
+        g.clip();
+        const opacity = inset===12 ? 1 : .18 + inset*.04;
+        for (const shift of [0,1]) {
+          g.save();
+          g.translate(638,131);
+          const blend = phase * phase * (3 - 2 * phase);
+          g.globalAlpha = shift ? opacity*blend : opacity*(1-blend)/(1-opacity*blend);
+          g.rotate((phase - shift) * Math.PI / 9);
+          g.drawImage(sheet, left + 500*sx, top, 290*sx, 266*sy, -138,-131,290,266);
+          g.restore();
+        }
+      }
+      g.restore();
+    } else if (stage === 2) {
       bend(164, 320, p => [611, 695, 8 * Math.sin(p * 10 + t * 3) * Math.sin(Math.PI * p), 18]);
     } else if (stage === 3) {
       const tilt = 6 * Math.sin(t * 3.6) + 2 * Math.sin(t * 7.2);
@@ -99,6 +128,32 @@ const Scenes = (() => {
       bend(178, 382, p => [420 - 54 * p, 669 + 59 * p,
         wobble * Math.min(1, p * 9) * (1 - p), 18]);
     }
+  }
+
+  function tension(t) {
+    return (.5 - .5 * Math.cos(t * 2.1)) ** .65;
+  }
+  function crownThread(g, t, still) {
+    const pull = still ? 1 : tension(t);
+    const hand = still ? 0 : -6 * pull;
+    const sag = 124 - 115 * pull;
+    g.save();
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    g.beginPath();
+    g.moveTo(207,255);
+    g.quadraticCurveTo(247,265 - 25*pull,287+hand,230);
+    g.moveTo(310+hand,218);
+    g.quadraticCurveTo(423,172 + sag,590,88);
+    g.quadraticCurveTo(604,75,588,72);
+    g.quadraticCurveTo(580,73,590,88);
+    for (const [color,width] of [['#400e2090',7],['#a01537',5],['#ee3650',3],['#ffb794',1]]) {
+      if (width===1) g.setLineDash([3,5]);
+      g.lineWidth=width;
+      g.strokeStyle=color;
+      g.stroke();
+    }
+    g.restore();
   }
 
   function windowLight(g, t, side) {
@@ -204,6 +259,7 @@ const Scenes = (() => {
       expression(g, sheet, landmarks, returning ? t - 1.2 : t, ending ? h : 0, sx, sy);
       g.restore();
     }
+    if (!ending && stage === 10) crownThread(g, t, reduceMotion);
     windowLight(g, t, landmarks[0]);
     if (photoOnly) {
       g.restore();

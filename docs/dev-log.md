@@ -15,6 +15,11 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-24 | The thread reaches the crown
+
+- Restore the story of Mochi joining the party in the first clear and its spoken announcement. Rotate the fairground spokes without moving the foreground. Pull the crown thread in sync with Taro's hand.
+- Check the prop boundaries and still frames in Chromium, and review captures of chapters one, eight and ten.
+
 ## 2026-12-24 | Cherry Cannon
 
 - Add a ranged cherry in stages nine and ten. It locks for one second, fires a destructible striped shot along a visible arc and falls. The shot can start a Chain. Freeze suspends both lock and travel.

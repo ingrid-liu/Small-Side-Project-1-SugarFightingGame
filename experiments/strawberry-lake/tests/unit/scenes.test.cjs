@@ -20,7 +20,7 @@ function frame(stage, time, phase = "intro", reduced = false) {
     stroke() { if (this.strokeStyle === "#fa4157") result.stitches.push(this.end); },
     fillText(text) { result.captions.push(text); },
     createLinearGradient() { return { addColorStop() {} }; },
-    ellipse() {}, clip() {}, rotate() {}, rect() {},
+    ellipse() {}, clip() {}, rotate() {}, rect() {}, quadraticCurveTo() {}, setLineDash() {},
     fillRect() {}, beginPath() {}, fill() {}, translate() {}, scale() {}
   };
   Scenes.draw(g, sheet, stage, time, phase, reduced);
