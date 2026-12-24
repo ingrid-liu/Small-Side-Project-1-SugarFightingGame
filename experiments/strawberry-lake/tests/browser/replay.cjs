@@ -5,6 +5,8 @@ module.exports=function replay(deliberate){
  toggle(1)
  for(let n=1;n<=10;n++){
  if(n>1){toggle();Route.skip(route);toggle();toggle()}
+ if(state==='enter')get('start').click()
+ if(state!=='play'||stage!==n)throw Error('Failed to enter stage '+n)
  for(let i=0;i<7300&&['draft','play'].includes(state);i++){
  if(state==='draft'){
  const buttons=[...get('choices').children]

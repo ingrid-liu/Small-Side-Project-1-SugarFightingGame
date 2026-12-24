@@ -27,6 +27,10 @@ function mac(){
  fs.mkdirSync(resources,{recursive:true})
  fs.mkdirSync(path.dirname(bin))
  fs.renameSync(html,path.join(resources,'Sugar-Journey.html'))
+ // Share the deterministic browser inputs without loading a script from disk at launch.
+ const replay=require('../tests/browser/replay.cjs')
+ const driver=path.join(tmp,'Campaign.swift')
+ fs.writeFileSync(driver,'let campaignReplay = #"""\n'+replay.toString()+'\n"""#\n')
  const info=path.join(contents,'Info.plist')
  const properties={
   CFBundleName:'Sugar Journey',CFBundleDisplayName:'Sugar Journey',
@@ -55,7 +59,7 @@ function mac(){
  }
  fs.writeFileSync(path.join(resources,'Taro.icns'),record('icns',Buffer.concat(icons)))
  run('xcrun',['swiftc','-parse-as-library','-swift-version','5','-target','arm64-apple-macosx13.0',
-  '-module-cache-path',path.join(output,'build','swift-cache'),path.join(__dirname,'SugarJourney.swift'),'-o',bin],
+  '-module-cache-path',path.join(output,'build','swift-cache'),path.join(__dirname,'SugarJourney.swift'),driver,'-o',bin],
   {stdio:'inherit'})
  run('codesign',['--force','--sign','-',app])
  run('codesign',['--verify','--strict',app])

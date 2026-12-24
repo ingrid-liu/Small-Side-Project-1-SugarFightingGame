@@ -57,7 +57,8 @@ Reduced motion overrides automatic playback and skips the dissolve.
 An inactive window stops story time and pauses live combat.
 Gummy Forest, Chocolate River, Ice Cream Mountain, Caramel Volcano, Cotton
 Candy Sky, Chocolate Factory and The Sugar King complete the route. Stages
-3, 5, 7 and 10 introduce a boss halfway through the minute. Defeat it
+3, 5 and 10 introduce a boss halfway through the minute. Molten Pudding
+arrives at 21 seconds in stage 7. Defeat each boss
 before time expires. Survive the other non-boss stages for one minute.
 Follow the red stitches to the final battle. Defeating the king brings
 Taro back to the kitchen with the last fight's score and longest chain.
@@ -165,7 +166,9 @@ node desktop/verify.cjs dist --launch
 
 The last command needs a graphical Mac session. It launches the extracted
 app with a temporary WebKit store and checks rendering, controls, card
-selection and retry. An archive check alone does not validate app launch.
+selection, retry, all ten stages, ending, reload and recap. This is an
+automated replay, not a visible Finder launch or a cross-process save test.
+An archive check alone does not validate app launch.
 Use `--browser-only` after the output directory to omit native packaging
 and checks. The browser archive has no OS-specific launcher. See
 [player notes](desktop/README.txt) for extraction and controls.

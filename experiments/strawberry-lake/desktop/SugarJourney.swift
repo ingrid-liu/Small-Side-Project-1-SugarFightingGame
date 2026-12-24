@@ -8,6 +8,7 @@ final class Journey: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     private var document: URL!
     private let smoke = CommandLine.arguments.contains("--smoke-test")
     private var tries = 0
+    private var savedCampaign: String?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         guard let url = Bundle.main.url(forResource: "Sugar-Journey", withExtension: "html") else {
@@ -52,7 +53,7 @@ final class Journey: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         }
         view.loadFileURL(url, allowingReadAccessTo: url)
         if smoke {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 20) { self.fail("Startup timed out.") }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 60) { self.fail("WebKit check timed out.") }
         }
     }
 
@@ -83,6 +84,13 @@ final class Journey: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         (() => {
           if (!document.getElementById('startup')?.hidden) return 'game assets failed to load'
           if (document.getElementById('room')?.disabled !== false) return 'loading'
+          if (\(savedCampaign != nil ? "true" : "false")) {
+            if (!completed || highest !== 10) return 'progress not restored'
+            get('start').click()
+            draw()
+            if (state !== 'recap') return 'recap failed'
+            return JSON.stringify(snapshot())
+          }
           localStorage.setItem('preview', 'ok')
           if (localStorage.getItem('preview') !== 'ok') return 'storage failed'
           get('sound').click()
@@ -106,7 +114,16 @@ final class Journey: NSObject, NSApplicationDelegate, WKNavigationDelegate {
           status('lost')
           get('start').click()
           if (state !== 'play' || s.life !== 3 || s.t !== 0) return 'retry failed'
-          return 'passed'
+          status('ready')
+          const runs = (\(campaignReplay))(true)
+          if (runs.length !== 10 || runs.some(r => r[1] !== 'won')) return 'campaign failed: ' + JSON.stringify(runs)
+          sceneTime = 4
+          draw()
+          if (!completed || stage !== finalStage || !get('encounter').textContent.includes(campaign.ending.line))
+            return 'ending failed'
+          const save = snapshot()
+          if (save.entries[9].length !== 9 || !save.records.every(score => score > 0)) return 'incomplete campaign'
+          return JSON.stringify(save)
         })()
         """
         view.evaluateJavaScript(script) { value, error in
@@ -119,9 +136,15 @@ final class Journey: NSObject, NSApplicationDelegate, WKNavigationDelegate {
             if result == "loading", self.tries < 75 {
                 self.tries += 1
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { self.check() }
-            } else if result == "passed" {
-                print("WebKit: rendering, movement, shooting, temporary storage and retry passed.")
+            } else if let expected = self.savedCampaign, result == expected {
+                print("WebKit: rendering, controls, retry, ten stages, ending, reload and recap passed.")
                 NSApp.terminate(nil)
+            } else if self.savedCampaign == nil, result.hasPrefix("{") {
+                self.savedCampaign = result
+                self.tries = 0
+                self.view.reload()
+            } else if result.hasPrefix("{") {
+                self.fail("Campaign save changed on reload.")
             } else {
                 self.fail(result)
             }
