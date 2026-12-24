@@ -47,6 +47,10 @@ Escape pauses or resumes. Start in the kitchen; skip the transition with Enter.
 The red thread reveals the pixel world from the right and returns to the
 photograph from the left. The 1.2-second wipe consumes no combat time.
 
+On a cleared boss intro, Boss practice offers a temporary card from the
+stage pool. Retries keep it. Exit restores the intro and original kit,
+with automatic playback suspended until a new visit.
+
 After a loss against a boss, Boss practice starts directly at its arrival
 with the failed run's gear, fresh health and defenses, and no draft. The
 clock gives the same boss window as the stage. Practice results compare

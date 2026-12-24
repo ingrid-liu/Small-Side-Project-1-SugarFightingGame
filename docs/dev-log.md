@@ -4,16 +4,22 @@
 
 ## Current progress
 
-Updated 2026-12-23 · Ten-stage private playtest
+Updated 2026-12-24 · Ten-stage private playtest
 
 | Work | Status | Evidence or next checkpoint |
 | --- | --- | --- |
 | Preserve the prototype | Done locally | [Original snapshot](../legacy/SugarFighting_prototype.py) and assets retained in the checkout. |
 | Campaign | Playable | [Player guide](../experiments/strawberry-lake/PLAYER.md): ten stages, five bosses, a practice drill and thirty mastery stars. |
 | Runtime and tooling | Playtest | [Offline browser build](../experiments/strawberry-lake/build.cjs) with separate Node and Chromium tests. Python work remains separate. |
-| Desktop delivery | Private preview | [Hosted tests](https://github.com/ingrid-liu/Small-Side-Project-1-SugarFightingGame/actions/runs/51519072593) passed Windows Edge, Mac Chromium and isolated WebKit launch. Check visible desktop play and signed distribution on clean machines. |
+| Desktop delivery | Private preview | [Hosted tests at 8586bf4](https://github.com/ingrid-liu/Small-Side-Project-1-SugarFightingGame/actions/runs/51648496835) passed Windows Edge, Mac Chromium and isolated WebKit. Check visible desktop play and signed distribution on clean machines. |
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
+
+## 2026-12-24 | Direct boss practice
+
+- Revisit any cleared boss intro and borrow a stage-eligible card for practice. Retain it for retries. Exit restores the stage entry without the loan and waits for Play. Failed campaign attempts still restore their original loss.
+- Passed 168 targeted tests covering all five time windows, cancellation, retry, keyboard focus, automatic playback, save isolation and existing Boss Rush behavior. Replayed all ten stages offline and over both local HTTP formats on Mac Chromium.
+- Confirmed hosted Windows and Mac checks for 8586bf4, before the guide and direct drills.
 
 ## 2026-12-24 | Enemy field guide
 

@@ -147,16 +147,18 @@ function openGuide(){
 }
 document.getElementById('guide').onclick=openGuide
 document.getElementById('closeBook').onclick=()=>get('book').close()
-function draft(offer,heading,onPick){
+function draft(offer,heading,onPick,onExit){
  const modal=get('draft')
  status('draft')
  get('choose').textContent=heading||ui.pick
  const exit=get('exitDraft')
- exit.hidden=!s.rushRun
+ exit.hidden=!s.rushRun&&!onExit
+ exit.textContent=onExit?ui.exit:English.rush.exit
  exit.onclick=()=>{
-  if(!s.rushRun||!modal.open)return
+  if(exit.hidden||!modal.open)return
   modal.close()
-  BossRush.exit()
+  if(onExit)onExit()
+  else BossRush.exit()
  }
  const buttons=(offer||Gear.offer(s.ids,Math.random,stage)).map((card,i)=>{
   const btn=cardFace(card,i)

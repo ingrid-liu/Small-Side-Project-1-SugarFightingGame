@@ -108,6 +108,10 @@ Starting at the lake always gives you a fresh kit.
 After a loss, **Next try** offers one tip for that attempt. A knockout
 still counts as a loss if you defeat the boss on the same frame.
 
+Revisit a cleared boss stage and choose **Boss practice** before Play.
+Borrow one card for that fight. **Practice again** keeps the card;
+**Exit practice** returns to the story without it.
+
 If you lose after reaching a boss, choose **Boss practice** to jump
 straight to the fight. You keep that attempt's cards and start with full
 health and fresh defenses. Practice doesn't change scores or progress.

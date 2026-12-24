@@ -76,13 +76,34 @@ const Practice=(()=>{
 })()
 
 const Rehearsal=(()=>{
- // Hold the actual loss, including its spent gear and final frame, outside the drill.
- let loss
+ // Retain the original stage entry or loss outside the temporary loadout.
+ let origin,kit
+ function available(){
+  return !s.rehearsal&&((state==='lost'&&!!s.boss)||
+   (state==='intro'&&stage<=clearedStages()&&!!bossArrival[stage]))
+ }
  function start(){
-  if(!s.boss||!(state==='lost'||s.rehearsal&&state==='won'))return
-  if(!s.rehearsal)loss=s
+  if(s.rehearsal){
+   if(!s.rushRun&&origin&&['lost','won'].includes(state))fight()
+   return
+  }
+  if(!available())return
+  origin={s,state}
+  kit=[...s.ids]
   startAudio()
-  reset(loss.ids)
+  if(state==='intro'){
+   const offer=Gear.offer(kit,Math.random,stage)
+   if(offer.length){
+    return draft(offer,English.practice.borrow,id=>{
+     kit.push(id)
+     fight()
+    },restore)
+   }
+  }
+  fight()
+ }
+ function fight(){
+  reset(kit)
   s.rehearsal=true
   s.picked=true
   s.sweets=[]
@@ -91,11 +112,16 @@ const Rehearsal=(()=>{
   advance(0)
  }
  function exit(){
-  if(!s.rehearsal||!loss)return
-  s=loss
-  loss=null
+  if(!s.rehearsal||s.rushRun||!origin)return
+  restore()
+ }
+ function restore(){
+  const screen=origin.state
+  s=origin.s
+  origin=kit=null
   refreshKit()
-  status('lost',true)
+  status(screen,true)
+  get(screen==='intro'?'rehearse':'start').focus({preventScroll:true})
  }
  function hud(){
   box(15,57,174,26)
@@ -108,9 +134,13 @@ const Rehearsal=(()=>{
   label(campaign.stages[stage].boss,400,201,22)
   label(msg('practice','damage',{dealt:s.boss.maxHp-s.boss.hp,total:s.boss.maxHp}),400,234,19,pink)
   label(msg('practice','time',{seconds:(s.t-bossArrival[stage]).toFixed(1)}),400,267,17)
-  const delta=loss.boss.hp-s.boss.hp
+  if(!origin.s.boss){
+   label(English.practice.only,400,307,16,gold)
+   return
+  }
+  const delta=origin.s.boss.hp-s.boss.hp
   const comparison=delta===0?English.practice.same:msg('practice','change',{amount:(delta>0?'+':'')+delta})
   label(state==='pause'?English.practice.only:comparison,400,307,16,gold)
  }
- return {start,exit,hud}
+ return {available,start,exit,hud}
 })()

@@ -282,7 +282,9 @@ function spawn(x,y,kind,pattern){
  s.sweets.push(candy)
 }
 const {room,clearedStages,outfit,selectedClothes}=initBackpack(initial.outfit)
+let holdIntro=false
 function status(next,restoring=false){
+ holdIntro=next==='intro'&&restoring
  frozenDrawn=false
  if(next==='enter'){
   dissolveFrom=sceneTime
@@ -323,7 +325,7 @@ function status(next,restoring=false){
  get('back').hidden=!finale&&!['intro','map','recap'].includes(state)
  get('back').textContent=finale?ui.journey:state==='intro'?ui.backMap:ui.home
  get('leave').hidden=state!=='pause'||!!s.practice||!!s.rehearsal
- get('rehearse').hidden=state!=='lost'||!s.boss||!!s.rehearsal
+ get('rehearse').hidden=!Rehearsal.available()
  get('endRehearsal').hidden=!s.rehearsal
  get('endRehearsal').textContent=s.rushRun?English.rush.exit:ui.exit
  get('bossRush').hidden=state!=='recap'||!completed
@@ -997,7 +999,8 @@ function loop(now){
   if(reduced())Route.skip(route)
   else Route.step(route,dt)
  }
- if(state==='intro'&&sceneTime>=5&&autoStory.checked&&!reduced())status('enter')
+ if(state==='intro'&&!holdIntro&&sceneTime>=5&&autoStory.checked&&!reduced()&&
+    document.activeElement!==get('rehearse'))status('enter')
  if(state==='enter'&&(reduced()||sceneTime>=1.2)){status('play');dt=0}
  while(state==='play'&&dt>0){advance(min(dt,1/120));dt-=1/120}
  const frozen=state==='pause'||state==='draft'||state==='lost'||state==='practiced'||(state==='won'&&s.rehearsal)

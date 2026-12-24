@@ -1,6 +1,6 @@
 # Sugar Fighting | Platform roadmap
 
-2026-12-22 · Phase 0 · [Game vision](00-game-vision.md) · [Dev log](dev-log.md)
+2026-12-24 · Phase 0 · [Game vision](00-game-vision.md) · [Dev log](dev-log.md)
 
 Players should be able to share a link, play in a desktop browser, or download
 the game for free. The same close dodge and chain reaction should feel rewarding
@@ -14,7 +14,7 @@ on every supported platform.
 
 These are targets. The [private previews](../experiments/strawberry-lake/README.md#private-desktop-previews)
 include an offline browser archive and an Apple silicon application.
-[Desktop checks at 315f599](https://github.com/ingrid-liu/Small-Side-Project-1-SugarFightingGame/actions/runs/51642051704)
+[Desktop checks at 8586bf4](https://github.com/ingrid-liu/Small-Side-Project-1-SugarFightingGame/actions/runs/51648496835)
 passed ten stages, restart and reinstall in Windows Edge and Mac Chromium,
 both offline and over loopback. The Mac application passed isolated WebKit
 startup, controls, ten stages, ending, reload and recap. A second process
