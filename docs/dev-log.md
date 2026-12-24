@@ -15,6 +15,13 @@ Updated 2026-12-23 · Phase 0, game vision and scope
 | Gameplay and audiovisual tests | In progress | First 60-second browser encounter ready for player feedback. |
 | Playable slice and release | In progress | Kitchen to Strawberry Lake and back playable. Validate difficulty with players. |
 
+## 2026-12-23 | Discoverable manual chains
+
+Keep manual release on X. Kills, quick triples and grazes fill the meter.
+Full charge shows a persistent prompt and weapon glint; normal fire and
+damage preserve it. Verified 26 unit tests and 17 Chromium flows including
+streak expiry, four-hit recharge, input separation and a three-stage replay.
+
 ## 2026-12-23 | Shortcake and Mochi feedback
 
 Raised Shortcake from 9 to 18 HP and capped ordinary boss damage at two

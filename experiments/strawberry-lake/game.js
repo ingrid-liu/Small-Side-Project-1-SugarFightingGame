@@ -47,7 +47,7 @@ for(const n of [2,3]){
 }
 function reset(){
  s={ids:[...checkpoint],used:[],xp:0,picked:false,rush:0,world:0,ice:0,spawned:0,
-    x:458,t:0,life:3,score:0,power:0,best:0,dist:0,face:1,moving:false,
+    x:458,t:0,life:3,score:0,power:0,streak:0,lastKill:0,best:0,dist:0,face:1,moving:false,
     shot:0,queued:false,flash:0,safe:0,wave:0,next:1.45,rain:6,shots:[],fx:[],links:[],sweets:[]}
  refreshKit()
  ;[[426,117,0],[627,205,1],[267,296,2],[585,26,2],[202,-34,0]].forEach(([x,y,k])=>spawn(x,y,k))
@@ -182,12 +182,23 @@ function pressFire(source){
 function releaseFire(source){
  triggers.delete(source)
 }
+function charge(amount){
+ if(s.power===100)return
+ s.power=min(100,s.power+amount)
+ if(s.power===100)tone(980,.22)
+}
 function special(){
- if(state!=='play'||s.power<2)return
- s.power=0;s.flash=.18;tone(620)
+ if(state!=='play'||s.power<100)return
+ s.power=0;s.streak=0;s.flash=.18;tone(620)
  s.shots.push({x:s.x,y:261,v:460,chain:true})
 }
 function hit(m,n){
+ s.streak=s.t-s.lastKill<=2?s.streak+1:1
+ s.lastKill=s.t
+ if(s.streak===3){
+  s.streak=0
+  charge(30)
+ }else charge(10)
  s.xp+=n>1?2:1
  if(n>1)s.rush=3
  m.dead=true;s.score+=100*n;tone(430*1.26**n)
@@ -275,7 +286,11 @@ function advance(dt){
   }else if(m.y>=331){
    m.passed=true
    if(gap<87)s.xp++
-   if(gap<87&&s.power<2){s.power++;tone(720+s.power*130);burst(s.x,242,s.power===2?'READY!':'GRAZE',gold)}
+   if(gap<87&&s.power<100){
+    charge(50)
+    if(s.power<100)tone(850)
+    burst(s.x,242,'GRAZE',gold)
+   }
   }
  }
  s.sweets=s.sweets.filter(m=>!m.dead&&m.y<490)
@@ -336,7 +351,15 @@ function draw(){
   }
  }
  if(s.ids.includes('revive')&&!s.used.includes('revive'))label('♥',x+49,255,20,pink,true)
- if(s.power===2)g.drawImage(items[3],x-12,219+round(sin(s.t*6)*4),24,24)
+ if(s.power===100){
+  const side=s.moving?s.face:-1
+  const glow=x+side*42
+  g.save()
+  g.globalAlpha=.55+.35*sin(s.t*7)
+  box(glow-9,291,18,4,'#fffdaa')
+  box(glow-2,284,4,18,'white')
+  g.restore()
+ }
  s.sweets.forEach(sweet)
  if(Gear.frozen(s.ids,s.ice)){
   box(0,0,800,376,'#6bdfff44')
@@ -361,9 +384,16 @@ function draw(){
  box(15,14,174,39)
  for(let i=0;i<3;i++)label('♥',40+24*i,34,21,i<s.life?pink:'#83566d')
  box(111,29,65,10,'#805669')
- for(let i=0;i<s.power;i++)box(111+i*33,29,32,10,'#cafa69')
+ box(111,29,round(65*s.power/100),10,'#cafa69')
  box(608,14,176,39);label('SCORE',650,34,15,pink);label(String(s.score).padStart(6,'0'),730,34,20)
- box(285,402,230,34);label('0'+stage+'  '+levels[stage],400,420,17)
+ if(s.power===100){
+  box(285,402,230,34,'#cafa69')
+  box(293,407,27,24)
+  label('X',306,420,19)
+  label('CHAIN READY!',415,420,20,ink)
+ }else{
+  box(285,402,230,34);label('0'+stage+'  '+levels[stage],400,420,17)
+ }
  if(!s.picked){
   box(630,402,154,34)
   label('XP',657,420,16,gold)
@@ -382,8 +412,9 @@ function draw(){
   if(state==='lost'&&s.boss)label('Shortcake: '+s.boss.hp+' HP left',400,268,21,pink)
   label(get('start').textContent,400,304,18)
  }
- get('chain').textContent=s.power===2?'Chain!':'Chain '+s.power+'/2'
- get('chain').classList.toggle('ready',s.power===2)
+ get('chain').textContent=s.power===100?'X  Chain!':'Chain '+s.power+'%'
+ get('chain').classList.toggle('ready',s.power===100)
+ get('chain').disabled=s.power<100||state!=='play'
 }
 function loop(now){
  let dt=min(.1,(now-last)/1000);last=now

@@ -5,7 +5,11 @@ inlines the sprite sheet, village and sweets. No external dependencies.
 
 Move with Left and Right. Tap Space for one shot or hold it to repeat.
 All stages require a keyboard. Old auto-fire preferences are ignored.
-Pass close to two sweets, then press X or Chain to launch a chain shot.
+Each candy kill adds 10% charge. Each group of three kills with at most
+two seconds between successive kills adds another 20%. Grazes grant 50%.
+Damage does not drain charge. At 100%, press X or click Chain to fire;
+Space never spends charge. The special resets the streak and its kills
+start charging the next shot. A four-target chain restores 60%.
 Regular shots have a 320 ms cooldown. Protein Shake increases the rate by
 30%. Juicer lets each normal shot strike two different targets,
 including shots from Double Greens and Veggie Storm.

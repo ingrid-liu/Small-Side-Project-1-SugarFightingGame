@@ -129,7 +129,7 @@ test('skip, reduced motion, two grazes and a four-target chain',async()=>{
   for(let i=0;i<40&&state==='play';i++)advance(1/120)
   return [state,charge,s.power,s.best,s.score]
  })
- assert.deepEqual(result,['draft',2,0,4,1000])
+ assert.deepEqual(result,['draft',100,60,4,1000])
 })
 
 test('selection stops time, ignores Escape and restores the entry kit on retry',async()=>{
@@ -265,9 +265,9 @@ test('legacy rewards auto-equip gold and swapping back to felt persists',async()
 })
 
 test('manual tap, held fire, cooldown, pause and chain use independent inputs',async()=>{
- await p.evaluate(()=>{toggle(1);s.sweets=[];s.power=2})
+ await p.evaluate(()=>{toggle(1);s.sweets=[];s.power=100})
  await p.keyboard.press('Space')
- assert.deepEqual(await p.evaluate(()=>[s.shots.length,s.power,triggers.size]),[1,2,0])
+ assert.deepEqual(await p.evaluate(()=>[s.shots.length,s.power,triggers.size]),[1,100,0])
  await p.keyboard.down('Space')
  await p.evaluate(()=>{for(let i=0;i<41;i++)advance(1/120)})
  assert.equal(await p.evaluate(()=>s.shots.length),2)
@@ -276,6 +276,31 @@ test('manual tap, held fire, cooldown, pause and chain use independent inputs',a
  await p.keyboard.press('Escape')
  assert.equal(await p.evaluate(()=>triggers.size),0)
  await p.keyboard.up('Space')
+})
+
+test('kills, streak expiry, graze cap, damage and manual chain release',async()=>{
+ const values=await p.evaluate(()=>{
+  toggle(1)
+  s.sweets=[]
+  const history=[]
+  for(const t of [0,.5,3,4,5]){
+   s.t=t
+   hit({x:200,y:100},1)
+   history.push(s.power)
+  }
+  special()
+  history.push(s.shots.length)
+  spawn(s.x+60,331,0)
+  advance(.005)
+  takeHit()
+  draw()
+  return [...history,s.power,get('chain').textContent]
+ })
+ assert.deepEqual(values,[10,20,30,40,70,0,100,'X  Chain!'])
+ await p.keyboard.press('Space')
+ assert.equal(await p.evaluate(()=>s.power),100)
+ await p.keyboard.press('x')
+ assert.equal(await p.evaluate(()=>s.power),0)
 })
 
 test('legacy auto cannot fire in any stage and Mochi only assists shots',async()=>{
