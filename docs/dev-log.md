@@ -15,6 +15,11 @@ Updated 2026-12-24 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-24 | Boss finish and return to the kitchen
+
+- Capture the final campaign frame with settled score and empty boss bar. Scatter pieces of the actual boss sprite within the existing 1.2-second red thread wipe. Keep practice and survival separate, suppress shards with reduced flashes and bypass the wipe with reduced motion.
+- Passed 178 checks before the final warning cleanup. Reran 13 focused checks including all five boss finishes, motion changes, recap, 30-star replay and wipe boundaries. Verified ten stages and restart in offline and both local web builds on Mac Chromium.
+
 ## 2026-12-24 | Opal Star for complete mastery
 
 - Unlock a fourth keepsake on earning all 30 stars. Equip the new badge once, including on a replay clear. Existing perfect profiles retain their look. Store the optional selection in version 1 backups only for eligible players.

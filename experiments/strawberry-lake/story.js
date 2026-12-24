@@ -128,6 +128,32 @@ function lakeClear(){
  g.restore()
 }
 
+function bossShards(encounter,boss){
+ const sprite=surface(192,160)
+ encounter.draw(sprite,{...boss,x:96,y:80,hp:1,flash:0,lanes:[]})
+ return sprite.canvas
+}
+
+function scatterBoss(sprite,boss,t){
+ if(t>=1)return
+ g.save()
+ g.imageSmoothingEnabled=false
+ g.beginPath()
+ g.rect(0,54,800,322)
+ g.clip()
+ const spread=1-(1-t)**2
+ const size=round(16*(1-t*t))
+ // Split on the four-pixel sprite grid. No combat RNG is consumed.
+ for(let row=0;row<10;row++)for(let col=0;col<12;col++){
+  const dx=col*16-88,dy=row*16-72
+  const seed=(col*47+row*31+col*row*7)%53
+  const x=boss.x+dx+spread*(dx*.68+seed-26)
+  const y=boss.y+dy+spread*(dy*.46-52-seed)+t*t*160
+  if(size)g.drawImage(sprite,col*16,row*16,16,16,round(x-size/2),round(y-size/2),size,size)
+ }
+ g.restore()
+}
+
 function victoryFrame(){
  const still=reduced()
  if(stage===1)lakeClear()
@@ -163,7 +189,12 @@ function victoryFrame(){
   }
  }
  if(!still&&s.lastFrame&&sceneTime<1.2){
-  pixelDissolve(sceneTime/1.2,()=>g.drawImage(s.lastFrame,0,0))
+  const burst=s.shards&&!quiet.checked
+  const delay=burst ? .32 : 0
+  pixelDissolve((sceneTime-delay)/(1.2-delay),()=>{
+   g.drawImage(s.lastFrame,0,0)
+   if(s.shards)scatterBoss(s.shards,s.boss,burst?sceneTime/.52:0)
+  })
  }
 }
 

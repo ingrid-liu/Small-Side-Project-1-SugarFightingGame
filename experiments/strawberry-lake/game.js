@@ -368,6 +368,11 @@ function status(next,restoring=false){
     get('encounter').textContent+=' '+msg('hud','gift',{name:collection.opal})
    }
    if(!reduced()){
+    if(s.boss?.hp===0&&s.encounter){
+     // Render the settled score and empty health bar, not the previous tick.
+     drawCombat(true)
+     s.shards=bossShards(s.encounter,s.boss)
+    }
     const frame=surface(800,450)
     frame.drawImage(canvas,0,0)
     s.lastFrame=frame.canvas
@@ -814,6 +819,9 @@ function draw(){
   if(start.textContent!==startText)start.textContent=startText
   return
  }
+ drawCombat()
+}
+function drawCombat(finishing=false){
  const slam=stage===9&&!quiet.checked&&!reduced()&&s.slam!=null?max(0,1-(s.t-s.slam)/.24):0
  g.save()
  if(slam){
@@ -827,15 +835,17 @@ function draw(){
  if(stage===8)stormWeather()
  const still=reduced(),steady=quiet.checked||still
  if(s.practice)Practice.lanes()
- const warning=s.hazard?Waves.warning(s.hazard.centers):s.boss?.lanes.length?Waves.warning(s.boss.lanes):null
- const ventLane=stage===7&&s.boss?.lanes[0]?.vent
- if(ventLane||stage===7&&s.impact)caramelVent(s.boss,s.impact)
- else if(s.hazard||s.impact)stageStrike(stage,s.hazard,s.impact)
+ const warning=finishing?null:s.hazard?Waves.warning(s.hazard.centers):s.boss?.lanes.length?Waves.warning(s.boss.lanes):null
+ const ventLane=!finishing&&stage===7&&s.boss?.lanes[0]?.vent
+ if(!finishing){
+  if(ventLane||stage===7&&s.impact)caramelVent(s.boss,s.impact)
+  else if(s.hazard||s.impact)stageStrike(stage,s.hazard,s.impact)
+ }
  if(warning)for(const {start,end} of warning.bands){
   box(start,168,end-start,212,'#ff164929')
  }
- if(s.boss)s.encounter.draw(g,steady&&s.boss.flash?{...s.boss,flash:0}:s.boss,reduced())
- for(const m of s.sweets)if(m.role==='cannon'&&m.cast!=null&&!m.fired)cannonSight(m)
+ if(s.boss&&!finishing)s.encounter.draw(g,steady&&s.boss.flash?{...s.boss,flash:0}:s.boss,reduced())
+ if(!finishing)for(const m of s.sweets)if(m.role==='cannon'&&m.cast!=null&&!m.fired)cannonSight(m)
  const {route:aim,damage,blocker}=state==='play'&&!s.practice?Chain.aim(s,stage):{route:[],damage:0}
  if(aim.length)drawAim(aim)
  if(blocker)drawAim([blocker])
@@ -962,7 +972,7 @@ function draw(){
  label(hud.score,640,34,15,pink,false,54)
  const score=s.rushRun?s.rushRun.score+(['play','pause'].includes(state)?s.score:0):s.score
  label(String(score).padStart(6,'0'),725,34,20,'white',false,106)
- if(s.power===100){
+ if(s.power===100&&!finishing){
   box(285,402,230,34,s.parry?pink:'#cafa69')
   box(293,407,27,24)
   label('X',306,420,19)
