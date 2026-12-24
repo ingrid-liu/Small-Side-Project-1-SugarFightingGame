@@ -1,0 +1,76 @@
+# Sugar Fighting: Sugar Journey
+
+Extract the archive and open `Sugar-Journey.html` in Chrome or Edge.
+You'll need a keyboard, but no internet connection. Keep the file in one
+place and play in one tab so you can find your progress again.
+
+## First shots
+
+- **Left / Right arrows** move Taro. Tap **Space** to shoot or hold to repeat.
+- Let a sweet pass close without touching you to **graze** it. Each graze
+  fills half the meter. Popping sweets also builds charge.
+- At 100%, line up under a cluster and press **X** or click **Chain**.
+  The shot jumps between nearby sweets. Space never spends your charge.
+- **Esc** pauses or resumes combat. Switching windows pauses the fight.
+- At 8 XP, time stops. Click a card or press **1**, **2** or **3**.
+  You get one pick per stage. Check **Field Guide** while paused.
+
+**Optional Practice:** If **Practice** appears on the title screen, select
+it and move between the two donuts to graze both. Aim under the cluster
+and press **X** for a charged shot. Retry as often as you like. You take
+no damage and your save stays unchanged.
+
+## Campaign
+
+Choose **Strawberry Lake** to begin or **Continue** for the highest unlocked
+stage. Select **Play** after the story. On **Map**, use Left / Right to
+choose an unlocked stop and **Enter** to visit it.
+
+Keep at least one heart. Survive for 60 seconds on survival stages.
+On boss stages, defeat the boss **before** the minute runs out.
+
+| Stage | Goal |
+| --- | --- |
+| 1. Strawberry Lake | Defeat Shortcake |
+| 2. Candy Waltz | Survive |
+| 3. Macaron Tower | Defeat Macaron Queen |
+| 4. Gummy Forest | Survive |
+| 5. Chocolate River | Defeat Truffle |
+| 6. Ice Cream Mountain | Survive |
+| 7. Caramel Volcano | Defeat Molten Pudding |
+| 8. Cotton Candy Sky | Survive |
+| 9. Chocolate Factory | Survive |
+| 10. The Sugar King | Defeat Sugar King |
+
+**Retry** restores the gear you entered with. **Next** carries your cards
+forward. Clearing a stage again replaces the next stage's starting gear.
+Starting at the lake always gives you a fresh kit.
+
+## Mastery
+
+Check **Map** for three stars per stage: clear it, clear it with a chain
+of at least three sweets in one shot, and clear it without losing a heart.
+Blocking a hit is fine; gaining a heart later won't undo damage. Separate
+wins count, so you can focus on one goal at a time. Extra stars never gate
+progress. Earn all 30 for **Star Master**.
+
+## Sound and motion
+
+In **Settings**, adjust music and effects separately or turn on **Reduce
+flashes**. Use the sound button during play to mute everything.
+**Auto-play after story** starts the fight after five seconds. Your
+system's reduced-motion setting overrides auto-play, skips the transition
+and stills decorative scenery.
+
+## Back up and restore
+
+Saves stay in the current app or browser profile. Before moving the file,
+upgrading or clearing browser data, open **Settings > Back up** and keep
+the entire code somewhere safe. If saving fails, do this before closing.
+
+On the destination, back up any progress you want to keep first. Open
+**Settings > Restore**, paste the code and choose **Preview**. Compare
+the two saves. **Replace save** overwrites local progress and restarts
+the game. Unlocks, starting cards, records, stars and outfits transfer.
+Unfinished fights don't transfer, and sound and accessibility settings
+stay on each device.
