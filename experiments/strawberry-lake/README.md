@@ -101,6 +101,30 @@ Run `node --test tests/unit/gear.test.cjs` to check rules in isolation.
 
 ## Test layers
 
+### Private desktop previews
+
+On an Apple silicon Mac with Swift, Node, zip and unzip installed, run:
+
+```sh
+node desktop/package.cjs dist
+node desktop/verify.cjs dist
+node desktop/verify.cjs dist --launch
+```
+
+The last command needs a graphical Mac session. It launches the extracted
+app with a temporary WebKit store and checks rendering, controls, card
+selection and retry. An archive check alone does not validate app launch.
+Use `--browser-only` after the output directory to omit native packaging
+and checks. The browser archive has no OS-specific launcher. See
+[player notes](desktop/README.txt) for extraction and controls.
+
+The preview has an ad hoc signature, not Developer ID signing or
+notarization. Do not distribute these archives publicly. Before release,
+verify audio rights, relaunch persistence, keyboard focus, media playback
+and display scaling on clean Windows and Mac machines.
+
+### Game tests
+
 Run from this directory. Keep fast rules independent of the DOM and group
 tests by feature. Run the affected file during development, both layers
 before integration. The offline game itself needs no npm packages.

@@ -613,4 +613,13 @@ Promise.all(['ASSET:village.png','ASSET:items.png','ASSET:kitchen.png','ASSET:jo
  plate=bgCtx.canvas
  items=[[34,59,258,257],[332,108,275,170],[653,86,261,220],[963,60,270,250]].map(r=>cut(atlas,...r))
  reset();status('ready');requestAnimationFrame(loop)
+}).catch(()=>{
+ plate=null
+ canvas.hidden=true
+ canvas.style.display='none'
+ document.querySelector('footer').hidden=true
+ document.querySelector('footer').style.display='none'
+ get('startup').hidden=false
+ get('reload').onclick=()=>location.reload()
+ get('reload').focus()
 })

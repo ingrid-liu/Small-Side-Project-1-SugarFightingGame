@@ -15,6 +15,24 @@ Updated 2026-12-23 · Phase 0, game vision and scope
 | Gameplay and audiovisual tests | In progress | First 60-second browser encounter ready for player feedback. |
 | Playable slice and release | In progress | Kitchen to Strawberry Lake and back playable. Validate difficulty with players. |
 
+## 2026-12-23 | Desktop preview packaging
+
+Built the standalone browser ZIP and an Apple silicon Swift/WebKit
+preview on macOS 26.4.1. Both archives unpack and match the current
+HTML byte for byte. Ad hoc signature, executable permissions, property
+list and icon decode were checked. Direct Mac launch aborted in AppKit
+application registration before WebKit started. Launch Services also
+failed to open it. Native launch, audio and persistent saves are NOT
+validated. Recheck from a graphical session with the documented launch
+test. No Windows executable, Windows machine test or public release yet.
+
+52 Node and 39 Chromium checks passed, including startup retry after an
+image decode error. The extracted browser build entered combat with HTTP
+and HTTPS intercepted and no external requests. An isolated persistent
+Chromium profile cleared Shortcake in 46.3 seconds, closed and reopened
+after replacing the previous HTML at the same path. Continue restored
+stage two with Fiber Shield and the stage-one record of 4500.
+
 ## 2026-12-23 | Story pacing and sound mix
 
 Stage introductions now wait for Play by default, show the objective,

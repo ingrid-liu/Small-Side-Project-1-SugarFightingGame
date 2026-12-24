@@ -1,0 +1,135 @@
+import AppKit
+import WebKit
+
+@MainActor
+final class Journey: NSObject, NSApplicationDelegate, WKNavigationDelegate {
+    private var window: NSWindow!
+    private var view: WKWebView!
+    private var document: URL!
+    private let smoke = CommandLine.arguments.contains("--smoke-test")
+    private var tries = 0
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        guard let url = Bundle.main.url(forResource: "Sugar-Journey", withExtension: "html") else {
+            return fail("Missing game file.")
+        }
+        document = url
+        let menu = NSMenu()
+        let appMenu = NSMenu()
+        let item = menu.addItem(withTitle: "Sugar Journey", action: nil, keyEquivalent: "")
+        item.submenu = appMenu
+        appMenu.addItem(withTitle: "Hide Sugar Journey", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        appMenu.addItem(withTitle: "Quit Sugar Journey", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let viewMenu = NSMenu(title: "Window")
+        menu.addItem(withTitle: "Window", action: nil, keyEquivalent: "").submenu = viewMenu
+        viewMenu.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
+        viewMenu.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        NSApp.mainMenu = menu
+        let frame = NSScreen.main?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1200, height: 800)
+        let width = min(1152, frame.width * 0.94, (frame.height - 132) * 16 / 9)
+        let bounds = NSRect(x: 0, y: 0, width: width, height: width * 9 / 16 + 75)
+        let config = WKWebViewConfiguration()
+        if smoke { config.websiteDataStore = .nonPersistent() }
+        view = WKWebView(frame: bounds, configuration: config)
+        view.navigationDelegate = self
+        view.underPageBackgroundColor = .black
+        window = NSWindow(contentRect: bounds, styleMask: [.titled, .closable, .resizable, .miniaturizable],
+                          backing: .buffered, defer: false)
+        window.title = "Sugar Fighting: Sugar Journey"
+        window.contentMinSize = NSSize(width: 800, height: 525)
+        window.contentView = view
+        window.center()
+        window.isReleasedWhenClosed = false
+        if !smoke {
+            window.makeKeyAndOrderFront(nil)
+            window.makeFirstResponder(view)
+            NSApp.activate(ignoringOtherApps: true)
+        }
+        view.loadFileURL(url, allowingReadAccessTo: url)
+        if smoke {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 20) { self.fail("Startup timed out.") }
+        }
+    }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+
+    func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
+                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        decisionHandler(action.request.url == document ? .allow : .cancel)
+    }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!,
+                 withError error: Error) { fail(error.localizedDescription) }
+
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!,
+                 withError error: Error) { fail(error.localizedDescription) }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        if smoke { check() }
+    }
+
+    private func check() {
+        // The hidden preview uses an isolated store and never touches a player's run.
+        let script = """
+        (() => {
+          if (document.getElementById('room')?.disabled !== false) return 'loading'
+          localStorage.setItem('preview', 'ok')
+          if (localStorage.getItem('preview') !== 'ok') return 'storage failed'
+          get('sound').click()
+          toggle(1)
+          const before = s.x
+          window.dispatchEvent(new KeyboardEvent('keydown', {code:'ArrowRight'}))
+          window.dispatchEvent(new KeyboardEvent('keydown', {code:'Space'}))
+          advance(1/60)
+          draw()
+          const pixels = new Uint32Array(g.getImageData(0,0,800,450).data.buffer)
+          if (new Set(pixels).size < 100 || poses.length !== 11) return 'render failed'
+          if (s.x <= before || !s.shots.length) return 'controls failed'
+          draft()
+          if (!get('draft').open || get('choices').children.length !== 3) return 'draft failed'
+          get('choices').firstElementChild.click()
+          if (!s.picked || state !== 'play') return 'choice failed'
+          status('lost')
+          toggle()
+          if (state !== 'play' || s.life !== 3 || s.t !== 0) return 'retry failed'
+          return 'passed'
+        })()
+        """
+        view.evaluateJavaScript(script) { value, error in
+            if let error = error { return self.fail(error.localizedDescription) }
+            let result = value as? String ?? "Unexpected game state"
+            if result == "loading", self.tries < 75 {
+                self.tries += 1
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { self.check() }
+            } else if result == "passed" {
+                print("WebKit: rendering, movement, shooting, temporary storage and retry passed.")
+                NSApp.terminate(nil)
+            } else {
+                self.fail(result)
+            }
+        }
+    }
+
+    private func fail(_ message: String) {
+        if smoke {
+            FileHandle.standardError.write(Data((message + "\n").utf8))
+            exit(1)
+        }
+        let alert = NSAlert()
+        alert.messageText = "Sugar Journey could not open."
+        alert.informativeText = message
+        alert.runModal()
+        NSApp.terminate(nil)
+    }
+}
+
+@main
+struct Launcher {
+    @MainActor static func main() {
+        let app = NSApplication.shared
+        let delegate = Journey()
+        app.delegate = delegate
+        app.setActivationPolicy(CommandLine.arguments.contains("--smoke-test") ? .accessory : .regular)
+        withExtendedLifetime(delegate) { app.run() }
+    }
+}

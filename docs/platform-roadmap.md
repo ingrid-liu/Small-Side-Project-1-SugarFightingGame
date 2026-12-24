@@ -12,8 +12,10 @@ on every supported platform.
 | v1.0 | Desktop Web | Open a public link, start with sound or muted, play and restart without installing anything. |
 | Future candidate | iOS and Android | Complete the same challenge comfortably with touch controls on a phone. |
 
-These are targets. No builds have been validated yet. Mobile has no committed
-version or date. Desktop Web does not imply support for phone browsers.
+These are targets. The [private previews](../experiments/strawberry-lake/README.md#private-desktop-previews)
+include a Chromium-tested offline archive and an Apple silicon application
+whose launch remains unverified. Windows testing and hosted delivery remain
+open. Mobile has no committed version or date.
 
 ## Delivery checkpoints
 
