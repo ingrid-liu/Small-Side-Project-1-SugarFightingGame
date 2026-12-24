@@ -3,7 +3,9 @@ function initTransfer(){
  const panel=get('transfer'),code=get('saveCode'),message=get('saveMessage')
  const notice=get('replaceNotice'),allow=get('replacePrevious'),confirm=get('confirmSave')
  let pending=null,revision=0,origin
- get('previousSave').hidden=!saves.restorePoint()
+ const exportNotice=get('exportNotice')
+ get('previousSave').hidden=!saves.restorePoint()||saves.protected()
+ get('backupPrevious').hidden=!saves.restorePoint()
  function describe(data){
   const stage=data.highest
   return msg('transfer','summary',{
@@ -15,6 +17,8 @@ function initTransfer(){
  function close(){
   revision++
   pending=null
+  exportNotice.hidden=true
+  exportNotice.textContent=''
   notice.hidden=true
   allow.checked=false
   confirm.disabled=false
@@ -24,9 +28,9 @@ function initTransfer(){
   panel.hidden=true
   get('saveMenu').hidden=false
  }
- function open(backup){
+ function open(backup,previous=false){
   close()
-  origin=get(backup?'exportSave':'importSave')
+  origin=get(previous?'backupPrevious':backup?'exportSave':'importSave')
   panel.hidden=false
   get('saveMenu').hidden=true
   get('copySave').hidden=!backup
@@ -34,13 +38,29 @@ function initTransfer(){
   get('confirmSave').hidden=true
   code.readOnly=backup
   code.placeholder=backup?'':English.transfer.paste
-  if(backup)code.value=JSON.stringify(snapshot())
-  const summary=describe(snapshot())
-  message.textContent=backup?summary:msg('transfer','current',{summary})
+  if(backup){
+   try{
+    const {text,data,omitted}=saves.portable(previous?saves.restorePoint():snapshot())
+    code.value=text
+    message.textContent=(previous?English.transfer.previous+'\n':'')+describe(data)
+    if(omitted.length){
+     const cards=omitted.map(({stage,id})=>msg('transfer','excludedCard',{number:stage,name:English.gear[id].name}))
+     exportNotice.textContent=msg('transfer','omitted',{cards:cards.join('\n')})
+     exportNotice.hidden=false
+    }
+   }catch{
+    code.hidden=true
+    get('copySave').hidden=true
+    message.textContent=English.transfer.unavailable
+    get('cancelSave').focus()
+    return
+   }
+  }else message.textContent=msg('transfer','current',{summary:describe(snapshot())})
   code.focus()
   code.select()
  }
  get('exportSave').onclick=()=>open(true)
+ get('backupPrevious').onclick=()=>open(true,true)
  get('importSave').onclick=()=>open(false)
  get('newJourney').onclick=()=>{
   if(!completed||get('newJourney').hidden)return

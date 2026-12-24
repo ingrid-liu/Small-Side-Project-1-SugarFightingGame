@@ -2,6 +2,48 @@ const {test}=require('node:test')
 const assert=require('node:assert/strict')
 const page=require('./game-fixture.cjs').useGame()
 
+test('a damaged active save allows export of the older checkpoint without a swap',async()=>{
+ const p=page()
+ const [raw,previous]=await p.evaluate(()=>{
+  const previous=snapshot()
+  previous.highest=3
+  previous.entries[2]=['dash','pierce']
+  previous.records[0]=720
+  const raw=JSON.stringify({...snapshot(),records:[],restorePoint:previous})
+  localStorage.setItem('taro.journey',raw)
+  return [raw,previous]
+ })
+ await p.reload()
+ await p.waitForSelector('#room:enabled')
+ await p.click('#mix')
+ assert.ok(await p.isHidden('#previousSave'))
+ await p.click('#backupPrevious')
+ const code=await p.inputValue('#saveCode')
+ assert.deepEqual(await p.evaluate(text=>saves.parseImport(text),code),previous)
+ assert.ok(await p.isHidden('#confirmSave'))
+ assert.equal(await p.evaluate(()=>localStorage.getItem('taro.journey')),raw)
+})
+
+test('old conflicting gear is identified before copy and only removed from the code',async()=>{
+ const p=page()
+ await p.evaluate(()=>{
+  const run=snapshot()
+  run.highest=5
+  run.entries[4]=['heart','double']
+  localStorage.setItem('taro.journey',JSON.stringify(run))
+ })
+ await p.reload()
+ await p.waitForSelector('#room:enabled')
+ await p.click('#mix')
+ await p.click('#exportSave')
+ assert.match(await p.textContent('#exportNotice'),/Stage 5: Double Greens/)
+ assert.deepEqual(await p.evaluate(()=>saves.parseImport(get('saveCode').value).entries[4]),['heart'])
+ assert.deepEqual(await p.evaluate(()=>snapshot().entries[4]),['heart','double'])
+ await p.click('#cancelSave')
+ await p.click('#importSave')
+ assert.ok(await p.isHidden('#exportNotice'))
+})
+
 test('confirmed import can be reversed after restart and ordinary play',async()=>{
  const p=page()
  const [empty,before]=await p.evaluate(()=>{
@@ -33,6 +75,10 @@ test('confirmed import can be reversed after restart and ordinary play',async()=
  await p.click('#mix')
  await p.click('#exportSave')
  assert.deepEqual(JSON.parse(await p.inputValue('#saveCode')),active)
+ await p.click('#cancelSave')
+ await p.click('#backupPrevious')
+ assert.deepEqual(JSON.parse(await p.inputValue('#saveCode')),before)
+ assert.deepEqual(await p.evaluate(()=>snapshot()),active)
  await p.click('#cancelSave')
  await p.click('#previousSave')
  assert.match(await p.textContent('#saveMessage'),/PREVIOUS SAVE\nStage 2/)

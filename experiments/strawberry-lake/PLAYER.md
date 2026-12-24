@@ -128,7 +128,13 @@ results screen lets you start from Strawberry Lake with an empty kit.
 **Start fresh** resets scores, stars and outfits but keeps settings and
 moves your completed journey to **Previous save**. If that slot is already
 occupied, starting fresh or importing a code replaces it. To keep both
-campaigns, swap to the older one and back it up before proceeding.
+campaigns, use **Settings > Back up previous** before proceeding.
+This exports the older save without switching campaigns. If the active
+save is damaged but the older one is readable, restore its code in a
+fresh browser profile.
+
+Check the notice above the code for incompatible cards from older
+versions. The listed cards are omitted only from the exported copy.
 
 Saves stay in the current app or browser profile. Before moving the file,
 upgrading or clearing browser data, open **Settings > Back up** and keep

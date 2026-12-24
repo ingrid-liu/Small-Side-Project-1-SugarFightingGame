@@ -31,15 +31,34 @@ function saveSystem(gear,wardrobe,count,storage){
   return {game:'Sugar Journey',version:1,highest,completed,records,entries,wearing,outfit:clothes,
    mastery:mastery.map(({chain,clean})=>({chain,clean}))}
  }
+ function fits(ids,index){
+  const slots=ids.filter(id=>id!=='mochi').map(gear.unlockStage).sort((a,b)=>b-a)
+  return slots.every((unlock,i)=>unlock<=index-i)
+ }
  function parseImport(text){
   const data=parse(text)
-  // Check each checkpoint independently: replay can replace an earlier kit.
-  // Reserve stage one for Mochi, then fit late unlocks into the latest drafts.
-  for(const [index,ids] of data.entries.entries()){
-   const stages=ids.filter(id=>id!=='mochi').map(gear.unlockStage).sort((a,b)=>b-a)
-   if(stages.some((unlock,i)=>unlock>index-i))throw Error('Not enough drafts.')
-  }
+  if(!data.entries.every(fits))throw Error('Not enough drafts.')
   return data
+ }
+ function portable(snapshot){
+  const data=parse(JSON.stringify(snapshot)),omitted=[]
+  // Legacy kits can contain two choices from the same draft. Keep the
+  // earliest listed choice when they cannot both fit in the available slots.
+  data.entries=data.entries.map((ids,index)=>{
+   const kit=[]
+   for(const id of ids){
+    if(fits([...kit,id],index))kit.push(id)
+    else omitted.push({stage:index+1,id})
+   }
+   return kit
+  })
+  const text=JSON.stringify(data)
+  return {text,data:parseImport(text),omitted}
+ }
+ function legacyValues(db){
+  const keys=['stage2','musicBox','badge','trio','crown','highest','completed','star','outfit',
+   ...stages.flatMap(n=>['entry.'+n,'best.'+n])]
+  return Object.fromEntries(keys.map(k=>['taro.'+k,db.getItem('taro.'+k)]))
  }
  function legacy(read){
   const yes=name=>read('taro.'+name)==='yes'
@@ -72,21 +91,20 @@ function saveSystem(gear,wardrobe,count,storage){
    const store=storage()
    previous=store.getItem(key)
    if(previous===null){
-    const original=legacy(name=>store.getItem(name))
-    legacyText=JSON.stringify(original)
-    return original
+    const values=legacyValues(store)
+    legacyText=JSON.stringify(values)
+    return legacy(name=>values[name])
    }
    try{
     // The local record can contain two snapshots. Portable codes contain one.
     if(previous.length>2*limit+16)throw Error('Invalid local save size.')
     const {restorePoint,...active}=JSON.parse(previous)
-    const data=parse(JSON.stringify(active))
-    if(restorePoint){
+    if(active.game==='Sugar Journey'&&active.version===1&&restorePoint){
      try{recovery=parse(JSON.stringify(restorePoint))}catch{
       // A bad recovery point must not hide a valid active campaign.
      }
     }
-    return data
+    return parse(JSON.stringify(active))
    }catch{
     protectedSave=true
     return legacy(name=>store.getItem(name))
@@ -103,7 +121,7 @@ function saveSystem(gear,wardrobe,count,storage){
    const clean=parse(JSON.stringify(data))
    const db=storage()
    if(db.getItem(key)!==previous||
-      (legacyText!==null&&JSON.stringify(legacy(name=>db.getItem(name)))!==legacyText)){
+      (legacyText!==null&&JSON.stringify(legacyValues(db))!==legacyText)){
     protectedSave=true
     return false
    }
@@ -123,6 +141,6 @@ function saveSystem(gear,wardrobe,count,storage){
   const normalized=data=>JSON.stringify(parse(JSON.stringify(data)))
   return normalized(a)===normalized(b)
  }
- return {load,store,parse,parseImport,fresh,same,limit,restorePoint:()=>recovery,protected:()=>protectedSave}
+ return {load,store,parse,parseImport,portable,fresh,same,limit,restorePoint:()=>recovery,protected:()=>protectedSave}
 }
 if(typeof module!=='undefined')module.exports=saveSystem

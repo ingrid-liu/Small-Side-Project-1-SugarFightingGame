@@ -86,7 +86,10 @@ Settings > Back up exports a versioned code. Restore previews both
 checkpoints before replacing local progress and restarting. Sound and
 accessibility settings stay on the device. Partial battles are not
 included. When storage is blocked, back up before leaving. Use one
-active game window per profile.
+active game window per profile. Back up previous exports the recovery
+point without swapping saves, even when the active checkpoint is damaged.
+Exports identify incompatible legacy cards by stage and omit them from
+the code without changing the local save.
 
 Reference framing: 800 x 450, 126 visible pixels from antlers to soles,
 feet at y=376. Keep this ratio when scaling the whole stage. The earlier

@@ -15,6 +15,12 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-24 | Portable save recovery
+
+- Export a readable previous journey without swapping or overwriting a damaged active save. Check legacy keys for concurrent edits before replacing progress.
+- Validate portable codes against import rules and report incompatible legacy cards without changing local play.
+- Verified 122 unit and focused browser tests, including narrow-window recovery and two-window conflicts. Recorded the prior Mac cross-process check in the platform roadmap.
+
 ## 2026-12-24 | Check native relaunch separately from reload
 
 Added isolated macOS 14+ WebKit profile checks with separate restore and

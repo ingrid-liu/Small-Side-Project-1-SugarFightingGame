@@ -207,9 +207,11 @@ dialog output{font-size:14px;line-height:1.45}
 <button id="exportSave">{{ui.export}}</button>
 <button id="importSave">{{ui.import}}</button>
 <button id="previousSave" hidden>{{transfer.previous}}</button>
+<button id="backupPrevious" hidden>{{transfer.backupPrevious}}</button>
 <button id="newJourney" hidden>{{transfer.newJourney}}</button>
 </section>
 <div id="transfer" hidden>
+<p id="exportNotice" role="status" hidden></p>
 <textarea id="saveCode" aria-label="{{ui.code}}" rows="3" spellcheck="false" autocapitalize="off"></textarea>
 <p id="saveMessage" role="status"></p>
 <label id="replaceNotice" hidden><input type="checkbox" id="replacePrevious">{{transfer.overwrite}}</label>
@@ -325,7 +327,8 @@ footer button:focus-visible,footer select:focus-visible,#leaveRun button:focus-v
 #saveWarning{color:#ffdc89}
 #saveMenu,#transfer{border-top:1px solid #885570}
 #saveMenu{flex-wrap:wrap}
-#previousSave,#newJourney{flex:1 1 auto}
+#previousSave,#backupPrevious,#newJourney{flex:1 1 auto}
+#exportNotice{white-space:pre-line;color:#ffdc89;font-size:14px;line-height:1.45}
 #mixer #replaceNotice{grid-template-columns:20px 1fr;padding:6px 0 14px;color:#ffdc89;font-size:14px}
 #mixer #replaceNotice[hidden]{display:none}
 #transfer{padding:14px}

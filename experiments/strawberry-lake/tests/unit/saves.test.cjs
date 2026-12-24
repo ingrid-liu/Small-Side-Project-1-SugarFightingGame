@@ -6,6 +6,42 @@ function create(data={}){
  const db={getItem:k=>data[k]??null,setItem:(k,v)=>data[k]=v}
  return system(gear,wardrobe,10,()=>db)
 }
+test('damaged active progress exposes a readable backup but protects the record',()=>{
+ const backup=create().fresh()
+ backup.highest=4
+ const raw=JSON.stringify({...backup,highest:42,restorePoint:backup})
+ const db={'taro.journey':raw},saves=create(db)
+ saves.load()
+ assert.ok(saves.protected())
+ assert.deepEqual(saves.restorePoint(),backup)
+ assert.equal(saves.store(backup),false)
+ assert.equal(db['taro.journey'],raw)
+ db['taro.journey']=JSON.stringify({...backup,version:99,restorePoint:backup})
+ saves.load()
+ assert.equal(saves.restorePoint(),null)
+})
+
+test('portable copy keeps valid cards and never edits original legacy kits',()=>{
+ const saves=create(),run=saves.fresh()
+ run.highest=6
+ run.entries[4]=['heart','double','mochi','pierce']
+ run.entries[5]=['freeze','pulse','shield','heart','mochi']
+ const before=JSON.stringify(run)
+ const {text,omitted}=saves.portable(run)
+ assert.deepEqual(omitted,[{stage:5,id:'double'},{stage:6,id:'pulse'}])
+ assert.deepEqual(saves.parseImport(text).entries.slice(4,6),
+  [['heart','mochi','pierce'],['freeze','shield','heart','mochi']])
+ assert.equal(JSON.stringify(run),before)
+ assert.throws(()=>saves.parseImport(before),/drafts/)
+})
+
+test('even a locked legacy record changed in another window prevents migration',()=>{
+ const db={},saves=create(db),run=saves.load()
+ db['taro.best.9']='3400'
+ assert.equal(saves.store(run),false)
+ assert.equal(db['taro.journey'],undefined)
+})
+
 test('an identical import never displaces the previous journey',()=>{
  const db={},a=create(db),original=a.load()
  original.records[0]=300

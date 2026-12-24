@@ -82,7 +82,8 @@ function validate(catalog){
  section('practice','again title chain ready paused clear points boss win timeout same only',{
   graze:['count'],progress:['count'],damage:['dealt','total'],time:['seconds'],change:['amount']
  })
- section('transfer','complete paste copied manual invalid failed previous newJourney restart overwrite identical',{
+ section('transfer','complete paste copied manual invalid failed previous backupPrevious unavailable newJourney restart overwrite identical',{
+  omitted:['cards'],excludedCard:['name','number'],
   fresh:['current'],replacing:['backup'],
   stage:['number'],summary:['cards','progress','score','stars','title'],
   current:['summary'],confirm:['backup','current'],compare:['backup','current']
