@@ -67,13 +67,14 @@ const Waves=(()=>{
   const span=spacing*(cols-1)
   const start=60+Math.floor(rng()*(680-span))
   const shape=Math.floor(rng()*3)
+  const specialSlot=stage>=6&&!swarm?Math.floor(rng()*cols):-1
   const group=[]
   for(let j=0;j<count;j++){
    const col=j%cols
    const offset=swarm?Math.floor(j/cols)*65:shape===0?col%2*49:shape===1?col*24:Math.abs(col-(cols-1)/2)*32
    const x=start+col*spacing
    const kind=Math.floor(rng()*3)
-   const special=!swarm&&j===0
+   const special=j===specialSlot
    const role=special&&stage>=9&&index%4===0&&time<(stage===10?24:54)?'cannon':
     special&&stage>=8&&index%4===2?'spitter':
     special&&stage>=6&&index%3===1?'bounce':null

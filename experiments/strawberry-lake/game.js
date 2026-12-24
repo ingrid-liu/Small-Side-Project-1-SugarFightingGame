@@ -626,6 +626,15 @@ function strikeResult(strike){
  if(stage===9)s.slam=s.t
  if(s.life)soundEffect(stage===8?'zap':stage===7?'vent':'press')
 }
+function updateDangerNotice(){
+ const locked=s.sweets.some(m=>m.role==='cannon'&&m.cast!=null&&!m.fired)
+ if(!locked&&!s.cannonNotice)return
+ const notice=get('encounter')
+ const hazard=s.hazard?(stage===9?hud.press:hud.crown):''
+ const next=locked?[hazard,hud.cannon].filter(Boolean).join(' '):hazard
+ if((locked||notice.textContent===s.cannonNotice)&&notice.textContent!==next)notice.textContent=next
+ s.cannonNotice=locked?next:''
+}
 function advance(dt){
  s.t+=dt;s.safe-=dt;s.flash-=dt;s.rush=max(0,s.rush-dt)
  s.ice+=dt
@@ -684,7 +693,6 @@ function advance(dt){
  s.shot=max(0,s.shot-dt)
  if(!s.shot&&(triggers.size||s.queued))shoot()
  if(enemyDt&&Waves.tick(s.sweets,stage,s.world,enemyDt,s.x,s.boss)){
-  get('encounter').textContent=s.hazard?(stage===9?hud.press:hud.crown)+' '+hud.cannon:hud.cannon
   soundEffect('warning')
  }
  for(const b of s.shots){
@@ -751,9 +759,7 @@ function advance(dt){
   }
  }
  s.sweets=s.sweets.filter(m=>!m.dead&&m.y<490)
- if(get('encounter').textContent===hud.cannon&&!s.sweets.some(m=>m.role==='cannon'&&m.cast&&!m.fired)){
-  get('encounter').textContent=''
- }
+ if(stage>=9||s.practice)updateDangerNotice()
  s.shots=s.shots.filter(b=>!b.dead&&b.y>-30&&b.y<450&&b.x>-30&&b.x<830)
  s.fx=s.fx.filter(o=>(o.age+=dt)<.52)
  s.links=s.links.filter(l=>l.age<l.delay+.25)

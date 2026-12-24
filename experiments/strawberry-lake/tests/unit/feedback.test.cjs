@@ -35,6 +35,19 @@ test('formations vary within bounds and teach new threats in order',()=>{
  assert.ok(samples.size>100)
 })
 
+test('each special can occupy every lane without adding threats to a wave',()=>{
+ for(const [stage,index,role] of [[6,1,'bounce'],[8,2,'spitter'],[9,0,'cannon']]){
+  for(const [time,count] of [[2,3],[20,4],[46,5]]){
+   for(let slot=0;slot<count;slot++){
+    const {group}=Waves.formation(stage,index,time,()=>(slot+.5)/count)
+    assert.equal(group[slot].role,role)
+    assert.equal(group.filter(m=>m.role).length,1)
+   }
+  }
+  assert.ok(Waves.formation(stage,8,32).group.every(m=>!m.role))
+ }
+})
+
 test('ricochet reverses at a wall and floor, re-arms at the top and then exits',()=>{
  const m={x:36,y:371,vx:-168,v:145,role:'bounce',passed:true}
  Waves.move(m,6,0,.02)

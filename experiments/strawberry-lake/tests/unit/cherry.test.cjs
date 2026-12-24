@@ -4,7 +4,7 @@ const Waves=require('../../waves.js')
 
 test('cherry cannons enter at the factory and leave time before the king',()=>{
  for(let n=1;n<=10;n++){
-  const role=t=>Waves.formation(n,0,t,()=>.5).group[0].role
+  const role=t=>Waves.formation(n,0,t,()=>.5).group.find(m=>m.role)?.role
   assert.equal(role(2)==='cannon',n>=9)
   assert.notEqual(role(55),'cannon')
   if(n===10)assert.notEqual(role(24),'cannon')

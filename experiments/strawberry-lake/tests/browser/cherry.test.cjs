@@ -30,6 +30,37 @@ test('a frozen cherry lock waits, then allows a sidestep, a hit or a shield bloc
  assert.deepEqual(rows.map(row=>row.slice(3)),[[3,35,[]],[2,0,[]],[3,0,['shield']]])
 })
 
+test('press and cannon announcements survive either lock order and expire independently',async()=>{
+ for(const first of ['press','cannon']){
+  const notices=await page().evaluate(first=>{
+   visit(9)
+   toggle(9)
+   s.sweets=[]
+   s.next=s.rain=Infinity
+   s.safe=10
+   s.nextStrike=first==='press'?0:.25
+   const read=()=>get('encounter').textContent
+   if(first==='cannon')spawn(200,100,1,{role:'cannon'})
+   advance(.01)
+   const solo=read()
+   if(first==='press')spawn(200,100,1,{role:'cannon'})
+   advance(first==='press'?.6:.26)
+   const both=read()
+   if(first==='cannon')s.sweets[0].dead=true
+   advance(first==='press'?.85:.01)
+   const remaining=read()
+   advance(1.5)
+   return [solo,both,remaining,read()]
+  },first)
+  const [solo,both,remaining,end]=notices
+  assert.match(solo,first==='press'?/Twin presses/:/Cherry cannon/)
+  assert.match(both,/Twin presses.*Cherry cannon/)
+  assert.match(remaining,first==='press'?/Cherry cannon/:/Twin presses/)
+  assert.equal(remaining.includes(solo),false)
+  assert.equal(end,'')
+ }
+})
+
 test('an aimed projectile can be the first link and preview does not spend it',async()=>{
  const result=await page().evaluate(()=>{
   toggle(9)
