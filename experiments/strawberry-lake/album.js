@@ -9,8 +9,7 @@ function initAlbum(){
   const n=Math.floor(scene/2)+1
   const ending=n===finalStage&&scene%2
   const phase=ending?'ending':scene%2?'return':'intro'
-  Scenes.draw(frame,ending?kitchen:journey,n,elapsed,phase,reduced(),true)
-  if(n===2&&!reduced())rainOnGlass(frame,elapsed)
+  journeyPhoto(frame,n,elapsed,phase,reduced(),true)
   if(scene===1){
    const pup=Mochi.create(0)
    const icon=get('storyPup').getContext('2d')
@@ -35,13 +34,13 @@ function initAlbum(){
  }
  function setPlaying(on){
   playing=on
-  play.textContent=on?ui.pause:scene===lastScene()?ui.replay:ui.play
+  play.textContent=on?ui.pause:elapsed>=5&&scene===lastScene()?ui.replay:ui.play
  }
  get('storyPrev').onclick=()=>showScene(scene-1)
  get('storyNext').onclick=()=>showScene(scene+1)
  chapter.onchange=()=>showScene((Number(chapter.value)-1)*2)
  play.onclick=()=>{
-  if(!playing&&scene===lastScene())showScene(0,true)
+  if(!playing&&elapsed>=5&&scene===lastScene())showScene(0,true)
   else setPlaying(!playing)
  }
  function tick(dt){

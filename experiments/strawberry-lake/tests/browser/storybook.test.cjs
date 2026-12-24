@@ -23,12 +23,45 @@ test('album playback from defeat cannot reveal later scenes or change the run',a
  await p.click('#storyNext')
  assert.ok(await p.isDisabled('#storyNext'))
  assert.match(await p.textContent('#storyLine'),/Mochi/)
+ assert.ok(await p.evaluate(()=>{
+  const photo=surface(800,450)
+  Opening.returnToKitchen(photo,kitchen,0,true)
+  return photo.canvas.toDataURL()===get('storyPhoto').toDataURL()
+ }))
  await p.click('#storyPlay')
  await p.evaluate(()=>{tickStorybook(5);tickStorybook(5)})
  assert.equal(await p.textContent('#storyPlay'),'Replay')
  await p.keyboard.press('Escape')
  await p.waitForFunction(()=>get('thread').paused&&!get('music').paused)
  assert.deepEqual(await p.evaluate(()=>[state,stage,s.ids,s.score,s.t,localStorage.getItem('taro.journey')]),before)
+})
+
+test('pause on the final beat holds the photo and resumes without rewinding',async()=>{
+ const p=page()
+ await p.evaluate(()=>{toggle(1);status('won');toggle(2);status('won')})
+ await p.click('#albumButton')
+ await p.click('#storyTab')
+ const result=await p.evaluate(()=>{
+  get('chapter').value='2'
+  get('chapter').dispatchEvent(new Event('change'))
+  get('storyNext').click()
+  const button=get('storyPlay')
+  const photo=()=>get('storyPhoto').toDataURL()
+  button.click()
+  tickStorybook(1)
+  button.click()
+  const before=photo()
+  tickStorybook(6)
+  const paused=[button.textContent,before===photo()]
+  button.click()
+  tickStorybook(.5)
+  const resumed=[get('chapter').value,before!==photo()]
+  tickStorybook(3.6)
+  const end=button.textContent
+  button.click()
+  return [...paused,...resumed,end,get('chapter').value]
+ })
+ assert.deepEqual(result,['Play',true,'2',true,'Replay','1'])
 })
 
 test('all twenty beats are readable, pausable and finish at the homecoming',async()=>{

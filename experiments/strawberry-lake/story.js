@@ -87,11 +87,19 @@ function resultStars(x,y){
  label(total+' / '+finalStage*3,x+98,y,16)
 }
 
+function journeyPhoto(ctx,n,time,phase,still,photoOnly=false){
+ if(n===1&&phase==='return'){
+  ctx.save()
+  ctx.imageSmoothingEnabled=true
+  Opening.returnToKitchen(ctx,kitchen,time,still)
+  ctx.restore()
+  return
+ }
+ Scenes.draw(ctx,phase==='ending'?kitchen:journey,n,time,phase,still,photoOnly)
+ if(n===2&&!still)rainOnGlass(ctx,time)
+}
 function lakeClear(){
- g.save()
- g.imageSmoothingEnabled=true
- Opening.returnToKitchen(g,kitchen,sceneTime,reduced())
- g.restore()
+ journeyPhoto(g,1,sceneTime,'return',reduced())
  box(447,265,334,96,'#36152cef')
  resultStars(614,247)
  label(hud.clear,614,288,27,gold)
@@ -121,8 +129,7 @@ function victoryFrame(){
  if(stage===1)lakeClear()
  else if(stage===finalStage)homecoming()
  else{
-  Scenes.draw(g,journey,stage,sceneTime,'return',still)
-  if(stage===2&&!still)rainOnGlass(g,sceneTime)
+  journeyPhoto(g,stage,sceneTime,'return',still)
   const x=stage===3?170:630
   box(x-148,54,296,148,'#36152cef')
   resultStars(x,36)
@@ -307,8 +314,7 @@ function encounterHud(){
  box(245,33,Math.ceil(310*b.hp/b.maxHp),7,color)
 }
 function storyFrame(time,still){
- Scenes.draw(g,journey,stage,time,'intro',still)
- if(stage===2&&!still)rainOnGlass(g,time)
+ journeyPhoto(g,stage,time,'intro',still)
  const goal=objective(stage)
  const detail=forecast(stage)
  const width=Math.min(360,Math.max(textWidth(goal,16),textWidth(detail,14))+28)

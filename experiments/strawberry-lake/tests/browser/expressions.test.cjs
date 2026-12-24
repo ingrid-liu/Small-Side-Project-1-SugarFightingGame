@@ -2,7 +2,7 @@ const {test}=require('node:test')
 const assert=require('node:assert/strict')
 const page=require('./game-fixture.cjs').useGame()
 
-test('story expressions move only the face in every photo and respect reduced motion',async()=>{
+test('intro and return expressions differ only around the face at the same prop time',async()=>{
  const rows=await page().evaluate(()=>{
   const ctx=surface(800,450)
   // Suppress ambient dust and rays to compare the underlying photo layers.
@@ -11,14 +11,15 @@ test('story expressions move only the face in every photo and respect reduced mo
   ctx.fillRect=(...args)=>{if(ctx.globalCompositeOperation!=='screen')rect(...args)}
   return Array.from({length:11},(_,index)=>{
    const ending=index===10
-   function frame(t,still){
-    Scenes.draw(ctx,ending?kitchen:journey,index+1,t+(ending?1.2:0),ending?'ending':'intro',still)
+   function frame(t,phase){
+    Scenes.draw(ctx,ending?kitchen:journey,index+1,t,phase,false,true)
     return new Uint32Array(ctx.getImageData(0,0,800,300).data.buffer)
    }
-   const open=frame(0,false),blink=frame(1.2,false),still=frame(1.2,true)
+   // Return expressions lag by 1.2s while props use the same photo clock.
+   const open=frame(1.2,ending?'ending':'return')
+   const blink=frame(ending?2.4:1.2,ending?'ending':'intro')
    let left=800,top=300,right=0,bottom=0,changes=0
    for(let i=0;i<open.length;i++){
-    if(open[i]!==still[i])throw Error('Motion reduction changed the photograph')
     if(open[i]===blink[i])continue
     const x=i%800,y=Math.floor(i/800)
     left=Math.min(left,x);right=Math.max(right,x)

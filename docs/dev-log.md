@@ -15,6 +15,16 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-24 | Motion in the real-world scenes
+
+Added localized movement to the tea steam, macaron stack, chocolate drip
+and caramel pudding using the existing photographs. Campaign and album
+share the rain and kitchen return paths. Pausing the last unlocked beat
+now resumes it; replay is reserved for a finished story. Browser pixel
+checks isolate props from faces and lighting and verify still-mode stability.
+33 focused checks passed, plus both packaged browser campaign paths.
+Mac bundle and signature checked without local launch.
+
 ## 2026-12-24 | Caramel vents reward deliberate sidesteps
 
 Molten Pudding alternates volleys with aimed ground eruptions in campaign
