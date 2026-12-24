@@ -15,6 +15,10 @@ Updated 2026-12-23 · Ten-stage private playtest
 | Gameplay and audiovisual tests | In progress | Verify difficulty with human players, review the mix by ear and check scene movement. |
 | Public release | Not cleared | Resolve media rights and distribution requirements before publishing. |
 
+## 2026-12-23 | Anchor the opening kitchen
+
+Replace moving photographic strips with a cached kitchen plate and a masked Taro foreground. Anchor the lean at the boots and blink on the foreground only. Chromium compares two poses for facial movement and unchanged kitchen, cake and boot samples, plus identical reduced-motion frames.
+
 ## 2026-12-23 | Private sound lab
 
 Credit Ingrid for the original score. Compare four non-destructive EQ presets against the original recording offline, with six game cues and independent levels. No game mix or distribution permissions changed. Verified offline playback, EQ switching, cue decoding and narrow layout in Chromium.
